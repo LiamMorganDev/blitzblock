@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyVersion("1.5.6.0")]
 
 internal static class BlitzLauncher
 {

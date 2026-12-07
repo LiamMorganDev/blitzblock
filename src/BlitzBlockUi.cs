@@ -515,10 +515,12 @@ internal static class BlitzBlockUi
             "  ];\n" +
             "  let state = INITIAL;\n" +
             "  const esc = (s) => String(s || '').replace(/[&<>\"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;' }[c]));\n" +
+            "  // reg has its trailing 1 stripped (euw1 -> euw); u.gg wants the full Riot platform id\n" +
+            "  const UGG_REGIONS = { euw: 'euw1', na: 'na1', eun: 'eun1', br: 'br1', jp: 'jp1', oc: 'oc1', tr: 'tr1', la: 'la1', me: 'me1' };\n" +
             "  const SITES = [\n" +
             "    { id: 'opgg', label: 'OP.GG', build: (reg, name, tag) => 'https://www.op.gg/summoners/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) },\n" +
-            "    { id: 'ugg', label: 'U.GG', build: (reg, name, tag) => 'https://u.gg/lol/profile/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) + '/overview' },\n" +
-            "    { id: 'lolalytics', label: 'Lolalytics', build: (reg, name) => 'https://lolalytics.com/lol/' + encodeURIComponent(name.toLowerCase()) + '/build/' },\n" +
+            "    { id: 'ugg', label: 'U.GG', build: (reg, name, tag) => 'https://u.gg/lol/profile/' + encodeURIComponent(UGG_REGIONS[reg] || reg) + '/' + encodeURIComponent(name + '-' + tag) + '/overview' },\n" +
+            "    { id: 'lolalytics', label: 'XDX.GG', build: (reg, name, tag) => 'https://xdx.gg/' + encodeURIComponent(name + '-' + tag) + '/' },\n" +
             "    { id: 'deeplol', label: 'Deeplol', build: (reg, name, tag) => 'https://www.deeplol.gg/summoner/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) }\n" +
             "  ];\n" +
             "  let healthOpen = false, liveDismissed = false, lolScanTimer = null;\n" +

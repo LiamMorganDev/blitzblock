@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.6] - 2026-12-07
+
+### Fixed
+
+- **U.GG** profile links now use the full Riot platform id (e.g. `euw1`, `na1`, `eun1`), so EUW and other numbered regions open the right profile instead of a broken `euw` link.
+- The **Lolalytics** link is replaced by **XDX.GG** (Lolalytics' profile site): it opens `https://xdx.gg/<name>-<tag>/` instead of a champion build page. Saved default-site settings carry over.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.5] - 2026-12-07
 
 ### Added

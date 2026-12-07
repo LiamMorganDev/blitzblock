@@ -17,7 +17,7 @@ internal sealed class BlitzBlockLeague : IDisposable
     private static readonly Regex AuthTokenRegex = new Regex(@"--remoting-auth-token=([\w\-]+)", RegexOptions.Compiled);
     private static readonly HashSet<string> AllowedExternalHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "op.gg", "www.op.gg", "u.gg", "www.u.gg", "lolalytics.com", "www.lolalytics.com", "deeplol.gg", "www.deeplol.gg"
+        "op.gg", "www.op.gg", "u.gg", "www.u.gg", "xdx.gg", "www.xdx.gg", "deeplol.gg", "www.deeplol.gg"
     };
 
     private readonly Func<BlitzBlockSettings> getSettings;

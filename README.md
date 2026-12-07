@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.png" alt="BlitzBlock — Ad-free Blitz with native C# CDP launcher, 5 full-app themes, live dashboard, and portrait support"></p>
+<p align="center"><img src="docs/images/banner.png" alt="BlitzBlock — Ad-free Blitz with Runeterra themes, encounter history, live match insights, and League LCU automation"></p>
 
 # BlitzBlock
 

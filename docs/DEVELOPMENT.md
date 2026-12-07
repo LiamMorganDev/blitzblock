@@ -12,21 +12,32 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 | src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff |
 | src/blitz.cjs | Ad host rules, renderer styles, header label and version, reload checks |
 | build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup, sign-in entry removal and runtime folder cleanup |
-| .github/workflows/ | CI build and tests on each push and pull request, and the manual release workflow |
+| check.ps1, .githooks/ and .github/workflows/ | Local checks for main and its pre-push hook, and GitHub CI and publishing for the release branch |
 
 See [architecture and findings](HOW_IT_WORKS.md) and the [Blitz compatibility checklist](MAINTENANCE.md).
+
+## Branches
+
+| Branch | Purpose | Checks |
+| --- | --- | --- |
+| main | Day-to-day code. Never released or packaged from. | Local only: check.ps1, run by the pre-push hook |
+| release | What ships. Fast-forward it from a checked main. | GitHub Actions: CI on every push and pull request, then publish if the version is new |
+
+Enable the hook once per clone:
+
+~~~powershell
+git config core.hooksPath .githooks
+~~~
 
 ## Build and smoke test
 
 From the repository root on Windows x64:
 
 ~~~powershell
-powershell -NoProfile -File .\build.ps1
-powershell -NoProfile -File .\tests\Check-Update.ps1 -Setup '.\build\BlitzBlock Setup.exe'
-powershell -NoProfile -File .\tests\Check-SingleInstance.ps1 -Setup '.\build\BlitzBlock Setup.exe'
-powershell -NoProfile -File .\tests\Check-Launch.ps1 -Setup '.\build\BlitzBlock Setup.exe'
-git diff --check
+powershell -NoProfile -File .\check.ps1
 ~~~
+
+check.ps1 builds the installer, runs the tests in tests/ and git diff --check. If BlitzBlock is running it skips Check-SingleInstance, which needs the session lock. Release CI still runs it.
 
 The build downloads a pinned official Node.js archive, validates its SHA-256, checks JavaScript and PowerShell syntax, and compiles the GUI EXE with the Windows .NET Framework compiler. Use build.ps1 -NodeArchive to reuse the verified archive. Everything under build/ is generated.
 
@@ -38,11 +49,12 @@ For filter smoke tests, set BLITZ_TEST_TRACE to a temporary file before launchin
 
 ## Publish a release
 
-1. Update AssemblyVersion in src/BlitzLauncher.cs and add a CHANGELOG.md entry headed ## [X.Y.Z]. A GitHub tag of v1.2 normalizes to assembly version 1.2.0.0. A tag of v1.2.1 maps to 1.2.1.0.
-2. Build and test the installer locally against real Blitz, and note the Blitz version you tested.
-3. Commit and push to main. In GitHub Actions, run the **Release** workflow on main and enter the tested Blitz version. It builds and tests on a clean runner, checks the version and changelog entry, and publishes vX.Y.Z with the changelog text, the tested Blitz version and the installer SHA-256. The asset is named BlitzBlock.Setup.exe.
+1. On main, update AssemblyVersion in src/BlitzLauncher.cs and add a CHANGELOG.md entry headed ## [X.Y.Z]. A GitHub tag of v1.2 normalizes to assembly version 1.2.0.0. A tag of v1.2.1 maps to 1.2.1.0.
+2. Build and test the installer locally against real Blitz. End the changelog entry with "Verified on Blitz X.Y.Z.W for Windows x64."
+3. Commit and push main. The pre-push hook runs check.ps1.
+4. Fast-forward release to main and push it: git push origin main:release. The **Release** workflow builds and tests on a clean runner. If the version has no release yet, it checks the changelog entry and publishes vX.Y.Z with that text and the installer SHA-256. The asset is named BlitzBlock.Setup.exe. Pushes without a version bump run CI only.
 
-To publish by hand instead, preserve that asset name:
+Only publish by hand if the workflow is unavailable. Build from the release branch and preserve the asset name:
 
 ~~~powershell
 Copy-Item -LiteralPath '.\build\BlitzBlock Setup.exe' -Destination '.\build\BlitzBlock.Setup.exe'
@@ -51,8 +63,8 @@ gh release create vX.Y '.\build\BlitzBlock.Setup.exe' --target $commit --latest 
 gh api repos/LiamMorganDev/blitzblock/releases/latest --jq '{tag: .tag_name, name: .assets[0].name, digest: .assets[0].digest}'
 ~~~
 
-4. Compare GitHub's published digest with Get-FileHash. Quit the prior installed build completely and reopen BlitzBlock. Check Installed Apps and both version labels, then reload Blitz and confirm the filter and icons still work.
-5. Keep prior releases and publish a higher version if a fix is needed. The updater skips older tags, drafts, prereleases, missing hashes, and invalid downloads. Users of the original v1 need a manual update once. If setup reports a lock, quit Blitz from the tray before retrying.
+5. Compare GitHub's published digest with Get-FileHash. Quit the prior installed build completely and reopen BlitzBlock. Check Installed Apps and both version labels, then reload Blitz and confirm the filter and icons still work.
+6. Keep prior releases and publish a higher version if a fix is needed. The updater skips older tags, drafts, prereleases, missing hashes, and invalid downloads. Users of the original v1 need a manual update once. If setup reports a lock, quit Blitz from the tray before retrying.
 
 The release installer is unsigned. HTTPS and the GitHub asset digest verify the downloaded bytes against the published release. SmartScreen can still warn about publisher reputation.
 

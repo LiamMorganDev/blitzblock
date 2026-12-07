@@ -1,11 +1,14 @@
 name: Release
 
+# Every push to release runs CI. A new AssemblyVersion is then published as vX.Y.Z.
 on:
+  push:
+    branches: [release]
   workflow_dispatch:
-    inputs:
-      tested_blitz:
-        description: Blitz desktop version you tested this build on, for example 3.0.35.452
-        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -13,6 +16,7 @@ jobs:
 
   publish:
     needs: ci
+    if: github.ref == 'refs/heads/release'
     runs-on: windows-latest
     permissions:
       contents: write
@@ -26,18 +30,20 @@ jobs:
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
-          TESTED_BLITZ: ${{ inputs.tested_blitz }}
         run: |
           $version = [regex]::Match((Get-Content src\BlitzLauncher.cs -Raw), 'AssemblyVersion\("(\d+\.\d+\.\d+)\.0"\)').Groups[1].Value
           $tag = "v$version"
-          if ((gh release list --limit 100 --json tagName --jq '.[].tagName') -contains $tag) { throw "$tag is already released. Bump AssemblyVersion." }
+          if ((gh release list --limit 100 --json tagName --jq '.[].tagName') -contains $tag) {
+            "$tag is already released. Bump AssemblyVersion to publish a new one."
+            exit 0
+          }
           $entry = "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## |\z)"
           $changes = [regex]::Match((Get-Content CHANGELOG.md -Raw), $entry).Groups[1].Value.Trim()
           if (!$changes) { throw "Add a CHANGELOG.md entry for [$version]." }
-          if ($env:TESTED_BLITZ -notmatch '^\d+(\.\d+){1,3}$') { throw 'tested_blitz must be a version number.' }
+          if ($changes -notmatch 'Verified on Blitz \d+(\.\d+){1,3}') { throw "Add 'Verified on Blitz X.Y.Z.W for Windows x64.' to the [$version] entry." }
           Copy-Item -LiteralPath 'artifact\BlitzBlock Setup.exe' -Destination 'BlitzBlock.Setup.exe'
           $built = (Get-Item 'BlitzBlock.Setup.exe').VersionInfo.FileVersion
           if ($built -ne "$version.0") { throw "Built version $built does not match $version." }
           $hash = (Get-FileHash 'BlitzBlock.Setup.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText("$PWD\notes.md", "$changes`n`nVerified on Blitz $env:TESTED_BLITZ for Windows x64.`n`nInstaller SHA-256: $hash")
+          [IO.File]::WriteAllText("$PWD\notes.md", "$changes`n`nInstaller SHA-256: $hash")
           gh release create $tag 'BlitzBlock.Setup.exe' --target $env:GITHUB_SHA --latest --title "BlitzBlock $tag" --notes-file notes.md

@@ -1,9 +1,10 @@
 name: CI
 
+# main is checked locally (check.ps1). GitHub CI covers the release branch: pull requests here,
+# pushes through the Release workflow.
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [release]
   workflow_call:
 
 permissions:

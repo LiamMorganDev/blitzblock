@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run local CI before pushing main. Enable with: git config core.hooksPath .githooks
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+    env -u PSModulePath powershell -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/check.ps1" || exit 1
+  fi
+done
+exit 0

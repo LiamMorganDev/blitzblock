@@ -85,7 +85,7 @@ internal static class BlitzBlockUi
             ".app-drag-bar {\n" +
             "  display: flex !important; align-items: center !important; justify-content: flex-start !important;\n" +
             "  gap: 10px !important; padding-left: 14px !important; padding-right: 118px !important;\n" +
-            "  box-sizing: border-box !important;\n" +
+            "  box-sizing: border-box !important; -webkit-app-region: drag !important;\n" +
             "}\n" +
             ".blitz-logo {\n" +
             "  position: static !important; left: auto !important; top: auto !important;\n" +
@@ -97,7 +97,10 @@ internal static class BlitzBlockUi
             "  position: static !important; left: auto !important; transform: none !important; translate: none !important;\n" +
             "  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;\n" +
             "  margin: 0 !important; padding: 0 !important; display: flex !important; align-items: center !important;\n" +
-            "  justify-content: flex-start !important; gap: 8px !important;\n" +
+            "  justify-content: flex-start !important; gap: 8px !important; -webkit-app-region: drag !important;\n" +
+            "}\n" +
+            ".app-nav button, .app-nav a, .app-nav input, .app-nav [role=\"button\"], .app-nav .search-bar, .app-nav .account {\n" +
+            "  -webkit-app-region: no-drag !important;\n" +
             "}\n" +
             ".nav-controls { position: static !important; width: auto !important; flex: 0 0 auto !important; margin: 0 !important; padding: 0 !important; }\n" +
             ".app-actions { position: static !important; width: auto !important; flex: 0 0 auto !important; margin-left: auto !important; }\n" +

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.3] - 2026-12-07
+
+### Fixed
+
+- Restored window dragging across all empty space in the top bar (`.app-drag-bar` and `.app-nav`) while keeping buttons, links, and search clickable.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.2] - 2026-12-07
 
 ### Changed

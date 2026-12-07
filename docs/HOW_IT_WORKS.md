@@ -4,7 +4,7 @@ BlitzBlock runs against a user-installed Windows copy of Blitz. The setup checks
 
 ## Launch and filtering
 
-1. The launcher reads the configured Blitz folder and starts Blitz with Chromium host-resolution rules for known external ad domains.
+1. The launcher reads the configured Blitz folder. Blitz allows only one running copy, so the launcher first stops any main Blitz process it did not start, removing its tray icon so no stale icon remains. It then starts Blitz with Chromium host-resolution rules for known external ad domains.
 2. A private Chromium DevTools pipe connects Blitz to the local Node process. It uses inherited process handles instead of a remotely accessible debugging port.
 3. The launcher registers CSS for Blitz desktop origins. It attaches on new execution contexts and keeps the stylesheet present if the page replaces its head content.
 4. The CSS hides known ad components and promo media. It removes the corresponding grid column only when the known ad marker is present. The match layout uses the full content width, and promo-only wrappers on profiles collapse so they leave no grid gaps. In filtered sessions, the top-left Home link displays BlitzBlock using the same link target. The version row also displays the installed version of BlitzBlock.
@@ -14,6 +14,8 @@ BlitzBlock runs against a user-installed Windows copy of Blitz. The setup checks
 - Host rules reduced third-party ads. Blitz's own promo cards came from the same infrastructure as ordinary content, so network filtering alone left cards and empty layout space.
 - The match page uses a right rail and a separate grid marker. The profile can reuse the promo card inside ordinary content.
 - A normally launched instance can absorb the new launch. Opening BlitzBlock restarts a matching regular Blitz process if needed, so close or finish any active game first.
+- When Blitz updates itself, it quits, writes %LOCALAPPDATA%\blitz-updater\update-details.json and relaunches with --updated and no filters. The launcher notices the new update record, stops that copy and starts a filtered one. Blitz 3.0.35 also shows a small red splash window before its main window. The launcher hides it.
+- Blitz's sign-in startup entry opens an unfiltered copy. While BlitzBlock runs, it removes Run entries in HKCU that start the configured Blitz.exe. Blitz can add the entry again, so the check repeats.
 - The container and account UI are dynamic. Installing CSS on the initial load alone missed later render contexts and reloads.
 - The app runs outside the Blitz install folder. Updates can replace Blitz safely from the launcher's perspective. A new app version can still change markup and require new selectors.
 

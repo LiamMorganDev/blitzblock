@@ -1,19 +1,22 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
+using System.Management;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.3.2.0")]
 
 internal static class BlitzLauncher
 {
@@ -196,11 +199,101 @@ internal static class BlitzLauncher
         launch.EnvironmentVariables["BLITZBLOCK_VERSION"] = BlitzBlockUpdate.CurrentVersion.ToString(3);
         launch.UseShellExecute = false;
         launch.CreateNoWindow = true;
-        using (var process = Process.Start(launch))
+        string updateDetails = Path.Combine(Local, @"blitz-updater\update-details.json");
+        for (int attempt = 0; attempt < 3; attempt++)
         {
-            ApplyWindowIcon(process, blitz, Path.Combine(root, "BlitzBlock.ico"), Assembly.GetExecutingAssembly().Location);
-            if (process.ExitCode != 0)
-                throw new InvalidOperationException("Blitz could not start. Close Blitz from the system tray and try again.");
+            DateTime updated = File.GetLastWriteTimeUtc(updateDetails);
+            // Blitz reuses its first instance, so an unfiltered one would absorb this launch.
+            StopPlainBlitz(blitz);
+            using (var process = Process.Start(launch))
+            {
+                ApplyWindowIcon(process, blitz, Path.Combine(root, "BlitzBlock.ico"), Assembly.GetExecutingAssembly().Location);
+                if (process.ExitCode != 0)
+                    throw new InvalidOperationException("Blitz could not start. Close Blitz from the system tray and try again.");
+            }
+            // After a self-update Blitz relaunches itself with --updated and without filters.
+            if (File.GetLastWriteTimeUtc(updateDetails) == updated || !WaitForPlainBlitz(blitz, "--updated", 60000))
+                return;
+        }
+    }
+
+    private static readonly Regex BlitzHelper = new Regex(@"(?:^|\s)--(?:type=|remote-debugging-pipe\b)");
+
+    // True for a main Blitz process that BlitzBlock did not start.
+    internal static bool IsPlainBlitz(string commandLine)
+    {
+        return !String.IsNullOrEmpty(commandLine) && !BlitzHelper.IsMatch(commandLine);
+    }
+
+    private static List<int> PlainBlitz(string blitz, string flag)
+    {
+        var found = new List<int>();
+        using (var search = new ManagementObjectSearcher(
+            "SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name = 'Blitz.exe'"))
+        using (var results = search.Get())
+            foreach (ManagementObject process in results)
+                using (process)
+                {
+                    string commandLine = process["CommandLine"] as string;
+                    if (String.Equals(process["ExecutablePath"] as string, blitz, StringComparison.OrdinalIgnoreCase)
+                        && IsPlainBlitz(commandLine) && (flag == null || commandLine.Contains(flag)))
+                        found.Add(Convert.ToInt32(process["ProcessId"]));
+                }
+        return found;
+    }
+
+    internal static void StopPlainBlitz(string blitz)
+    {
+        foreach (int id in PlainBlitz(blitz, null))
+            try
+            {
+                using (Process process = Process.GetProcessById(id))
+                {
+                    BlitzBlockTaskbar.RemoveTray(id);
+                    process.Kill();
+                    process.WaitForExit(5000);
+                }
+            }
+            catch (ArgumentException) {} // Already exited.
+            catch (InvalidOperationException) {}
+            catch (System.ComponentModel.Win32Exception) {}
+    }
+
+    private static bool WaitForPlainBlitz(string blitz, string flag, int timeout)
+    {
+        var elapsed = Stopwatch.StartNew();
+        do
+        {
+            if (PlainBlitz(blitz, flag).Count > 0) return true;
+            Thread.Sleep(500);
+        } while (elapsed.ElapsedMilliseconds < timeout);
+        return false;
+    }
+
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    // Blitz re-adds its sign-in entry while running, which opens an unfiltered copy at sign-in.
+    private static void RemoveBlitzAutostart(string blitz)
+    {
+        try
+        {
+            using (RegistryKey run = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                if (run != null) RemoveBlitzAutostart(run, blitz);
+        }
+        catch (IOException) {}
+        catch (UnauthorizedAccessException) {}
+        catch (System.Security.SecurityException) {}
+    }
+
+    internal static void RemoveBlitzAutostart(RegistryKey run, string blitz)
+    {
+        foreach (string name in run.GetValueNames())
+        {
+            string command = (run.GetValue(name) as string ?? "").Trim();
+            string path = command.StartsWith("\"")
+                ? command.Substring(1, Math.Max(0, command.IndexOf('"', 1) - 1))
+                : command.Split(' ')[0];
+            if (String.Equals(path, blitz, StringComparison.OrdinalIgnoreCase)) run.DeleteValue(name, false);
         }
     }
 
@@ -215,10 +308,16 @@ internal static class BlitzLauncher
         using (var small = new Icon(path, SystemInformation.SmallIconSize))
         {
             IntPtr previous = IntPtr.Zero;
-            long nextTrayRefresh = 0;
+            long nextTrayRefresh = 0, nextAutostartCheck = 0;
             var elapsed = Stopwatch.StartNew();
-            while (!launcher.WaitForExit(1000))
+            // Poll quickly at first so the updater splash is hidden before it is noticed.
+            while (!launcher.WaitForExit(elapsed.ElapsedMilliseconds < 20000 ? 100 : 1000))
             {
+                if (elapsed.ElapsedMilliseconds >= nextAutostartCheck)
+                {
+                    RemoveBlitzAutostart(blitz);
+                    nextAutostartCheck = elapsed.ElapsedMilliseconds + 5000;
+                }
                 foreach (Process candidate in Process.GetProcessesByName("Blitz"))
                 using (candidate)
                 {
@@ -226,6 +325,7 @@ internal static class BlitzLauncher
                     {
                         if (!String.Equals(candidate.MainModule.FileName, blitz, StringComparison.OrdinalIgnoreCase))
                             continue;
+                        BlitzBlockTaskbar.HideUpdater(candidate.Id);
                         // Blitz can rewrite the tooltip after its first tray registration.
                         if (elapsed.ElapsedMilliseconds >= nextTrayRefresh &&
                             BlitzBlockTaskbar.SetTrayPresentation(candidate.Id, small.Handle))

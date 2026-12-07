@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.2] - 2026-12-07
+
+### Fixed
+
+- Opening BlitzBlock no longer shows the red Blitz splash window.
+- After Blitz updates itself, BlitzBlock reopens filtered instead of leaving a plain Blitz window.
+- Closing a plain Blitz copy at launch no longer leaves a second, stale tray icon.
+- Blitz's own sign-in startup entry is removed while BlitzBlock runs, so plain Blitz no longer opens at sign-in.
+
 ## [1.3.1] - 2026-11-24
 
 ### Fixed

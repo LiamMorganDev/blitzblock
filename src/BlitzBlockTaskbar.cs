@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 
 internal static class BlitzBlockTaskbar
 {
@@ -110,22 +111,67 @@ internal static class BlitzBlockTaskbar
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool Shell_NotifyIcon(uint message, ref NotifyIcon icon);
 
-    internal static bool SetTrayPresentation(int processId, IntPtr icon)
+    private static IntPtr TrayHost(int processId)
     {
         IntPtr host = IntPtr.Zero;
         while ((host = FindWindowEx(IntPtr.Zero, host, "Electron_NotifyIconHostWindow", null)) != IntPtr.Zero)
         {
             uint owner;
             GetWindowThreadProcessId(host, out owner);
-            if (owner != processId) continue;
-            // shortcut: Blitz 3.0.29 uses tray ID 3. Recheck if Electron changes it.
-            var data = new NotifyIcon {
-                Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = 3,
-                Flags = 2 | 4 | 128, Icon = icon, Tip = "BlitzBlock" // NIF_ICON | NIF_TIP | NIF_SHOWTIP
-            };
-            return Shell_NotifyIcon(1, ref data);
+            if (owner == processId) return host;
         }
-        return false;
+        return IntPtr.Zero;
+    }
+
+    // shortcut: Blitz 3.0.29 to 3.0.35 use tray ID 3. Recheck if Electron changes it.
+    private const uint TrayId = 3;
+
+    internal static bool SetTrayPresentation(int processId, IntPtr icon)
+    {
+        IntPtr host = TrayHost(processId);
+        if (host == IntPtr.Zero) return false;
+        var data = new NotifyIcon {
+            Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId,
+            Flags = 2 | 4 | 128, Icon = icon, Tip = "BlitzBlock" // NIF_ICON | NIF_TIP | NIF_SHOWTIP
+        };
+        return Shell_NotifyIcon(1, ref data);
+    }
+
+    // A killed process leaves its tray icon behind until the pointer passes over it.
+    internal static void RemoveTray(int processId)
+    {
+        IntPtr host = TrayHost(processId);
+        if (host == IntPtr.Zero) return;
+        var data = new NotifyIcon { Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId };
+        Shell_NotifyIcon(2, ref data); // NIM_DELETE
+    }
+
+    private delegate bool WindowVisitor(IntPtr window, IntPtr data);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(WindowVisitor visitor, IntPtr data);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder text, int length);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr window, int index);
+
+    // Blitz shows a red splash, titled "Blitz" and then "Blitz Updater", before its main window
+    // and while applying an update. Unlike the main window, it cannot be resized.
+    internal static void HideUpdater(int processId)
+    {
+        EnumWindows((window, data) =>
+        {
+            uint owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner != processId || !IsWindowVisible(window)
+                || (GetWindowLong(window, -16) & 0x40000) != 0) return true; // GWL_STYLE, WS_THICKFRAME
+            var title = new StringBuilder(32);
+            GetWindowText(window, title, title.Capacity);
+            if (title.ToString() == "Blitz" || title.ToString() == "Blitz Updater") ShowWindowAsync(window, 0); // SW_HIDE
+            return true;
+        }, IntPtr.Zero);
     }
 
     internal static bool SetWindow(IntPtr window, string launcher, string icon)

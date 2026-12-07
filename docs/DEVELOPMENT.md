@@ -6,13 +6,13 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 
 | Where | What to change |
 | --- | --- |
-| src/BlitzLauncher.cs | Installer and maintenance operations, per-user settings, shortcut and Installed Apps registration, Windows process launch |
+| src/BlitzLauncher.cs | Installer and maintenance operations, per-user settings, shortcut and Installed Apps registration, Windows process launch, stopping plain Blitz, relaunch after a Blitz self-update, removal of the Blitz sign-in entry |
 | src/SetupWizard.cs | The two-step setup and change/uninstall screens |
-| src/BlitzBlockTaskbar.cs | Windows taskbar and shortcut identity, window activation, and icon and tooltip updates to Blitz's existing tray entry |
+| src/BlitzBlockTaskbar.cs | Windows taskbar and shortcut identity, window activation, hiding the Blitz splash, and icon, tooltip and removal of Blitz's tray entry |
 | src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff |
-| src/open.ps1 | Start the bundled runtime and recover from an already-running unfiltered Blitz instance |
+| src/open.ps1 | Start the bundled runtime |
 | src/blitz.cjs | Ad host rules, renderer styles, header label and version, reload checks |
-| build.ps1 and tests/Check-Update.ps1 | Build the installer and test updater eligibility and checksums |
+| build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup and sign-in entry removal |
 
 See [architecture and findings](HOW_IT_WORKS.md) and the [Blitz compatibility checklist](MAINTENANCE.md).
 
@@ -24,6 +24,7 @@ From the repository root on Windows x64:
 powershell -NoProfile -File .\build.ps1
 powershell -NoProfile -File .\tests\Check-Update.ps1 -Setup '.\build\BlitzBlock Setup.exe'
 powershell -NoProfile -File .\tests\Check-SingleInstance.ps1 -Setup '.\build\BlitzBlock Setup.exe'
+powershell -NoProfile -File .\tests\Check-Launch.ps1 -Setup '.\build\BlitzBlock Setup.exe'
 git diff --check
 ~~~
 
@@ -58,9 +59,10 @@ The release installer is unsigned. HTTPS and the GitHub asset digest verify the 
 - **Promos return.** Confirm a filtered launch rather than an already-running standalone Blitz process. Check the local renderer origin, route, promo asset path, and container before changing CSS. On reload, check that the stylesheet attaches again.
 - **Purple window icon but red taskbar button.** Read the actual window and shortcut AppUserModelID. Both should be LiamMorganDev.BlitzBlock. The window relaunch command should point to the installed launcher, and its icon resource should point to BlitzBlock.ico. An old Blitz pin keeps its separate identity. Pin BlitzBlock from Start to use the new identity.
 - **Tray stays red or shows an old label.** Blitz 3.0.29.401 uses the Electron_NotifyIconHostWindow class and notification ID 3. Confirm the window belongs to the configured Blitz process, then check the existing entry with Shell_NotifyIconGetRect before changing the ID. The launcher refreshes the icon and tooltip while Blitz runs because Blitz can rewrite them after startup. Use NIM_MODIFY to preserve the existing menu and callbacks.
+- **Red Blitz window or second tray icon at launch.** BlitzBlock stops any main Blitz process it did not start, after removing its tray icon, then hides the 352x352 splash titled Blitz or Blitz Updater. If a red window returns after a Blitz update, check that the Blitz updater still touches %LOCALAPPDATA%\blitz-updater\update-details.json and relaunches with --updated.
 - **Versions look stale.** The displayed BlitzBlock value comes from the installed assembly via BLITZBLOCK_VERSION. Check the executable selected by the shortcut, not just the setup EXE in the build folder.
 - **Auto-update skips a release.** Check the latest stable GitHub tag, exact asset name and digest, and assembly version in the uploaded EXE. The installed launcher deliberately opens the current build if the update cannot be verified.
 
 The v1.2 release was tested by auto-updating an installed v1.1 from GitHub, reading the taskbar identity from the live window, and checking the version labels and promo filter after reload.
 
-The current baseline is Blitz desktop **3.0.29.401** (stable **3.0.29**) on Windows x64. The tray path depends on Electron implementation details. Recheck it after vendor updates. Never publish account names, live match records, local paths, tokens, or raw diagnostic logs.
+The current baseline is Blitz desktop **3.0.35.452** (stable **3.0.35**) on Windows x64. The tray path depends on Electron implementation details. Recheck it after vendor updates. Never publish account names, live match records, local paths, tokens, or raw diagnostic logs.

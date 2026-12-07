@@ -152,7 +152,41 @@ internal static class BlitzBlockEncountersUi
             "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
             "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); font-size: 11px;\n" +
             "}\n" +
-            "@media (prefers-reduced-motion: reduce) { .bb-enc-fill, .bb-enc-litem { transition: none !important; } }\n";
+            /* In-Game / Match Player Card Encounter Strip + Stylized Detail Popover */
+            ".bb-ig-enc {\n" +
+            "  display: flex !important; align-items: center !important; justify-content: space-between !important;\n" +
+            "  gap: 5px 8px !important; flex-wrap: wrap !important; width: 100% !important; max-width: 100% !important;\n" +
+            "  margin-top: 5px !important; padding: 4px 7px !important; border-radius: 7px !important;\n" +
+            "  background: hsla(var(--shade8-hsl, 256deg 38% 9%) / 0.92) !important;\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1) !important;\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1) !important;\n" +
+            "  font: 600 10.5px/1.3 \"Segoe UI\", Inter, system-ui, sans-serif !important; font-variant-numeric: tabular-nums !important;\n" +
+            "  cursor: pointer !important; text-align: left !important; box-sizing: border-box !important;\n" +
+            "  transition: border-color 120ms ease, background 120ms ease;\n" +
+            "}\n" +
+            ".bb-ig-enc:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9) !important; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.09) !important; }\n" +
+            ".bb-ig-enc-l, .bb-ig-enc-r { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }\n" +
+            ".bb-ig-enc-r { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); font-size: 10px; font-weight: 600; margin-left: auto; }\n" +
+            ".bb-enc-res { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; line-height: 1.2; }\n" +
+            ".bb-enc-res.w { background: rgba(74, 222, 128, 0.16); color: #4ade80; }\n" +
+            ".bb-enc-res.l { background: rgba(251, 113, 133, 0.16); color: #fb7185; }\n" +
+            "#bb-ig-enc-pop {\n" +
+            "  width: 370px; max-width: calc(100vw - 20px); max-height: calc(100vh - 28px); overflow-y: auto;\n" +
+            "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.45);\n" +
+            "  font-variant-numeric: tabular-nums;\n" +
+            "}\n" +
+            "#bb-ig-enc-pop::-webkit-scrollbar { width: 5px; }\n" +
+            "#bb-ig-enc-pop::-webkit-scrollbar-thumb { background: hsla(var(--shade4-hsl, 258deg 22% 32%) / 0.9); border-radius: 999px; }\n" +
+            ".bb-ig-last {\n" +
+            "  background: linear-gradient(135deg, hsla(var(--primary-hsl, 266deg 100% 79%) / 0.14), hsla(var(--shade8-hsl, 256deg 38% 9%) / 1));\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.3);\n" +
+            "  border-radius: 9px; padding: 8px 10px; margin-bottom: 10px;\n" +
+            "}\n" +
+            "@media (max-width: 640px) {\n" +
+            "  .bb-ig-enc { padding: 4px 6px !important; font-size: 10px !important; }\n" +
+            "  .bb-ig-enc-r { margin-left: 0; }\n" +
+            "}\n" +
+            "@media (prefers-reduced-motion: reduce) { .bb-enc-fill, .bb-enc-litem, .bb-ig-enc { transition: none !important; } }\n";
     }
 
     internal static string Script()
@@ -550,6 +584,117 @@ internal static class BlitzBlockEncountersUi
             "    const b = encStore[prof.encKey];\n" +
             "    if (badge && b && Object.keys(b.matches).length > 0) badge.style.display = 'inline-flex';\n" +
             "    if (encUi.active && !document.getElementById('bb-enc-panel')) setEncountersActive(true, prof);\n" +
+            "  };\n" +
+            "  // --- In-Game / Match Player Card Encounter Badges + Stylized Popover ---\n" +
+            "  let encAllLoaded = false;\n" +
+            "  const encIndexCache = Object.create(null); // profileKey -> { byFull, byName, matchCount }\n" +
+            "  window.__blitzBlockAllEncounters = (payload) => {\n" +
+            "    encAllLoaded = true;\n" +
+            "    const profs = (payload && payload.profiles) || {};\n" +
+            "    for (const key of Object.keys(profs)) {\n" +
+            "      const b = encGetBucket(key);\n" +
+            "      const m = profs[key] || {};\n" +
+            "      for (const id of Object.keys(m)) { if (!b.matches[id]) b.matches[id] = m[id]; }\n" +
+            "      b.loadedLocal = true;\n" +
+            "      delete encIndexCache[key];\n" +
+            "    }\n" +
+            "    enhanceInGameEncounters();\n" +
+            "  };\n" +
+            "  const encGetIndex = (key) => {\n" +
+            "    const b = encStore[key];\n" +
+            "    if (!b) return null;\n" +
+            "    const cnt = Object.keys(b.matches).length;\n" +
+            "    if (encIndexCache[key] && encIndexCache[key].matchCount === cnt) return encIndexCache[key];\n" +
+            "    const agg = encAggregate(b.matches, 'ALL');\n" +
+            "    const byFull = Object.create(null), byName = Object.create(null);\n" +
+            "    for (const r of agg.list) {\n" +
+            "      const fk = (r.n + '#' + r.tag).toLowerCase();\n" +
+            "      const nk = r.n.toLowerCase();\n" +
+            "      byFull[fk] = r;\n" +
+            "      if (!byName[nk] || r.total > byName[nk].total) byName[nk] = r;\n" +
+            "    }\n" +
+            "    return (encIndexCache[key] = { byFull, byName, matchCount: cnt });\n" +
+            "  };\n" +
+            "  const openInGameEncounterPop = (anchor, r, rawReg) => {\n" +
+            "    let pop = document.getElementById('bb-ig-enc-pop');\n" +
+            "    if (!pop && document.body) { pop = document.createElement('div'); pop.id = 'bb-ig-enc-pop'; pop.className = 'bb-popover'; document.body.append(pop); }\n" +
+            "    if (!pop) return;\n" +
+            "    if (pop.classList.contains('open') && pop.dataset.bbPopId === r.id) { pop.classList.remove('open'); return; }\n" +
+            "    pop.dataset.bbPopId = r.id;\n" +
+            "    const wrP = (w, g) => g ? Math.round((w / g) * 100) : 0;\n" +
+            "    const wrC = (p) => p >= 55 ? 'bb-enc-good' : (p < 45 ? 'bb-enc-bad' : 'bb-enc-mid');\n" +
+            "    const barC = (p) => p >= 55 ? '' : (p < 45 ? 'bad' : 'mid');\n" +
+            "    const lg = r.matches[0];\n" +
+            "    const href = '/lol/profile/' + encodeURIComponent((rawReg || 'euw1').toLowerCase()) + '/' + encodeURIComponent(r.n + '-' + (r.tag || rawReg || 'EUW'));\n" +
+            "    const withBox = '<div class=\"bb-enc-rel-box\"><div class=\"bb-enc-rel-line\"><span class=\"bb-enc-tag with\">WITH</span>' + (r.wG ? '<strong class=\"' + wrC(wrP(r.wW, r.wG)) + '\">' + wrP(r.wW, r.wG) + '% (' + r.wW + 'W-' + (r.wG - r.wW) + 'L)</strong>' : '<span class=\"bb-enc-muted\">0g</span>') + '</div>' + (r.wG ? '<div class=\"bb-enc-wrbar ' + barC(wrP(r.wW, r.wG)) + '\"><i style=\"width:' + wrP(r.wW, r.wG) + '%\"></i></div>' : '') + '</div>';\n" +
+            "    const vsBox = '<div class=\"bb-enc-rel-box\"><div class=\"bb-enc-rel-line\"><span class=\"bb-enc-tag vs\">AGAINST</span>' + (r.vG ? '<strong class=\"' + wrC(wrP(r.vW, r.vG)) + '\">' + wrP(r.vW, r.vG) + '% (' + r.vW + 'W-' + (r.vG - r.vW) + 'L)</strong>' : '<span class=\"bb-enc-muted\">0g</span>') + '</div>' + (r.vG ? '<div class=\"bb-enc-wrbar ' + barC(wrP(r.vW, r.vG)) + '\"><i style=\"width:' + wrP(r.vW, r.vG) + '%\"></i></div>' : '') + '</div>';\n" +
+            "    const lastHtml = lg ? ('<div class=\"bb-ig-last\"><div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:10px;font-weight:700;text-transform:uppercase;color:hsla(var(--shade2-hsl)/1)\"><span>Last Seen \u00B7 ' + encTimeAgo(lg.t) + '</span><span><span class=\"bb-enc-tag ' + lg.rel + '\">' + (lg.rel === 'with' ? 'WITH' : 'AGAINST') + '</span> <span class=\"bb-enc-res ' + (lg.myWin ? 'w' : 'l') + '\">' + (lg.myWin ? 'WIN' : 'LOSS') + '</span></span></div><div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap\"><div style=\"display:flex;align-items:center;gap:5px\"><img class=\"bb-enc-cico\" src=\"' + ENC_CDN_CHAMP(lg.meC) + '\" alt=\"\" onerror=\"this.style.visibility=\\'hidden\\'\" /><span>' + esc(lg.meC) + '</span><span class=\"bb-enc-muted\">' + (lg.rel === 'with' ? '+' : 'vs') + '</span><img class=\"bb-enc-cico\" src=\"' + ENC_CDN_CHAMP(lg.c) + '\" alt=\"\" onerror=\"this.style.visibility=\\'hidden\\'\" /><strong>' + esc(lg.c) + '</strong></div><div style=\"font-size:11px\"><strong>' + lg.k + '/' + lg.de + '/' + lg.a + '</strong> <span class=\"bb-enc-muted\">\u00B7 ' + esc(lg.q) + ' \u00B7 ' + Math.round((lg.d || 0) / 60) + 'm</span></div></div></div>') : '';\n" +
+            "    const champsHtml = r.champArr.slice(0, 3).map(ch => '<div class=\"bb-enc-subrow\"><div style=\"display:flex;align-items:center;gap:6px\"><img class=\"bb-enc-cico\" src=\"' + ENC_CDN_CHAMP(ch.c) + '\" alt=\"\" onerror=\"this.style.visibility=\\'hidden\\'\" /><strong>' + esc(ch.c) + '</strong></div><div><strong class=\"' + wrC(wrP(ch.w, ch.g)) + '\">' + wrP(ch.w, ch.g) + '%</strong> <span class=\"bb-enc-muted\">' + ch.w + 'W-' + (ch.g - ch.w) + 'L (' + ch.g + 'g)</span></div></div>').join('');\n" +
+            "    const recentHtml = r.matches.slice(0, 4).map(m => '<div class=\"bb-enc-subrow ' + (m.myWin ? 'win' : 'loss') + '\"><div style=\"display:flex;align-items:center;gap:5px\"><strong class=\"' + (m.myWin ? 'bb-enc-good' : 'bb-enc-bad') + '\" style=\"width:12px\">' + (m.myWin ? 'W' : 'L') + '</strong><span class=\"bb-enc-tag ' + m.rel + '\">' + (m.rel === 'with' ? 'W' : 'VS') + '</span><img class=\"bb-enc-cico\" src=\"' + ENC_CDN_CHAMP(m.c) + '\" alt=\"\" onerror=\"this.style.visibility=\\'hidden\\'\" /><span class=\"bb-enc-qpill\">' + esc(m.q) + '</span></div><div><strong>' + m.k + '/' + m.de + '/' + m.a + '</strong> <span class=\"bb-enc-muted\">\u00B7 ' + encTimeAgo(m.t) + '</span></div></div>').join('');\n" +
+            "    pop.innerHTML =\n" +
+            "      '<div class=\"bb-pop-head\"><div class=\"bb-enc-player\"><img class=\"bb-enc-ava\" src=\"' + ENC_CDN_ICON(r.ic) + '\" alt=\"\" onerror=\"this.style.visibility=\\'hidden\\'\" /><div><strong>' + esc(r.n) + '</strong>' + (r.tag ? ' <span class=\"bb-enc-muted\">#' + esc(r.tag) + '</span>' : '') + '<div class=\"bb-enc-muted\">' + r.total + ' encounters \u00B7 ' + r.kdaRatio.toFixed(2) + ' KDA</div></div></div><button type=\"button\" class=\"bb-link-btn\" id=\"bb-ig-pop-close\" aria-label=\"Close\">\u2715</button></div>' +\n" +
+            "      '<div class=\"bb-enc-rel-row\">' + withBox + vsBox + '</div>' +\n" +
+            "      lastHtml +\n" +
+            "      '<div class=\"bb-enc-sec-lbl\">Their Top Champions</div><div class=\"bb-enc-sublist\" style=\"margin-bottom:9px\">' + champsHtml + '</div>' +\n" +
+            "      '<div class=\"bb-enc-sec-lbl\">Recent Matches</div><div class=\"bb-enc-sublist\">' + recentHtml + '</div>' +\n" +
+            "      '<div class=\"bb-pop-foot\"><span class=\"bb-enc-muted\">From encounters.json</span><a class=\"bb-link-btn\" href=\"' + href + '\" id=\"bb-ig-pop-prof\">Open Profile \u2197</a></div>';\n" +
+            "    pop.querySelector('#bb-ig-pop-close').onclick = () => pop.classList.remove('open');\n" +
+            "    const pf = pop.querySelector('#bb-ig-pop-prof');\n" +
+            "    if (pf) pf.onclick = () => pop.classList.remove('open');\n" +
+            "    pop.classList.add('open');\n" +
+            "    positionPopover(pop, anchor);\n" +
+            "  };\n" +
+            "  const enhanceInGameEncounters = () => {\n" +
+            "    const path = location.pathname || '';\n" +
+            "    if (/^\\/lol\\/profile\\//i.test(path)) return;\n" +
+            "    if (!encAllLoaded) { encAllLoaded = true; sendAction('loadAllEncounters', ''); return; }\n" +
+            "    const links = Array.from(document.querySelectorAll('a[href*=\"/lol/profile/\"]'));\n" +
+            "    if (links.length < 2) return;\n" +
+            "    const entries = [];\n" +
+            "    const seenCard = new Set();\n" +
+            "    for (const a of links) {\n" +
+            "      if (a.closest('nav, aside, #bb-ig-enc-pop, #bb-health-wrap, #bb-dashboard-pop')) continue;\n" +
+            "      const info = parseProfilePath(a.getAttribute('href') || '');\n" +
+            "      if (!info || info.subPath) continue;\n" +
+            "      const card = findPlayerCard(a);\n" +
+            "      if (!card || seenCard.has(card)) continue;\n" +
+            "      seenCard.add(card);\n" +
+            "      entries.push({ a, info, card });\n" +
+            "    }\n" +
+            "    if (entries.length < 2) return;\n" +
+            "    // Identify which stored profile in encounters.json belongs to the user in this match\n" +
+            "    let myKey = '';\n" +
+            "    for (const e of entries) { if (encStore[e.info.encKey] && Object.keys(encStore[e.info.encKey].matches).length > 0) { myKey = e.info.encKey; break; } }\n" +
+            "    if (!myKey) {\n" +
+            "      let bestCnt = 0;\n" +
+            "      for (const k of Object.keys(encStore)) { const c = Object.keys(encStore[k].matches).length; if (c > bestCnt) { bestCnt = c; myKey = k; } }\n" +
+            "    }\n" +
+            "    if (!myKey) return;\n" +
+            "    // Background-refresh user's own profile once per session so encounters.json stays fresh\n" +
+            "    const selfEntry = entries.find(e => e.info.encKey === myKey);\n" +
+            "    if (selfEntry && encStore[myKey] && !encStore[myKey].scanned && !encStore[myKey].scanning) encStartScan(selfEntry.info, false);\n" +
+            "    const idx = encGetIndex(myKey);\n" +
+            "    if (!idx) return;\n" +
+            "    const wrP = (w, g) => g ? Math.round((w / g) * 100) : 0;\n" +
+            "    const wrC = (p) => p >= 55 ? 'bb-enc-good' : (p < 45 ? 'bb-enc-bad' : 'bb-enc-mid');\n" +
+            "    for (const e of entries) {\n" +
+            "      if (e.info.encKey === myKey) continue;\n" +
+            "      const fullKey = (e.info.name + '#' + e.info.tag).toLowerCase();\n" +
+            "      const r = idx.byFull[fullKey] || idx.byName[e.info.name.toLowerCase()];\n" +
+            "      const existing = e.card.querySelector('.bb-ig-enc');\n" +
+            "      if (!r || !r.total) { if (existing) existing.remove(); continue; }\n" +
+            "      const sig = r.id + ':' + r.total + ':' + r.lastTs;\n" +
+            "      if (existing && existing.dataset.bbEncSig === sig) continue;\n" +
+            "      const lg = r.matches[0];\n" +
+            "      const withTxt = r.wG ? ('<span class=\"bb-enc-tag with\">W</span><strong class=\"' + wrC(wrP(r.wW, r.wG)) + '\">' + wrP(r.wW, r.wG) + '%</strong><span class=\"bb-enc-muted\">(' + r.wW + '-' + (r.wG - r.wW) + ')</span>') : '';\n" +
+            "      const vsTxt = r.vG ? ('<span class=\"bb-enc-tag vs\">VS</span><strong class=\"' + wrC(wrP(r.vW, r.vG)) + '\">' + wrP(r.vW, r.vG) + '%</strong><span class=\"bb-enc-muted\">(' + r.vW + '-' + (r.vG - r.vW) + ')</span>') : '';\n" +
+            "      const lastTxt = lg ? ('<span>' + encTimeAgo(lg.t) + '</span><span class=\"bb-enc-tag ' + lg.rel + '\">' + (lg.rel === 'with' ? 'With' : 'Vs') + '</span><span class=\"bb-enc-res ' + (lg.myWin ? 'w' : 'l') + '\">' + (lg.myWin ? 'W' : 'L') + '</span>') : '';\n" +
+            "      const btn = existing || document.createElement('button');\n" +
+            "      btn.type = 'button'; btn.className = 'bb-ig-enc'; btn.dataset.bbEncSig = sig;\n" +
+            "      btn.innerHTML = '<span class=\"bb-ig-enc-l\">' + withTxt + vsTxt + '</span><span class=\"bb-ig-enc-r\">' + lastTxt + ' <span>\u25BE</span></span>';\n" +
+            "      btn.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); openInGameEncounterPop(btn, r, e.info.rawReg); };\n" +
+            "      if (!existing) e.card.append(btn);\n" +
+            "    }\n" +
             "  };\n";
     }
 }

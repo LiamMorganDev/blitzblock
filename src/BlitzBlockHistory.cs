@@ -71,6 +71,33 @@ internal static class BlitzBlockHistory
         return NewSerializer().Serialize(result);
     }
 
+    internal static string LoadAllJson(string root)
+    {
+        string path = GetFilePath(root) ?? "";
+        var profilesOut = new Dictionary<string, object>();
+        if (!String.IsNullOrEmpty(path))
+        {
+            lock (FileLock)
+            {
+                var store = ReadStoreLocked(path);
+                var profiles = GetMap(store, "profiles");
+                if (profiles != null)
+                {
+                    foreach (var kv in profiles)
+                    {
+                        var prof = kv.Value as Dictionary<string, object>;
+                        var matches = GetMap(prof, "matches");
+                        if (matches != null && matches.Count > 0)
+                            profilesOut[kv.Key] = matches;
+                    }
+                }
+            }
+        }
+        var result = new Dictionary<string, object>();
+        result["profiles"] = profilesOut;
+        return NewSerializer().Serialize(result);
+    }
+
     internal static int MergeMatches(string root, string profileKey, Dictionary<string, object> incomingMatches)
     {
         string key = NormalizeProfileKey(profileKey);

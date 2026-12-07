@@ -857,7 +857,7 @@ internal static class BlitzBlockUi
             "      const info = parseProfilePath(a.getAttribute('href') || '');\n" +
             "      if (!info || info.subPath) return;\n" +
             "      if (!(a.textContent || '').trim()) return;\n" +
-            "      if (a.closest('nav, aside, [role=\"tablist\"], [role=\"navigation\"], #bb-enc-panel')) return;\n" +
+            "      if (a.closest('nav, aside, [role=\"tablist\"], [role=\"navigation\"], #bb-enc-panel, #bb-ig-enc-pop')) return;\n" +
             "      if (curProfile && info.key === curProfile.key) return;\n" +
             "      if (a.nextElementSibling && a.nextElementSibling.classList.contains('bb-ext-split')) return;\n" +
             "      a.insertAdjacentElement('afterend', makeExtSplit(info.reg, info.name, info.tag, found));\n" +
@@ -1063,6 +1063,7 @@ internal static class BlitzBlockUi
             "      lolScanTimer = null;\n" +
             "      enhanceExternalLinks();\n" +
             "      ensureEncountersTab();\n" +
+            "      enhanceInGameEncounters();\n" +
             "      updateLobbyHealth();\n" +
             "      renderLiveHud();\n" +
             "    }, 450);\n" +
@@ -1079,9 +1080,11 @@ internal static class BlitzBlockUi
             "    const dp = document.getElementById('bb-dashboard-pop');\n" +
             "    const tp = document.getElementById('bb-theme-pop');\n" +
             "    const em = document.getElementById('bb-ext-menu');\n" +
+            "    const igp = document.getElementById('bb-ig-enc-pop');\n" +
             "    if (dp && dp.classList.contains('open') && !dp.contains(e.target) && !e.target.closest('#bb-ver-pill')) dp.classList.remove('open');\n" +
             "    if (tp && tp.classList.contains('open') && !tp.contains(e.target) && !e.target.closest('#bb-theme-trigger')) tp.classList.remove('open');\n" +
             "    if (em && em.classList.contains('open') && !em.contains(e.target) && !e.target.closest('.bb-ext-caret')) em.classList.remove('open');\n" +
+            "    if (igp && igp.classList.contains('open') && !igp.contains(e.target) && !e.target.closest('.bb-ig-enc')) igp.classList.remove('open');\n" +
             "    const hw = document.getElementById('bb-health-wrap');\n" +
             "    if (healthOpen && hw && !hw.contains(e.target)) { healthOpen = false; updateLobbyHealth(); }\n" +
             "  }, true);\n" +
@@ -1090,6 +1093,7 @@ internal static class BlitzBlockUi
             "    const dp = document.getElementById('bb-dashboard-pop'); if (dp) dp.classList.remove('open');\n" +
             "    const tp = document.getElementById('bb-theme-pop'); if (tp) tp.classList.remove('open');\n" +
             "    const em = document.getElementById('bb-ext-menu'); if (em) em.classList.remove('open');\n" +
+            "    const igp = document.getElementById('bb-ig-enc-pop'); if (igp) igp.classList.remove('open');\n" +
             "    if (healthOpen) { healthOpen = false; updateLobbyHealth(); }\n" +
             "  }, true);\n" +
             "  window.__blitzBlockSync = (next) => {\n" +

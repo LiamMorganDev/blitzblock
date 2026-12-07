@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.1] - 2026-12-07
+
+### Added
+
+- **In-Game / Match Encounter Badges:** Each player card in Blitz's live match / post-game panels now shows a compact, responsive strip when you have prior history with them in `encounters.json` — displaying **With** and **Against** winrates & W-L records, **last time seen**, whether the last game was **With** or **Against**, and the **last result** (`W` / `L`). Strangers stay hidden so lobbies stay clean.
+- **Stylized Encounter Detail Popover:** Clicking any player's encounter strip opens an anchored detail popover with With vs Against WR bars, a **Last Seen** spotlight card (both champions, queue, KDA, duration, result), their top champions, recent shared matches, and a quick link to their Blitz profile.
+- Background encounter index loading (`loadAllEncounters`) and automatic once-per-session refresh of your own profile in live matches so `encounters.json` stays current without visiting your profile first.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

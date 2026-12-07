@@ -413,6 +413,11 @@ internal sealed class BlitzBlockCdp : IDisposable
             string payloadJson = BlitzBlockHistory.LoadProfileJson(root, value);
             BroadcastEval("window.__blitzBlockEncounters && window.__blitzBlockEncounters(" + payloadJson + ");");
         }
+        else if (action == "loadAllEncounters")
+        {
+            string payloadJson = BlitzBlockHistory.LoadAllJson(root);
+            BroadcastEval("window.__blitzBlockAllEncounters && window.__blitzBlockAllEncounters(" + payloadJson + ");");
+        }
         else if (action == "saveEncounters")
         {
             try

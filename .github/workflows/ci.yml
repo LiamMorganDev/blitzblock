@@ -15,10 +15,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: build/node-*.zip
-          key: node-${{ hashFiles('build.ps1') }}
       - name: Build
         shell: powershell
         run: .\build.ps1

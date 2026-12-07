@@ -5,9 +5,9 @@ BlitzBlock runs against a user-installed Windows copy of Blitz. The setup checks
 ## Launch and filtering
 
 1. The launcher reads the configured Blitz folder. Blitz allows only one running copy, so the launcher first stops any main Blitz process it did not start, removing its tray icon so no stale icon remains. It then starts Blitz with Chromium host-resolution rules for known external ad domains.
-2. A private Chromium DevTools pipe connects Blitz to the local Node process. It uses inherited process handles instead of a remotely accessible debugging port.
-3. The launcher registers CSS for Blitz desktop origins. It attaches on new execution contexts and keeps the stylesheet present if the page replaces its head content.
-4. The CSS hides known ad components and promo media. It removes the corresponding grid column only when the known ad marker is present. The match layout uses the full content width, and promo-only wrappers on profiles collapse so they leave no grid gaps. In filtered sessions, the top-left Home link displays BlitzBlock using the same link target. The version row also displays the installed version of BlitzBlock.
+2. A private Chromium DevTools pipe connects Blitz directly to the native C# launcher (`BlitzBlockCdp.cs`) via inherited anonymous pipe handles (`fd 3` / `fd 4`) instead of a remotely accessible debugging port or a bundled Node.js runtime.
+3. The launcher loads filter rules from its bundled `filters.json` (or a newer locally cached `filters.json` fetched and SHA-256 verified from the `filters` GitHub release in the background). It applies `Network.setBlockedURLs` over CDP to block ad domains and promo URLs before download, registers CSS for Blitz desktop origins on new execution contexts, and hot-applies updated rules to running pages without restarting.
+4. The CSS hides known ad components, promo media, and non-essential utility/nav items (Change Language, Report Bugs, What's New, Articles, New Dawn). It removes the corresponding grid column only when the known ad marker is present. The top-left Home link displays BlitzBlock, the version row adds a clickable **BB vX.Y.Z** pill (opening the BlitzBlock dashboard with live blocked-request stats, filter pause, audio mute, and `custom.css` reload), and the What's New slot hosts a dual-tone Theme Picker button with 5 built-in themes (`Default Blitz`, `BlitzBlock` default, `Dracula`, `Cyber Emerald`, `OLED Pitch Black`). Theme and toggle preferences persist in `settings.json` across restarts and BlitzBlock updates, and `custom.css` in the install folder hot-reloads on save.
 
 ## Findings from Blitz 3.0.29
 
@@ -25,6 +25,6 @@ Setup writes a per-user Installed Apps entry and Start shortcut. An optional des
 
 The launcher uses a single Windows session lock across install paths and versions that include the lock. A repeat launch activates the existing BlitzBlock window when it is available. It also recognizes the branded window from v1.2.
 
-Each version unpacks its runtime into its own folder. On launch, BlitzBlock removes runtime folders from earlier versions that are not in use.
+On launch, BlitzBlock removes any legacy Node.js runtime folders left behind by versions 1.3.3 and earlier that are not in use.
 
 Uninstall targets known BlitzBlock files, its shortcuts and registry entries. Unrelated files in the chosen folder remain. The Blitz executable, game files, and Blitz user data are outside the uninstall scope.

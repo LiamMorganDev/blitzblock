@@ -57,8 +57,7 @@ try {
     }
     Remove-Item -LiteralPath $root -Recurse -Force
 }
-# Old runtime folders are removed; the current one, unrelated files and in-use folders stay.
-$current = $type.GetField('PayloadId', $flags).GetValue($null)
+# Legacy Node.js runtime folders are removed; unrelated files and in-use folders stay.
 $root = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
 $payload = 'node.exe', 'Node.js LICENSE.txt', 'blitz.cjs', 'open.ps1'
 function New-Payload([string]$Name, [string[]]$Files) {
@@ -66,7 +65,6 @@ function New-Payload([string]$Name, [string[]]$Files) {
     foreach ($file in $Files) { Set-Content -LiteralPath (Join-Path $folder $file) -Value 'x' }
     $folder.FullName
 }
-$keep = New-Payload $current $payload
 $old = New-Payload ('a' * 64) $payload
 $shared = New-Payload ('b' * 64) ($payload + 'notes.txt')
 $locked = New-Payload ('c' * 64) $payload
@@ -74,13 +72,104 @@ $foreign = New-Payload 'not-a-payload' $payload
 $handle = [IO.File]::Open((Join-Path $locked 'node.exe'), 'Open', 'Read', 'None')
 try {
     $type.GetMethod('RemoveOldPayloads', $flags).Invoke($null, @([string]$root)) | Out-Null
-    if (Test-Path -LiteralPath $old) { throw 'An old runtime folder was left behind.' }
-    if (!(Test-Path -LiteralPath (Join-Path $keep 'node.exe'))) { throw 'The current runtime was removed.' }
+    if (Test-Path -LiteralPath $old) { throw 'A legacy runtime folder was left behind.' }
     if ((Get-ChildItem -LiteralPath $shared).Name -ne 'notes.txt') { throw 'An unrelated file was removed or payload files stayed.' }
     if (!(Test-Path -LiteralPath (Join-Path $locked 'node.exe'))) { throw 'An in-use runtime was removed.' }
     if ((Get-ChildItem -LiteralPath $foreign).Count -ne 4) { throw 'A folder that is not a runtime was changed.' }
 } finally {
     $handle.Dispose()
     Remove-Item -LiteralPath $root -Recurse -Force
+}
+
+# Native CDP pipe fd buffer encodes 5 slots with fd 3 (read) and fd 4 (write) marked FOPEN|FPIPE.
+$cdpType = $type.Assembly.GetType('BlitzBlockCdp')
+$fdBuf = $cdpType.GetMethod('BuildCrtFdBuffer', $flags).Invoke($null, @([IntPtr]0x1234, [IntPtr]0x5678))
+$expectedLen = 4 + 5 + 5 * [IntPtr]::Size
+if ($fdBuf.Length -ne $expectedLen) { throw "Unexpected CRT fd buffer length: $($fdBuf.Length)" }
+if ([BitConverter]::ToInt32($fdBuf, 0) -ne 5) { throw 'CRT fd count must be 5.' }
+if ($fdBuf[4] -ne 0 -or $fdBuf[5] -ne 0 -or $fdBuf[6] -ne 0 -or $fdBuf[7] -ne 9 -or $fdBuf[8] -ne 9) {
+    throw 'Unexpected CRT fd flags.'
+}
+$handleOffset = 9
+if ([BitConverter]::ToInt64($fdBuf, $handleOffset + 3 * [IntPtr]::Size) -ne 0x1234) { throw 'fd 3 handle mismatch.' }
+if ([BitConverter]::ToInt64($fdBuf, $handleOffset + 4 * [IntPtr]::Size) -ne 0x5678) { throw 'fd 4 handle mismatch.' }
+
+$cmd = $cdpType.GetMethod('BuildCommandLine', $flags).Invoke($null, @($blitz, [string[]]@('example.com'), $true))
+if ($cmd -notlike "*--host-resolver-rules=MAP example.com ~NOTFOUND, MAP *.example.com ~NOTFOUND*--remote-debugging-pipe --autostart") {
+    throw "Unexpected CDP command line: $cmd"
+}
+if ($plain.Invoke($null, @([string]$cmd))) { throw 'Native CDP launch command line should not look like plain Blitz.' }
+
+# Embedded filters.json loads, expands URL patterns, validates updates, and rejects </style> injection.
+$filterType = $type.Assembly.GetType('BlitzBlockFilters')
+$inst = [Reflection.BindingFlags]'NonPublic,Instance'
+$bundled = $filterType.GetMethod('LoadBundled', $flags).Invoke($null, @())
+$verProp = $filterType.GetProperty('Version', $inst)
+$domProp = $filterType.GetProperty('Domains', $inst)
+$urlProp = $filterType.GetProperty('BlockedUrls', $inst)
+if ($verProp.GetValue($bundled) -lt 1 -or $domProp.GetValue($bundled).Length -lt 5 -or $urlProp.GetValue($bundled).Length -lt 2) {
+    throw 'Bundled filters.json did not load expected defaults.'
+}
+$patterns = $filterType.GetMethod('AllBlockedUrlPatterns', $inst).Invoke($bundled, @())
+if ($patterns -notcontains '*/self-promotion/*' -or $patterns -notcontains '*://*.doubleclick.net/*') {
+    throw 'AllBlockedUrlPatterns missing expected entries.'
+}
+$parse = $filterType.GetMethod('Parse', $flags)
+if ($null -ne $parse.Invoke($null, @('{"version":2,"domains":["a.com"],"blockedUrls":[],"css":["body{} </style><script>alert(1)</script>"]}'))) {
+    throw 'Parse accepted </style> injection.'
+}
+$cacheRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $cacheRoot | Out-Null
+try {
+    Set-Content -LiteralPath (Join-Path $cacheRoot 'filters.json') -Value '{"version":99,"domains":["test.example"],"blockedUrls":["*/ad/*"],"css":[".x{display:none}"]}' -Encoding UTF8
+    $loaded = $filterType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$cacheRoot))
+    if ($verProp.GetValue($loaded) -ne 99 -or $domProp.GetValue($loaded)[0] -ne 'test.example') { throw 'Cached newer filters.json was not loaded.' }
+} finally {
+    Remove-Item -LiteralPath $cacheRoot -Recurse -Force
+}
+$validDigest = 'sha256:' + ('a' * 64)
+$releaseJson = '{"tag_name":"filters","draft":false,"assets":[{"name":"filters.json","browser_download_url":"https://github.com/LiamMorganDev/blitzblock/releases/download/filters/filters.json","size":512,"digest":"' + $validDigest + '"}]}'
+$findUpdate = $filterType.GetMethod('FindUpdate', $flags)
+$argsOut = [object[]]@([string]$releaseJson, $null, $null)
+if (-not $findUpdate.Invoke($null, $argsOut) -or $argsOut[2] -ne ('a' * 64)) {
+    throw 'FindUpdate rejected a valid filters.json release asset.'
+}
+
+# Settings default to BlitzBlock theme, persist across saves/reloads, and reject invalid values.
+$settingsType = $type.Assembly.GetType('BlitzBlockSettings')
+$uiType = $type.Assembly.GetType('BlitzBlockUi')
+$themeProp = $settingsType.GetProperty('Theme', $inst)
+$pausedProp = $settingsType.GetProperty('Paused', $inst)
+$mutedProp = $settingsType.GetProperty('Muted', $inst)
+$settingsRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $settingsRoot | Out-Null
+try {
+    $def = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
+    if ($themeProp.GetValue($def) -ne 'blitzblock' -or $pausedProp.GetValue($def) -or $mutedProp.GetValue($def)) {
+        throw 'Default settings did not use blitzblock theme.'
+    }
+    $themeProp.SetValue($def, 'dracula')
+    $mutedProp.SetValue($def, $true)
+    $settingsType.GetMethod('Save', $inst).Invoke($def, [object[]]@([string]$settingsRoot)) | Out-Null
+    $reloaded = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
+    if ($themeProp.GetValue($reloaded) -ne 'dracula' -or -not $mutedProp.GetValue($reloaded)) {
+        throw 'Saved settings did not persist across reload.'
+    }
+    Set-Content -LiteralPath (Join-Path $settingsRoot 'custom.css') -Value 'body { outline: none; }' -Encoding UTF8
+    $cssLoaded = $settingsType.GetMethod('LoadCustomCss', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
+    if ($cssLoaded -notlike '*outline: none*') { throw 'custom.css did not load.' }
+    Set-Content -LiteralPath (Join-Path $settingsRoot 'custom.css') -Value 'body{} </style><script>x</script>' -Encoding UTF8
+    if ($settingsType.GetMethod('LoadCustomCss', $flags).Invoke($null, [object[]]@([string]$settingsRoot)) -ne '') {
+        throw 'custom.css accepted </style> injection.'
+    }
+} finally {
+    Remove-Item -LiteralPath $settingsRoot -Recurse -Force
+}
+
+$themeCssMethod = $uiType.GetMethod('ThemeCss', $flags)
+if ($themeCssMethod.Invoke($null, [object[]]@('blitz')) -ne '') { throw 'Default Blitz theme should not override root variables.' }
+foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled') {
+    $tcss = $themeCssMethod.Invoke($null, [object[]]@([string]$t))
+    if ($tcss -notlike '*--shade8-hsl*' -or $tcss -notlike '*--primary-hsl*') { throw "Theme $t missing HSL tokens." }
 }
 'Launch cleanup checks passed.'

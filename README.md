@@ -36,8 +36,8 @@ Screenshots are cropped to omit account details. The installer path is shown as 
 
 ## Scope and license
 
-BlitzBlock is an independent proof of concept for local desktop ad filtering. You install Blitz separately. This project ships its own source and a Node.js runtime in the release installer. It does not ship Blitz executables, app bundles, or extracted assets. The installer derives the Windows shortcut icon locally from your installed copy. Screenshots depict the Blitz interface for documentation.
+BlitzBlock is an independent proof of concept for local desktop ad filtering. You install Blitz separately. This project ships its own single-file Windows launcher with no bundled Node.js runtime. It does not ship Blitz executables, app bundles, or extracted assets. The installer derives the Windows shortcut icon locally from your installed copy. Screenshots depict the Blitz interface for documentation.
 
 BlitzBlock leaves account entitlements alone. Blitz and its marks belong to their respective owners. The project is unaffiliated with Blitz. Proof-of-concept status and the project license do not grant rights to third-party software or override applicable terms.
 
-BlitzBlock source is licensed under the [MIT License](LICENSE). The bundled Node.js runtime includes its [own license and notices](https://github.com/nodejs/node/blob/v22.23.5/LICENSE).
+BlitzBlock source is licensed under the [MIT License](LICENSE).

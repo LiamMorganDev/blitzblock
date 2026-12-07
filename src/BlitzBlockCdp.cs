@@ -1,0 +1,689 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Web.Script.Serialization;
+using Microsoft.Win32.SafeHandles;
+
+internal sealed class BlitzBlockCdp : IDisposable
+{
+    private const string Rail = "[class~=\"\uD83E\uDD11-wrapper\"]";
+    private const string BridgeName = "__blitzBlockBridge";
+
+    private readonly SafeFileHandle writePipe;
+    private readonly SafeFileHandle readPipe;
+    private readonly FileStream writer;
+    private readonly FileStream reader;
+    private readonly object writeLock = new object();
+    private readonly object pendingLock = new object();
+    private readonly object stateLock = new object();
+    private readonly Dictionary<int, Action<Dictionary<string, object>>> pending = new Dictionary<int, Action<Dictionary<string, object>>>();
+    private readonly HashSet<string> pageSessions = new HashSet<string>();
+    private readonly JavaScriptSerializer writeJson = NewSerializer();
+    private readonly string traceFile;
+    private readonly string version;
+    private readonly string root;
+    private readonly Thread readThread;
+    private readonly FileSystemWatcher customCssWatcher;
+    private BlitzBlockFilters filters;
+    private BlitzBlockSettings settings;
+    private string customCss;
+    private string installScript;
+    private int sequence;
+    private int blockedCount;
+    private int syncPending;
+    private bool disposed;
+
+    internal Process Process { get; private set; }
+    internal int BlockedCount { get { return Interlocked.CompareExchange(ref blockedCount, 0, 0); } }
+
+    private BlitzBlockCdp(Process process, SafeFileHandle writePipe, SafeFileHandle readPipe,
+        string version, BlitzBlockFilters filters, string root, BlitzBlockSettings settings)
+    {
+        Process = process;
+        this.writePipe = writePipe;
+        this.readPipe = readPipe;
+        this.version = version;
+        this.filters = filters;
+        this.root = root;
+        this.settings = settings ?? new BlitzBlockSettings();
+        customCss = BlitzBlockSettings.LoadCustomCss(root);
+        traceFile = Environment.GetEnvironmentVariable("BLITZ_TEST_TRACE");
+        installScript = BuildCurrentBootstrapLocked();
+        writer = new FileStream(writePipe, FileAccess.Write, 4096, false);
+        reader = new FileStream(readPipe, FileAccess.Read, 4096, false);
+        readThread = new Thread(ReadLoop) { IsBackground = true, Name = "BlitzBlockCdp" };
+        readThread.Start();
+
+        customCssWatcher = StartCustomCssWatcher(root);
+
+        var attach = new Dictionary<string, object>();
+        attach["autoAttach"] = true;
+        attach["waitForDebuggerOnStart"] = false;
+        attach["flatten"] = true;
+        Send("Target.setAutoAttach", attach, null, null);
+    }
+
+    internal static BlitzBlockCdp Start(string blitzExe, string version, bool autostart, BlitzBlockFilters filters)
+    {
+        return Start(blitzExe, version, autostart, filters, null, null);
+    }
+
+    internal static BlitzBlockCdp Start(string blitzExe, string version, bool autostart,
+        BlitzBlockFilters filters, string root, BlitzBlockSettings settings)
+    {
+        if (filters == null) filters = BlitzBlockFilters.LoadBundled();
+        if (settings == null) settings = BlitzBlockSettings.Load(root);
+        string commandLine = BuildCommandLine(blitzExe, filters.Domains, autostart);
+        SafeFileHandle childRead, parentWrite, parentRead, childWrite;
+        CreateInheritablePipe(out childRead, out parentWrite, true);
+        try
+        {
+            CreateInheritablePipe(out parentRead, out childWrite, false);
+            try
+            {
+                Process process = SpawnWithPipeFds(blitzExe, commandLine, childRead, childWrite);
+                childRead.Dispose();
+                childWrite.Dispose();
+                return new BlitzBlockCdp(process, parentWrite, parentRead, version, filters, root, settings);
+            }
+            catch
+            {
+                if (parentRead != null) parentRead.Dispose();
+                if (childWrite != null) childWrite.Dispose();
+                throw;
+            }
+        }
+        catch
+        {
+            childRead.Dispose();
+            parentWrite.Dispose();
+            throw;
+        }
+    }
+
+    private FileSystemWatcher StartCustomCssWatcher(string folder)
+    {
+        if (String.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return null;
+        try
+        {
+            var watcher = new FileSystemWatcher(folder, BlitzBlockSettings.CustomCssFileName);
+            watcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName;
+            FileSystemEventHandler onChange = delegate
+            {
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    Thread.Sleep(150);
+                    ReloadCustomCss();
+                });
+            };
+            watcher.Changed += onChange;
+            watcher.Created += onChange;
+            watcher.Deleted += onChange;
+            watcher.Renamed += delegate { onChange(null, null); };
+            watcher.EnableRaisingEvents = true;
+            return watcher;
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    private string BuildCurrentStateJsonLocked()
+    {
+        return BlitzBlockUi.BuildStateJson(
+            version,
+            filters == null ? 1 : filters.Version,
+            BlockedCount,
+            settings,
+            filters == null ? "" : filters.Css,
+            customCss);
+    }
+
+    private string BuildCurrentBootstrapLocked()
+    {
+        return BlitzBlockUi.BuildBootstrapScript(BuildCurrentStateJsonLocked());
+    }
+
+    internal void UpdateFilters(BlitzBlockFilters updated)
+    {
+        if (updated == null || disposed) return;
+        lock (stateLock)
+        {
+            if (updated.Version <= filters.Version) return;
+            filters = updated;
+            installScript = BuildCurrentBootstrapLocked();
+        }
+        ApplyNetworkBlockAll();
+        BroadcastState(true);
+    }
+
+    private void ReloadCustomCss()
+    {
+        if (disposed) return;
+        string latest = BlitzBlockSettings.LoadCustomCss(root);
+        lock (stateLock)
+        {
+            if (latest == customCss) return;
+            customCss = latest;
+            installScript = BuildCurrentBootstrapLocked();
+        }
+        BroadcastState(true);
+    }
+
+    private void ApplyNetworkBlockAll()
+    {
+        string[] sessions;
+        string[] patterns;
+        lock (stateLock)
+        {
+            sessions = new string[pageSessions.Count];
+            pageSessions.CopyTo(sessions);
+            patterns = settings.Paused ? new string[0] : filters.AllBlockedUrlPatterns();
+        }
+        foreach (string sessionId in sessions) SendBlockedUrls(sessionId, patterns);
+    }
+
+    private void ScheduleStatsSync()
+    {
+        if (disposed || Interlocked.CompareExchange(ref syncPending, 1, 0) != 0) return;
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            Thread.Sleep(300);
+            Interlocked.Exchange(ref syncPending, 0);
+            BroadcastState(false);
+        });
+    }
+
+    private void BroadcastState(bool updateNewDocument)
+    {
+        if (disposed) return;
+        string stateJson, script;
+        string[] sessions;
+        lock (stateLock)
+        {
+            stateJson = BuildCurrentStateJsonLocked();
+            if (updateNewDocument) installScript = BlitzBlockUi.BuildBootstrapScript(stateJson);
+            script = installScript;
+            sessions = new string[pageSessions.Count];
+            pageSessions.CopyTo(sessions);
+        }
+
+        string syncJs = "window.__blitzBlockSync && window.__blitzBlockSync(" + stateJson + ");";
+        foreach (string sessionId in sessions)
+        {
+            if (updateNewDocument)
+            {
+                var addScript = new Dictionary<string, object>();
+                addScript["source"] = script;
+                Send("Page.addScriptToEvaluateOnNewDocument", addScript, sessionId, null);
+            }
+            var evalParams = new Dictionary<string, object>();
+            evalParams["expression"] = syncJs;
+            Send("Runtime.evaluate", evalParams, sessionId, null);
+        }
+    }
+
+    private void HandleBridgeAction(string rawPayload)
+    {
+        if (String.IsNullOrEmpty(rawPayload) || disposed) return;
+        Dictionary<string, object> msg;
+        try { msg = NewSerializer().DeserializeObject(rawPayload) as Dictionary<string, object>; }
+        catch (ArgumentException) { return; }
+        if (msg == null) return;
+
+        string action = GetString(msg, "action");
+        string value = GetString(msg, "value") ?? "";
+
+        if (action == "setTheme")
+        {
+            string normalized = BlitzBlockSettings.NormalizeTheme(value);
+            lock (stateLock)
+            {
+                settings.Theme = normalized;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            BroadcastState(true);
+        }
+        else if (action == "setPaused")
+        {
+            bool paused = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+            lock (stateLock)
+            {
+                settings.Paused = paused;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            ApplyNetworkBlockAll();
+            BroadcastState(true);
+        }
+        else if (action == "setMuted")
+        {
+            bool muted = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+            lock (stateLock)
+            {
+                settings.Muted = muted;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            BroadcastState(true);
+        }
+        else if (action == "reloadCustomCss")
+        {
+            string latest = BlitzBlockSettings.LoadCustomCss(root);
+            lock (stateLock)
+            {
+                customCss = latest;
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            BroadcastState(true);
+        }
+        else if (action == "openCustomCss")
+        {
+            try
+            {
+                string path = BlitzBlockSettings.EnsureCustomCssFile(root);
+                if (!String.IsNullOrEmpty(path))
+                    Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception error) { WriteTrace("openCustomCss failed: " + error.Message); }
+        }
+    }
+
+    internal static string BuildCommandLine(string blitzExe, string[] domains, bool autostart)
+    {
+        var rules = new List<string>(domains.Length * 2);
+        foreach (string domain in domains)
+        {
+            rules.Add("MAP " + domain + " ~NOTFOUND");
+            rules.Add("MAP *." + domain + " ~NOTFOUND");
+        }
+        string args = "\"" + blitzExe + "\" \"--host-resolver-rules=" + String.Join(", ", rules.ToArray()) + "\" --remote-debugging-pipe";
+        if (autostart) args += " --autostart";
+        return args;
+    }
+
+    private static JavaScriptSerializer NewSerializer()
+    {
+        return new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+    }
+
+    private void SendBlockedUrls(string sessionId, string[] patterns)
+    {
+        var blockParams = new Dictionary<string, object>();
+        blockParams["urls"] = patterns;
+        Send("Network.setBlockedURLs", blockParams, sessionId, null);
+    }
+
+    private void Send(string method, Dictionary<string, object> parameters, string sessionId, Action<Dictionary<string, object>> callback)
+    {
+        int id = Interlocked.Increment(ref sequence);
+        if (callback != null)
+        {
+            lock (pendingLock) pending[id] = callback;
+        }
+        var payload = new Dictionary<string, object>();
+        payload["id"] = id;
+        payload["method"] = method;
+        payload["params"] = parameters ?? new Dictionary<string, object>();
+        if (sessionId != null) payload["sessionId"] = sessionId;
+
+        try
+        {
+            lock (writeLock)
+            {
+                if (disposed) return;
+                byte[] bytes = Encoding.UTF8.GetBytes(writeJson.Serialize(payload));
+                writer.Write(bytes, 0, bytes.Length);
+                writer.WriteByte(0);
+                writer.Flush();
+            }
+        }
+        catch (IOException) {}
+        catch (ObjectDisposedException) {}
+    }
+
+    private void ReadLoop()
+    {
+        var json = NewSerializer();
+        var frame = new MemoryStream();
+        var chunk = new byte[8192];
+        try
+        {
+            while (!disposed)
+            {
+                int count = reader.Read(chunk, 0, chunk.Length);
+                if (count <= 0) break;
+                int start = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    if (chunk[i] != 0) continue;
+                    if (i > start) frame.Write(chunk, start, i - start);
+                    HandleFrame(json, Encoding.UTF8.GetString(frame.GetBuffer(), 0, (int)frame.Length));
+                    frame.SetLength(0);
+                    start = i + 1;
+                }
+                if (start < count) frame.Write(chunk, start, count - start);
+            }
+        }
+        catch (IOException) {}
+        catch (ObjectDisposedException) {}
+    }
+
+    private void HandleFrame(JavaScriptSerializer json, string raw)
+    {
+        if (String.IsNullOrEmpty(raw)) return;
+        Dictionary<string, object> message;
+        try { message = json.DeserializeObject(raw) as Dictionary<string, object>; }
+        catch (ArgumentException) { return; }
+        if (message == null) return;
+
+        object idObj;
+        if (message.TryGetValue("id", out idObj) && idObj is int)
+        {
+            Action<Dictionary<string, object>> callback = null;
+            lock (pendingLock)
+            {
+                int id = (int)idObj;
+                if (pending.TryGetValue(id, out callback)) pending.Remove(id);
+            }
+            if (callback != null)
+            {
+                try { callback(message); }
+                catch (Exception error) { WriteTrace(error.Message); }
+            }
+            return;
+        }
+
+        object methodObj;
+        if (!message.TryGetValue("method", out methodObj)) return;
+        string method = methodObj as string;
+        var parameters = GetMap(message, "params");
+        string sessionId = GetString(message, "sessionId");
+
+        if (method == "Target.attachedToTarget" && parameters != null)
+        {
+            var info = GetMap(parameters, "targetInfo");
+            string attachedSession = GetString(parameters, "sessionId");
+            if (info != null && GetString(info, "type") == "page" && !String.IsNullOrEmpty(attachedSession))
+                ApplyToPage(attachedSession);
+        }
+        else if (method == "Target.detachedFromTarget" && parameters != null)
+        {
+            string detached = GetString(parameters, "sessionId");
+            if (!String.IsNullOrEmpty(detached))
+            {
+                lock (stateLock) pageSessions.Remove(detached);
+            }
+        }
+        else if (method == "Network.loadingFailed" && parameters != null)
+        {
+            if (GetString(parameters, "blockedReason") == "inspector")
+            {
+                Interlocked.Increment(ref blockedCount);
+                ScheduleStatsSync();
+            }
+        }
+        else if (method == "Runtime.bindingCalled" && parameters != null)
+        {
+            if (GetString(parameters, "name") == BridgeName)
+            {
+                string payload = GetString(parameters, "payload");
+                ThreadPool.QueueUserWorkItem(delegate { HandleBridgeAction(payload); });
+            }
+        }
+        else if (method == "Runtime.executionContextCreated" && parameters != null && !String.IsNullOrEmpty(sessionId))
+        {
+            var context = GetMap(parameters, "context");
+            var aux = GetMap(context, "auxData");
+            if (context != null && aux != null && aux.ContainsKey("isDefault") && true.Equals(aux["isDefault"]))
+            {
+                object contextId;
+                if (context.TryGetValue("id", out contextId))
+                {
+                    string script;
+                    lock (stateLock) script = installScript;
+                    var evalParams = new Dictionary<string, object>();
+                    evalParams["expression"] = script;
+                    evalParams["contextId"] = contextId;
+                    Send("Runtime.evaluate", evalParams, sessionId, null);
+                }
+            }
+        }
+    }
+
+    private void ApplyToPage(string sessionId)
+    {
+        string script;
+        string[] blockedUrls;
+        lock (stateLock)
+        {
+            pageSessions.Add(sessionId);
+            script = installScript;
+            blockedUrls = settings.Paused ? new string[0] : filters.AllBlockedUrlPatterns();
+        }
+        Send("Network.enable", null, sessionId, null);
+        SendBlockedUrls(sessionId, blockedUrls);
+        Send("Runtime.enable", null, sessionId, null);
+        var binding = new Dictionary<string, object>();
+        binding["name"] = BridgeName;
+        Send("Runtime.addBinding", binding, sessionId, null);
+        var addScript = new Dictionary<string, object>();
+        addScript["source"] = script;
+        Send("Page.addScriptToEvaluateOnNewDocument", addScript, sessionId, null);
+
+        if (!String.IsNullOrEmpty(traceFile))
+            ScheduleTraceCheck(sessionId);
+    }
+
+    private void ScheduleTraceCheck(string sessionId)
+    {
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            Thread.Sleep(6500);
+            if (disposed) return;
+            try
+            {
+                var serializer = NewSerializer();
+                string railJs = serializer.Serialize(Rail);
+                var state = EvaluateSync(sessionId,
+                    "({ host: location.hostname, rail: document.querySelector(" + railJs + ") && getComputedStyle(document.querySelector(" + railJs + ")).display, " +
+                    "styles: [...document.querySelectorAll('style')].filter(s => s.textContent.includes('.ads-rail-marker')).length })") as Dictionary<string, object>;
+                WriteTrace(state);
+                if (state == null || GetString(state, "host") != "blitzapp.gg") return;
+                if (!1.Equals(state["styles"]) || GetString(state, "rail") != "none")
+                {
+                    WriteTrace("Filter state assertion failed");
+                    return;
+                }
+                string headerLabel = EvaluateSync(sessionId,
+                    "getComputedStyle(document.querySelector('.blitz-logo > a.blitz-home-link'), '::before').content") as string;
+                if (headerLabel != "\"BlitzBlock\"") { WriteTrace("Unexpected header: " + headerLabel); return; }
+                WriteTrace("BlitzBlock header verified");
+                string pillText = EvaluateSync(sessionId, "document.getElementById('bb-ver-pill')?.textContent?.trim()") as string;
+                if (!String.IsNullOrEmpty(pillText) && pillText.Contains("BB v" + version))
+                    WriteTrace("Both version labels verified");
+                Send("Page.reload", null, sessionId, null);
+                for (int i = 0; i < 24 && !disposed; i++)
+                {
+                    Thread.Sleep(500);
+                    object reloaded = EvaluateSync(sessionId,
+                        "Boolean(document.querySelector('#blitz-local-promo-filter')?.isConnected && document.querySelector(" + railJs + ") && getComputedStyle(document.querySelector(" + railJs + ")).display === 'none')");
+                    if (true.Equals(reloaded)) { WriteTrace("Reload passed"); return; }
+                }
+                WriteTrace("Reload did not restore filter");
+            }
+            catch (Exception error) { WriteTrace(error.Message); }
+        });
+    }
+
+    private object EvaluateSync(string sessionId, string expression)
+    {
+        var done = new ManualResetEventSlim(false);
+        object result = null;
+        var evalParams = new Dictionary<string, object>();
+        evalParams["expression"] = expression;
+        evalParams["returnByValue"] = true;
+        Send("Runtime.evaluate", evalParams, sessionId, delegate(Dictionary<string, object> response)
+        {
+            var outer = GetMap(response, "result");
+            var inner = GetMap(outer, "result");
+            if (inner != null) inner.TryGetValue("value", out result);
+            done.Set();
+        });
+        done.Wait(5000);
+        done.Dispose();
+        return result;
+    }
+
+    private void WriteTrace(object value)
+    {
+        if (String.IsNullOrEmpty(traceFile)) return;
+        try { File.AppendAllText(traceFile, NewSerializer().Serialize(value) + "\n"); }
+        catch (IOException) {}
+    }
+
+    private static Dictionary<string, object> GetMap(Dictionary<string, object> map, string key)
+    {
+        object value;
+        return map != null && map.TryGetValue(key, out value) ? value as Dictionary<string, object> : null;
+    }
+
+    private static string GetString(Dictionary<string, object> map, string key)
+    {
+        object value;
+        return map != null && map.TryGetValue(key, out value) ? value as string : null;
+    }
+
+    public void Dispose()
+    {
+        lock (writeLock)
+        {
+            if (disposed) return;
+            disposed = true;
+        }
+        if (customCssWatcher != null) { try { customCssWatcher.Dispose(); } catch {} }
+        try { writer.Dispose(); } catch {}
+        try { reader.Dispose(); } catch {}
+        try { writePipe.Dispose(); } catch {}
+        try { readPipe.Dispose(); } catch {}
+        if (Process != null) { try { Process.Dispose(); } catch {} }
+    }
+
+    // Build the Microsoft CRT STARTUPINFO.lpReserved2 buffer so Chromium sees fd 3 (read) and fd 4 (write).
+    internal static byte[] BuildCrtFdBuffer(IntPtr fd3Read, IntPtr fd4Write)
+    {
+        const int count = 5;
+        const byte fopenPipe = 0x01 | 0x08; // FOPEN | FPIPE
+        int handleSize = IntPtr.Size;
+        var buffer = new byte[4 + count + count * handleSize];
+        BitConverter.GetBytes(count).CopyTo(buffer, 0);
+        buffer[4 + 3] = fopenPipe;
+        buffer[4 + 4] = fopenPipe;
+
+        long invalid = -1L;
+        for (int i = 0; i < count; i++)
+        {
+            long handle = i == 3 ? fd3Read.ToInt64() : (i == 4 ? fd4Write.ToInt64() : invalid);
+            byte[] raw = handleSize == 8 ? BitConverter.GetBytes(handle) : BitConverter.GetBytes((int)handle);
+            Buffer.BlockCopy(raw, 0, buffer, 4 + count + i * handleSize, handleSize);
+        }
+        return buffer;
+    }
+
+    private static void CreateInheritablePipe(out SafeFileHandle readEnd, out SafeFileHandle writeEnd, bool inheritRead)
+    {
+        var security = new SecurityAttributes { Length = Marshal.SizeOf(typeof(SecurityAttributes)), InheritHandle = true };
+        if (!CreatePipe(out readEnd, out writeEnd, ref security, 0))
+            throw new IOException("CreatePipe failed: " + Marshal.GetLastWin32Error());
+        SafeFileHandle parentEnd = inheritRead ? writeEnd : readEnd;
+        if (!SetHandleInformation(parentEnd, 1, 0)) // Clear HANDLE_FLAG_INHERIT on parent end.
+        {
+            int err = Marshal.GetLastWin32Error();
+            readEnd.Dispose();
+            writeEnd.Dispose();
+            throw new IOException("SetHandleInformation failed: " + err);
+        }
+    }
+
+    private static Process SpawnWithPipeFds(string executable, string commandLine, SafeFileHandle fd3Read, SafeFileHandle fd4Write)
+    {
+        // Clear ELECTRON_RUN_AS_NODE if inherited from an Electron host so Blitz starts as a browser.
+        if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("ELECTRON_RUN_AS_NODE")))
+            Environment.SetEnvironmentVariable("ELECTRON_RUN_AS_NODE", null);
+
+        byte[] reserved = BuildCrtFdBuffer(fd3Read.DangerousGetHandle(), fd4Write.DangerousGetHandle());
+        GCHandle pinned = GCHandle.Alloc(reserved, GCHandleType.Pinned);
+        try
+        {
+            var startup = new StartupInfo();
+            startup.Size = Marshal.SizeOf(typeof(StartupInfo));
+            startup.Reserved2Size = (ushort)reserved.Length;
+            startup.Reserved2 = pinned.AddrOfPinnedObject();
+
+            ProcessInformation info;
+            if (!CreateProcess(executable, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero,
+                true, 0, IntPtr.Zero, Path.GetDirectoryName(executable), ref startup, out info))
+                throw new IOException("CreateProcess failed: " + Marshal.GetLastWin32Error());
+
+            CloseHandle(info.Thread);
+            CloseHandle(info.Process);
+            return Process.GetProcessById(info.ProcessId);
+        }
+        finally { pinned.Free(); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SecurityAttributes
+    {
+        internal int Length;
+        internal IntPtr SecurityDescriptor;
+        [MarshalAs(UnmanagedType.Bool)] internal bool InheritHandle;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct StartupInfo
+    {
+        internal int Size;
+        internal string Reserved;
+        internal string Desktop;
+        internal string Title;
+        internal int X, Y, XSize, YSize, XCountChars, YCountChars, FillAttribute, Flags;
+        internal short ShowWindow;
+        internal ushort Reserved2Size;
+        internal IntPtr Reserved2;
+        internal IntPtr StdInput, StdOutput, StdError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessInformation
+    {
+        internal IntPtr Process, Thread;
+        internal int ProcessId, ThreadId;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreatePipe(out SafeFileHandle readPipe, out SafeFileHandle writePipe,
+        ref SecurityAttributes security, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetHandleInformation(SafeFileHandle handle, uint mask, uint flags);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateProcess(string application, StringBuilder commandLine,
+        IntPtr processAttributes, IntPtr threadAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool inheritHandles, uint creationFlags,
+        IntPtr environment, string currentDirectory,
+        ref StartupInfo startupInfo, out ProcessInformation processInfo);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+}

@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0] - 2026-12-07
+
+### Added
+
+- Native C# Chromium DevTools pipe client, dropping the ~80 MB bundled Node.js runtime (single ~465 KB installer).
+- Hot-updatable `filters.json` with CDP network-level blocking (`Network.setBlockedURLs`) and live reload.
+- Clickable **BB v1.4.0** dashboard popover with live blocked-request & hidden-promo counts, filter pause toggle, Blitz audio mute toggle, and `custom.css` reload.
+- Theme Picker button in the What's New slot with 5 built-in themes (**Default Blitz**, **BlitzBlock** default, **Dracula**, **Cyber Emerald**, **OLED Pitch Black**), persisted in `settings.json` across restarts and updates, plus live-reloaded `custom.css`.
+
+### Changed
+
+- Hid non-essential utility and navigation buttons (Change Language, Report Bugs, What's New, Articles, New Dawn).
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.3.3] - 2026-12-07
 
 ### Changed

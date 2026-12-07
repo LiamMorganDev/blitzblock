@@ -10,7 +10,10 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 | src/SetupWizard.cs | The two-step setup and change/uninstall screens |
 | src/BlitzBlockTaskbar.cs | Windows taskbar and shortcut identity, window activation, hiding the Blitz splash, and icon, tooltip and removal of Blitz's tray entry |
 | src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff |
-| src/blitz.cjs | Ad host rules, renderer styles, header label and version, reload checks |
+| src/BlitzBlockCdp.cs | Native C# Chromium DevTools pipe client (anonymous pipe `fd 3`/`fd 4` spawn, `Network.setBlockedURLs`, `Runtime.addBinding` bridge, `custom.css` watcher, hot-reload, reload checks) |
+| src/BlitzBlockFilters.cs & src/filters.json | Bundled filter rules (domains, blocked URL patterns, CSS), local cache, and SHA-256 verified background updates from the `filters` release |
+| src/BlitzBlockSettings.cs | Persisted `settings.json` (theme, filter pause, audio mute) and `custom.css` loader |
+| src/BlitzBlockUi.cs | 5 built-in HSL themes, fluff icon hiding, clickable BB dashboard popover, and Theme Picker popover |
 | build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup, sign-in entry removal and runtime folder cleanup |
 | check.ps1, .githooks/ and .github/workflows/ | Local checks for main and its pre-push hook, and GitHub CI and publishing for the release branch |
 
@@ -39,7 +42,7 @@ powershell -NoProfile -File .\check.ps1
 
 check.ps1 builds the installer, runs the tests in tests/ and git diff --check. If BlitzBlock is running it skips Check-SingleInstance, which needs the session lock. Release CI still runs it.
 
-The build downloads a pinned official Node.js archive, validates its SHA-256, checks JavaScript and PowerShell syntax, and compiles the GUI EXE with the Windows .NET Framework compiler. Use build.ps1 -NodeArchive to reuse the verified archive. Everything under build/ is generated.
+The build compiles the GUI EXE directly with the Windows .NET Framework compiler (`csc.exe`) with no external runtime bundle. Everything under build/ is generated.
 
 Run setup in a separate test destination. Check default and custom Blitz paths, a bad path, Start launch, optional desktop shortcut, installed version, and uninstall via Windows Installed Apps. Confirm uninstall leaves a deliberately placed unrelated file behind. Run normal Blitz separately when checking that a filter or icon change is limited to BlitzBlock sessions.
 

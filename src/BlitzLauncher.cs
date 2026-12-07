@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
-using System.IO.Compression;
 using System.Management;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -16,12 +15,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.3.3.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 internal static class BlitzLauncher
 {
     private const string Title = "BlitzBlock";
-    private const string PayloadId = "__PAYLOAD_ID__";
 
     private const string Settings = "blitz-location.txt";
     private const string SessionMutex = @"Local\LiamMorganDev.BlitzBlock";
@@ -74,7 +72,8 @@ internal static class BlitzLauncher
                         string blitz = FindBlitz(File.ReadAllText(settingsFile));
                         if (blitz == null)
                             throw new InvalidOperationException("Blitz has moved or is missing. Run BlitzBlock Setup again and select its current folder.");
-                        if (Array.IndexOf(args, "--skip-update") >= 0 || !BlitzBlockUpdate.TryStart()) Launch(root, blitz);
+                        if (Array.IndexOf(args, "--skip-update") >= 0 || !BlitzBlockUpdate.TryStart())
+                            Launch(root, blitz, Array.IndexOf(args, "--autostart") >= 0);
                     }
                     finally { session.ReleaseMutex(); }
                 }
@@ -136,7 +135,7 @@ internal static class BlitzLauncher
         string installed = Path.Combine(root, "BlitzBlock.exe");
         if (File.Exists(installed) && FileVersionInfo.GetVersionInfo(installed).FileDescription != Title)
             throw new InvalidOperationException("The destination already contains another BlitzBlock.exe. Choose a different folder.");
-        Unpack(root);
+        Directory.CreateDirectory(root);
         if (!String.Equals(source, installed, StringComparison.OrdinalIgnoreCase)
             && (!File.Exists(installed) || FileHash(source) != FileHash(installed)))
         {
@@ -188,26 +187,36 @@ internal static class BlitzLauncher
         Process.Start(new ProcessStartInfo(installed, "--skip-update") { UseShellExecute = false });
     }
 
-    private static void Launch(string root, string blitz)
+    private static void Launch(string root, string blitz, bool autostart)
     {
-        string folder = Unpack(root);
         RemoveOldPayloads(root);
-        var launch = new ProcessStartInfo(Path.Combine(folder, "node.exe"), "\"" + Path.Combine(folder, "blitz.cjs") + "\"");
-        launch.WorkingDirectory = folder;
-        launch.EnvironmentVariables["BLITZBLOCK_BLITZ_EXE"] = blitz;
-        launch.EnvironmentVariables["BLITZBLOCK_VERSION"] = BlitzBlockUpdate.CurrentVersion.ToString(3);
-        launch.UseShellExecute = false;
-        launch.CreateNoWindow = true;
+        BlitzBlockFilters filters = BlitzBlockFilters.Load(root);
+        BlitzBlockSettings settings = BlitzBlockSettings.Load(root);
+        string version = BlitzBlockUpdate.CurrentVersion.ToString(3);
         string updateDetails = Path.Combine(Local, @"blitz-updater\update-details.json");
         for (int attempt = 0; attempt < 3; attempt++)
         {
             DateTime updated = File.GetLastWriteTimeUtc(updateDetails);
             // Blitz reuses its first instance, so an unfiltered one would absorb this launch.
             StopPlainBlitz(blitz);
-            using (var process = Process.Start(launch))
+            using (var cdp = BlitzBlockCdp.Start(blitz, version, autostart, filters, root, settings))
             {
-                ApplyWindowIcon(process, blitz, Path.Combine(root, "BlitzBlock.ico"), Assembly.GetExecutingAssembly().Location);
-                if (process.ExitCode != 0)
+                if (attempt == 0)
+                {
+                    BlitzBlockCdp activeCdp = cdp;
+                    BlitzBlockFilters baseline = filters;
+                    ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        BlitzBlockFilters latest = BlitzBlockFilters.TryFetchUpdate(root, baseline);
+                        if (latest != null)
+                        {
+                            filters = latest;
+                            activeCdp.UpdateFilters(latest);
+                        }
+                    });
+                }
+                ApplyWindowIcon(cdp.Process, blitz, Path.Combine(root, "BlitzBlock.ico"), Assembly.GetExecutingAssembly().Location);
+                if (cdp.Process.ExitCode != 0)
                     throw new InvalidOperationException("Blitz could not start. Close Blitz from the system tray and try again.");
             }
             // After a self-update Blitz relaunches itself with --updated and without filters.
@@ -499,6 +508,8 @@ internal static class BlitzLauncher
         RemoveShortcut(root, Environment.SpecialFolder.Programs);
         File.Delete(Path.Combine(root, Settings));
         File.Delete(Path.Combine(root, "BlitzBlock.ico"));
+        File.Delete(Path.Combine(root, BlitzBlockFilters.AssetName));
+        File.Delete(Path.Combine(root, BlitzBlockSettings.FileName));
         foreach (string folder in Payloads(root)) RemovePayload(folder);
         if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root);
         using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryPath, true))
@@ -524,12 +535,11 @@ internal static class BlitzLauncher
         if (Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);
     }
 
-    // Each version unpacks its own runtime folder, so older ones would pile up.
+    // Earlier versions (<= 1.3.3) unpacked an ~80 MB Node.js runtime folder per version.
     internal static void RemoveOldPayloads(string root)
     {
         foreach (string folder in Payloads(root))
         {
-            if (Path.GetFileName(folder) == PayloadId) continue;
             try { RemovePayload(folder); }
             catch (IOException) {} // Still in use by an older session; retried next launch.
             catch (UnauthorizedAccessException) {}
@@ -541,35 +551,5 @@ internal static class BlitzLauncher
         using (var stream = File.OpenRead(path))
         using (var sha = SHA256.Create())
             return Convert.ToBase64String(sha.ComputeHash(stream));
-    }
-
-    private static string Unpack(string root)
-    {
-        string folder = Path.Combine(root, PayloadId);
-        if (Directory.Exists(folder))
-            return folder;
-
-        Directory.CreateDirectory(root);
-        string stage = Path.Combine(root, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(stage);
-        try
-        {
-            using (Stream payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
-            using (var archive = new ZipArchive(payload, ZipArchiveMode.Read))
-            {
-                foreach (string name in PayloadFiles)
-                    archive.GetEntry(name).ExtractToFile(Path.Combine(stage, name));
-            }
-            try { Directory.Move(stage, folder); }
-            catch (IOException) { if (!Directory.Exists(folder)) throw; }
-            return folder;
-        }
-        finally
-        {
-            foreach (string file in Directory.Exists(stage) ? Directory.GetFiles(stage) : new string[0])
-                File.Delete(file);
-            if (Directory.Exists(stage))
-                Directory.Delete(stage);
-        }
     }
 }

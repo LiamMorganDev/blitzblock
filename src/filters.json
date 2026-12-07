@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "domains": [
     "aditude.io",
     "doubleclick.net",
@@ -15,8 +15,10 @@
   ],
   "css": [
     "[class~=\"🤑-wrapper\"], .content-container.width-rail:has(> .ads-rail-marker) > .ads-rail-marker, a.leaderboard-promo, .profile-layout .overview > .advertisement:has(> :is([class^=\"🤑-\"], [class*=\" 🤑-\"]):only-child), .profile-layout .overview > .promotion:has(> a.leaderboard-promo:only-child), .leaderboard-container:has(> a.leaderboard-promo:only-child) { display: none !important; }",
-    ".content-container.width-rail:has(> .ads-rail-marker) { grid-template-columns: minmax(0, 1fr) !important; }",
+    ".content-container.width-rail:has(> .ads-rail-marker), .content-container:has(> [class~=\"🤑-wrapper\"]) { grid-template-columns: minmax(0, 1fr) !important; }",
     ".content-container.width-rail:has(> .ads-rail-marker):has(> .content-column > .leaderboard-container) { box-sizing: border-box; width: 100% !important; max-width: none !important; }",
+    ".profile-layout .overview { grid-template-columns: minmax(0, 1fr) !important; }",
+    ".profile-layout .overview .summary-content, .profile-layout .overview .summary-content > * { grid-column: 1 / -1 !important; width: 100% !important; max-width: none !important; }",
     ":is([class^=\"🤑-\"], [class*=\" 🤑-\"]), :is(img, source, video):is([src*=\"/self-promotion/\"], [srcset*=\"/self-promotion/\"], [poster*=\"/self-promotion/\"], [src*=\"/blitz/premium/cta/\"]), :is(a, button, picture):has(:is(img, source, video):is([src*=\"/self-promotion/\"], [srcset*=\"/self-promotion/\"], [poster*=\"/self-promotion/\"], [src*=\"/blitz/premium/cta/\"])), :is([style*=\"/self-promotion/\"], [style*=\"/blitz/premium/cta/\"]) { display: none !important; }"
   ]
 }

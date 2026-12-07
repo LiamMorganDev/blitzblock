@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.5] - 2026-12-07
+
+### Fixed
+
+- Collapsed the empty ad column in `.profile-layout .overview` and stretched `.summary-content` (Ranked Solo + LP History card) and ad-rail content containers to full width on portrait screens.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.4] - 2026-12-07
 
 ### Fixed

@@ -74,17 +74,53 @@ internal static class BlitzBlockUi
             "  font: 700 14px \"Segoe UI\", sans-serif;\n" +
             "  white-space: nowrap;\n" +
             "}\n" +
+            /* Fold native Blitz version into the BB popover and hide it from the top bar */
+            ".app-version > button.app-version-label { display: none !important; }\n" +
             /* Hide fluff buttons: Change Language, Report Bugs, What's New, Articles, New Dawn */
             ".app-actions > .tooltip-trigger:has(> button.app-btn.square:not(.changelog-button)),\n" +
             ".app-actions > .tooltip-trigger:has(> button.changelog-button) > button.changelog-button,\n" +
             ".link-container:has(> a[href*=\"/articles\"]),\n" +
             ".link-container:has(> a[href*=\"/new-dawn\"]) { display: none !important; }\n" +
+            /* Top bar flex layout: prevents BB pill and Back/Forward overlap on portrait & narrow widths */
+            ".app-drag-bar {\n" +
+            "  display: flex !important; align-items: center !important; justify-content: flex-start !important;\n" +
+            "  gap: 10px !important; padding-left: 14px !important; padding-right: 118px !important;\n" +
+            "  box-sizing: border-box !important;\n" +
+            "}\n" +
+            ".blitz-logo {\n" +
+            "  position: static !important; left: auto !important; top: auto !important;\n" +
+            "  transform: none !important; translate: none !important;\n" +
+            "  z-index: 50 !important; flex: 0 0 auto !important; display: inline-flex !important;\n" +
+            "  align-items: center !important; gap: 6px !important; -webkit-app-region: no-drag !important;\n" +
+            "}\n" +
+            ".app-nav {\n" +
+            "  position: static !important; left: auto !important; transform: none !important; translate: none !important;\n" +
+            "  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;\n" +
+            "  margin: 0 !important; padding: 0 !important; display: flex !important; align-items: center !important;\n" +
+            "  justify-content: flex-start !important; gap: 8px !important;\n" +
+            "}\n" +
+            ".nav-controls { position: static !important; width: auto !important; flex: 0 0 auto !important; margin: 0 !important; padding: 0 !important; }\n" +
+            ".app-actions { position: static !important; width: auto !important; flex: 0 0 auto !important; margin-left: auto !important; }\n" +
+            ".app-nav > :has(input), .app-nav .search-bar { flex: 1 1 140px !important; min-width: 110px !important; max-width: 480px !important; }\n" +
+            /* Portrait & narrow-window responsiveness */
+            "html, body, .blitz-app { max-width: 100vw !important; overflow-x: clip !important; }\n" +
+            ".content-container, .content-column { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }\n" +
+            "@media (max-width: 1120px) {\n" +
+            "  .game-nav-container { overflow-x: auto !important; scrollbar-width: none !important; max-width: 100% !important; }\n" +
+            "  .game-nav-container::-webkit-scrollbar { display: none !important; }\n" +
+            "  .game-nav-link { padding-inline: 8px !important; white-space: nowrap !important; }\n" +
+            "  .content-container { padding-inline: 12px !important; }\n" +
+            "  .profile-layout > * { min-width: 0 !important; }\n" +
+            "}\n" +
+            "@media (max-width: 960px) {\n" +
+            "  .profile-layout { grid-template-columns: minmax(0, 1fr) !important; }\n" +
+            "  .app-drag-bar { gap: 6px !important; padding-left: 10px !important; }\n" +
+            "}\n" +
             /* Clickable BB version pill */
-            ".blitz-logo { z-index: 50 !important; }\n" +
             ".app-version { position: relative !important; z-index: 50 !important; -webkit-app-region: no-drag !important; }\n" +
             ".bb-ver-pill {\n" +
             "  display: inline-flex !important; align-items: center !important; gap: 5px !important;\n" +
-            "  margin-left: 6px !important; padding: 2px 7px !important; border-radius: 6px !important;\n" +
+            "  margin-left: 2px !important; padding: 2px 7px !important; border-radius: 6px !important;\n" +
             "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.35) !important;\n" +
             "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.14) !important;\n" +
             "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1) !important;\n" +
@@ -129,7 +165,7 @@ internal static class BlitzBlockUi
             "  border-radius: 12px; padding: 14px;\n" +
             "  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);\n" +
             "  font: 12px/1.4 \"Segoe UI\", system-ui, sans-serif;\n" +
-            "  display: none; box-sizing: border-box;\n" +
+            "  display: none; box-sizing: border-box; max-width: calc(100vw - 20px);\n" +
             "}\n" +
             ".bb-popover.open { display: block; }\n" +
             ".bb-popover * { box-sizing: border-box; }\n" +
@@ -278,6 +314,10 @@ internal static class BlitzBlockUi
             "    pop.style.left = left + 'px';\n" +
             "    pop.style.top = top + 'px';\n" +
             "  };\n" +
+            "  const readBlitzVersion = () => {\n" +
+            "    const el = document.querySelector('button.app-version-label');\n" +
+            "    return el ? el.textContent.trim() : '';\n" +
+            "  };\n" +
             "  const renderDashboard = () => {\n" +
             "    let pop = document.getElementById('bb-dashboard-pop');\n" +
             "    if (!pop && document.body) {\n" +
@@ -285,10 +325,12 @@ internal static class BlitzBlockUi
             "      document.body.append(pop);\n" +
             "    }\n" +
             "    if (!pop) return;\n" +
+            "    const blitzVer = readBlitzVersion();\n" +
+            "    const metaVer = (blitzVer ? 'Blitz ' + blitzVer + ' \u00B7 ' : '') + 'filters v' + state.filterVersion;\n" +
             "    pop.innerHTML =\n" +
             "      '<div class=\"bb-pop-head\">' +\n" +
             "        '<span class=\"bb-pop-title\">\u26A1 BlitzBlock <span class=\"bb-pop-badge\">v' + state.version + '</span></span>' +\n" +
-            "        '<span class=\"bb-pop-muted\">filters v' + state.filterVersion + '</span>' +\n" +
+            "        '<span class=\"bb-pop-muted\">' + metaVer + '</span>' +\n" +
             "      '</div>' +\n" +
             "      '<div class=\"bb-stat-grid\">' +\n" +
             "        '<div class=\"bb-stat-box\"><div class=\"bb-stat-num\">' + state.blockedCount + '</div><div class=\"bb-stat-lbl\">Requests blocked</div></div>' +\n" +

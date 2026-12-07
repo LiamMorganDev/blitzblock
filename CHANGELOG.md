@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.2] - 2026-12-07
+
+### Changed
+
+- Folded the native Blitz version (`v3.0.35`) into the BlitzBlock dashboard popover instead of showing both versions in the top bar.
+- Switched the top bar to a responsive flex layout so the **BB** pill, Back/Forward buttons, search bar, and Theme Picker never overlap on portrait or narrow windows.
+- Improved portrait-monitor responsiveness (scrollable compact game nav, single-column stacking under `960px`, no horizontal page overflow, viewport-clamped popovers).
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.1] - 2026-12-07
 
 ### Fixed

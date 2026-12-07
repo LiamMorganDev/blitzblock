@@ -38,8 +38,13 @@ internal sealed class BlitzBlockCdp : IDisposable
     private int blockedCount;
     private int syncPending;
     private bool disposed;
+    private readonly Dictionary<string, object> update = new Dictionary<string, object>();
+    private Version updateVersion;
+    private string updateUrl, updateDigest;
 
     internal Process Process { get; private set; }
+    // Verified installer to run once Blitz has closed, set by the dashboard's Update now button.
+    internal string PendingUpdate { get; private set; }
     internal int BlockedCount { get { return Interlocked.CompareExchange(ref blockedCount, 0, 0); } }
 
     private BlitzBlockCdp(Process process, SafeFileHandle writePipe, SafeFileHandle readPipe,
@@ -162,7 +167,8 @@ internal sealed class BlitzBlockCdp : IDisposable
             settings,
             filters == null ? "" : filters.Css,
             customCss,
-            league == null ? null : league.Snapshot());
+            league == null ? null : league.Snapshot(),
+            new Dictionary<string, object>(update));
     }
 
     private string BuildCurrentBootstrapLocked()
@@ -341,6 +347,59 @@ internal sealed class BlitzBlockCdp : IDisposable
             }
             BroadcastState(true);
         }
+        else if (action == "checkUpdate")
+        {
+            lock (stateLock)
+            {
+                if (GetString(update, "status") == "checking" || GetString(update, "status") == "updating") return;
+                SetUpdateLocked("checking", null, null);
+            }
+            BroadcastState(false);
+            try
+            {
+                string url, digest;
+                Version latest = BlitzBlockUpdate.Check(out url, out digest);
+                lock (stateLock)
+                {
+                    updateVersion = latest;
+                    updateUrl = url;
+                    updateDigest = digest;
+                    if (latest == null) SetUpdateLocked("current", null, null);
+                    else SetUpdateLocked("available", latest.ToString(3), null);
+                }
+            }
+            catch (Exception error)
+            {
+                BlitzBlockUpdate.Log("Update check failed: " + error.Message);
+                lock (stateLock) SetUpdateLocked("error", null, "Couldn't reach GitHub");
+            }
+            BroadcastState(false);
+        }
+        else if (action == "applyUpdate")
+        {
+            Version target;
+            string url, digest;
+            lock (stateLock)
+            {
+                if (GetString(update, "status") != "available" || updateVersion == null) return;
+                target = updateVersion;
+                url = updateUrl;
+                digest = updateDigest;
+                SetUpdateLocked("updating", target.ToString(3), null);
+            }
+            BroadcastState(false);
+            string installer = null;
+            try { installer = BlitzBlockUpdate.Download(target, url, digest); }
+            catch (Exception error) { BlitzBlockUpdate.Log("Update download failed: " + error.Message); }
+            if (installer == null)
+            {
+                lock (stateLock) SetUpdateLocked("failed", null, "Download didn't finish or pass verification");
+                BroadcastState(false);
+                return;
+            }
+            PendingUpdate = installer;
+            CloseBlitz();
+        }
         else if (action == "openExternalUrl")
         {
             if (BlitzBlockLeague.IsAllowedExternalUrl(value))
@@ -349,6 +408,28 @@ internal sealed class BlitzBlockCdp : IDisposable
                 catch (Exception error) { WriteTrace("openExternalUrl failed: " + error.Message); }
             }
         }
+    }
+
+    private void SetUpdateLocked(string status, string latest, string message)
+    {
+        update.Clear();
+        update["status"] = status;
+        if (latest != null) update["version"] = latest;
+        if (message != null) update["message"] = message;
+    }
+
+    // The launcher waits on the Blitz process, then hands off to PendingUpdate.
+    private void CloseBlitz()
+    {
+        Send("Browser.close", null, null, null);
+        try
+        {
+            if (Process.WaitForExit(5000)) return;
+            BlitzBlockTaskbar.RemoveTray(Process.Id);
+            Process.Kill();
+        }
+        catch (InvalidOperationException) {}
+        catch (System.ComponentModel.Win32Exception) {}
     }
 
     internal static string BuildCommandLine(string blitzExe, string[] domains, bool autostart)

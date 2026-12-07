@@ -255,6 +255,42 @@ internal static class BlitzBlockUi
             "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); font: 600 11px \"Segoe UI\", sans-serif;\n" +
             "}\n" +
             ".bb-link-btn:hover { text-decoration: underline; }\n" +
+            /* Update status card (check for updates / update now) */
+            ".bb-upd-card {\n" +
+            "  display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 10px; border-radius: 10px;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "}\n" +
+            ".bb-upd-card.hot {\n" +
+            "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.6); box-shadow: 0 0 0 3px hsla(var(--primary-hsl, 266deg 100% 79%) / 0.08);\n" +
+            "  background: linear-gradient(135deg, hsla(var(--primary-hsl, 266deg 100% 79%) / 0.18), hsla(var(--primary-hsl, 266deg 100% 79%) / 0.04));\n" +
+            "}\n" +
+            ".bb-upd-disc {\n" +
+            "  width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; display: grid; place-items: center;\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.12); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "}\n" +
+            ".bb-upd-disc svg { width: 16px; height: 16px; }\n" +
+            ".bb-upd-card.good .bb-upd-disc { background: rgba(74, 222, 128, 0.12); color: #4ade80; }\n" +
+            ".bb-upd-card.bad .bb-upd-disc { background: rgba(251, 113, 133, 0.12); color: #fb7185; }\n" +
+            ".bb-upd-txt { flex: 1; min-width: 0; }\n" +
+            ".bb-upd-txt b { display: block; font-size: 12px; }\n" +
+            ".bb-upd-bar { height: 3px; border-radius: 3px; background: hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); margin-top: 6px; overflow: hidden; }\n" +
+            ".bb-upd-bar i { display: block; height: 100%; width: 40%; border-radius: 3px; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); animation: bb-upd-slide 1.2s ease-in-out infinite; }\n" +
+            ".bb-upd-btn {\n" +
+            "  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; height: auto;\n" +
+            "  border-radius: 7px; border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  font: 600 11px/1.4 \"Segoe UI\", sans-serif; white-space: nowrap; cursor: pointer;\n" +
+            "  transition: border-color 140ms ease, filter 140ms ease;\n" +
+            "}\n" +
+            ".bb-upd-btn:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-upd-btn:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
+            ".bb-upd-btn.primary { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); color: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); font-weight: 700; }\n" +
+            ".bb-upd-btn.primary:hover { filter: brightness(1.1); }\n" +
+            ".bb-upd-btn[disabled] { cursor: default; opacity: 0.7; }\n" +
+            ".bb-upd-btn svg { width: 14px; height: 14px; }\n" +
+            ".bb-upd-spin { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bb-upd-spin 0.8s linear infinite; }\n" +
+            "@keyframes bb-upd-spin { to { transform: rotate(360deg); } }\n" +
+            "@keyframes bb-upd-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }\n" +
+            "@media (prefers-reduced-motion: reduce) { .bb-upd-spin { animation: none; } .bb-upd-bar i { animation: none; width: 100%; } }\n" +
             /* Theme Picker 1A: 2-Column Visual Mini-Cards (scrollable for 10+ themes) */
             ".bb-theme-grid {\n" +
             "  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;\n" +
@@ -429,6 +465,13 @@ internal static class BlitzBlockUi
         BlitzBlockSettings settings, string filterCss, string customCss,
         Dictionary<string, object> league)
     {
+        return BuildStateJson(version, filterVersion, blockedCount, settings, filterCss, customCss, league, null);
+    }
+
+    internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
+        BlitzBlockSettings settings, string filterCss, string customCss,
+        Dictionary<string, object> league, Dictionary<string, object> update)
+    {
         var map = new Dictionary<string, object>();
         map["version"] = (!String.IsNullOrEmpty(version) && Regex.IsMatch(version, @"^\d+\.\d+\.\d+$")) ? version : "1.4.0";
         map["filterVersion"] = filterVersion;
@@ -443,6 +486,7 @@ internal static class BlitzBlockUi
         map["liveHudEnabled"] = settings == null || settings.LiveHudEnabled;
         map["liveAutoPostGame"] = settings == null || settings.LiveAutoPostGame;
         map["league"] = league ?? new Dictionary<string, object>();
+        map["update"] = update ?? new Dictionary<string, object>();
         map["filterCss"] = filterCss ?? "";
         map["themeCss"] = ThemeCss(settings == null ? null : settings.Theme);
         map["customCss"] = customCss ?? "";
@@ -525,6 +569,32 @@ internal static class BlitzBlockUi
             "    const el = document.querySelector('button.app-version-label');\n" +
             "    return el ? el.textContent.trim() : '';\n" +
             "  };\n" +
+            "  const UPD_ICONS = {\n" +
+            "    refresh: '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3\"/></svg>',\n" +
+            "    check: '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8.5l3 3 7-7\"/></svg>',\n" +
+            "    up: '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 13V3M4 7l4-4 4 4\"/></svg>',\n" +
+            "    warn: '<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 4.5v4M8 11.3v.2\"/><circle cx=\"8\" cy=\"8\" r=\"6.3\" stroke-width=\"1.6\"/></svg>'\n" +
+            "  };\n" +
+            "  const updateCard = () => {\n" +
+            "    const u = state.update || {};\n" +
+            "    const v = esc(u.version);\n" +
+            "    const UPD = {\n" +
+            "      idle: ['', 'refresh', 'Updates', 'Last checked at launch', 'Check for updates'],\n" +
+            "      checking: ['', 'refresh', 'Checking for updates', 'Checking GitHub releases\u2026', 'Checking\u2026'],\n" +
+            "      current: ['good', 'check', 'Up to date', 'You\u2019re on the latest version', 'Check again'],\n" +
+            "      available: ['hot', 'up', 'Update available', 'v' + v + ' is ready to install', 'Update now'],\n" +
+            "      updating: ['hot', 'up', 'Installing v' + v, 'Downloading \u00B7 BlitzBlock will restart', ''],\n" +
+            "      error: ['bad', 'warn', 'Update check failed', esc(u.message), 'Retry'],\n" +
+            "      failed: ['bad', 'warn', 'Update failed', esc(u.message), 'Retry']\n" +
+            "    };\n" +
+            "    const s = UPD[u.status] || UPD.idle;\n" +
+            "    const busy = u.status === 'checking', primary = u.status === 'available';\n" +
+            "    const btn = !s[4] ? '' : '<button type=\"button\" class=\"bb-upd-btn' + (primary ? ' primary' : '') + '\" id=\"bb-upd-btn\"' + (busy ? ' disabled' : '') + '>' +\n" +
+            "      (busy ? '<span class=\"bb-upd-spin\"></span>' : '') + (primary ? UPD_ICONS.up : '') + s[4] + '</button>';\n" +
+            "    return '<div class=\"bb-upd-card ' + s[0] + '\"><span class=\"bb-upd-disc\">' + UPD_ICONS[s[1]] + '</span>' +\n" +
+            "      '<div class=\"bb-upd-txt\"><b>' + s[2] + '</b><span class=\"bb-pop-muted\">' + s[3] + '</span>' +\n" +
+            "      (u.status === 'updating' ? '<div class=\"bb-upd-bar\"><i></i></div>' : '') + '</div>' + btn + '</div>';\n" +
+            "  };\n" +
             "  const renderDashboard = () => {\n" +
             "    let pop = document.getElementById('bb-dashboard-pop');\n" +
             "    if (!pop && document.body) {\n" +
@@ -540,6 +610,7 @@ internal static class BlitzBlockUi
             "        '<span class=\"bb-pop-title\">\u26A1 BlitzBlock <span class=\"bb-pop-badge\">v' + state.version + '</span></span>' +\n" +
             "        '<span class=\"bb-pop-muted\">' + metaVer + '</span>' +\n" +
             "      '</div>' +\n" +
+            "      updateCard() +\n" +
             "      '<div class=\"bb-stat-grid\">' +\n" +
             "        '<div class=\"bb-stat-box\"><div class=\"bb-stat-num\">' + state.blockedCount + '</div><div class=\"bb-stat-lbl\">Requests blocked</div></div>' +\n" +
             "        '<div class=\"bb-stat-box\"><div class=\"bb-stat-num\">' + countHiddenPromos() + '</div><div class=\"bb-stat-lbl\">Promos hidden</div></div>' +\n" +
@@ -589,6 +660,12 @@ internal static class BlitzBlockUi
             "    pop.querySelector('#bb-sw-live-pg').onclick = () => { state.liveAutoPostGame = !state.liveAutoPostGame; renderAll(); sendAction('setLiveAutoPostGame', state.liveAutoPostGame); };\n" +
             "    pop.querySelector('#bb-reload-css').onclick = () => sendAction('reloadCustomCss', '');\n" +
             "    pop.querySelector('#bb-open-css').onclick = () => sendAction('openCustomCss', '');\n" +
+            "    const ub = pop.querySelector('#bb-upd-btn');\n" +
+            "    if (ub) ub.onclick = () => {\n" +
+            "      const u = state.update || {};\n" +
+            "      if (u.status === 'available') { state.update = { status: 'updating', version: u.version }; renderAll(); sendAction('applyUpdate', ''); }\n" +
+            "      else { state.update = { status: 'checking' }; renderAll(); sendAction('checkUpdate', ''); }\n" +
+            "    };\n" +
             "  };\n" +
             "  const renderThemePop = () => {\n" +
             "    let pop = document.getElementById('bb-theme-pop');\n" +

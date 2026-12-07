@@ -9,7 +9,7 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 | src/BlitzLauncher.cs | Installer and maintenance operations, per-user settings, shortcut and Installed Apps registration, starting the bundled runtime, removal of older runtime folders, stopping plain Blitz, relaunch after a Blitz self-update, removal of the Blitz sign-in entry |
 | src/SetupWizard.cs | The two-step setup and change/uninstall screens |
 | src/BlitzBlockTaskbar.cs | Windows taskbar and shortcut identity, window activation, hiding the Blitz splash, and icon, tooltip and removal of Blitz's tray entry |
-| src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff |
+| src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff (at launch, and from the popover's Check for updates / Update now card via the CDP bridge) |
 | src/BlitzBlockCdp.cs | Native C# Chromium DevTools pipe client (anonymous pipe `fd 3`/`fd 4` spawn, `Network.setBlockedURLs`, `Runtime.addBinding` bridge, `custom.css` watcher, hot-reload, reload checks) |
 | src/BlitzBlockFilters.cs & src/filters.json | Bundled filter rules (domains, blocked URL patterns, CSS), local cache, and SHA-256 verified background updates from the `filters` release |
 | src/BlitzBlockSettings.cs | Persisted `settings.json` (theme, filter pause, audio mute, default external site, LCU & Live HUD toggles) and `custom.css` loader |

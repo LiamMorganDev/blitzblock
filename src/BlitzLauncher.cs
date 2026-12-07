@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.5.4.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
 
 internal static class BlitzLauncher
 {
@@ -216,6 +216,11 @@ internal static class BlitzLauncher
                     });
                 }
                 ApplyWindowIcon(cdp.Process, blitz, Path.Combine(root, "BlitzBlock.ico"), Assembly.GetExecutingAssembly().Location);
+                if (cdp.PendingUpdate != null)
+                {
+                    BlitzBlockUpdate.StartInstaller(cdp.PendingUpdate);
+                    return;
+                }
                 if (cdp.Process.ExitCode != 0)
                     throw new InvalidOperationException("Blitz could not start. Close Blitz from the system tray and try again.");
             }

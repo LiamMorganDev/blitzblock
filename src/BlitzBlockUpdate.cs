@@ -26,58 +26,74 @@ internal static class BlitzBlockUpdate
                 return false;
         }
 
-        string candidatePath = null;
         try
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            using (var client = new ReleaseClient())
-            {
-                string url, digest;
-                Version version;
-                if (!FindUpdate(client.DownloadString(ReleaseApi), CurrentVersion, out version, out url, out digest))
-                {
-                    Log("No eligible update for v" + CurrentVersion.ToString(3) + ".");
-                    return false;
-                }
-
-                string temporary = Path.Combine(Path.GetTempPath(), "BlitzBlock-update.exe");
-                candidatePath = temporary;
-                client.TimeoutMilliseconds = 15000;
-                client.DownloadFile(url, temporary);
-                if (!MatchesDigest(temporary, digest))
-                {
-                    Log("Rejected v" + version.ToString(3) + ": SHA-256 mismatch.");
-                    return false;
-                }
-
-                AssemblyName downloaded = AssemblyName.GetAssemblyName(temporary);
-                if (downloaded.Name != typeof(BlitzBlockUpdate).Assembly.GetName().Name || downloaded.Version != version)
-                {
-                    Log("Rejected v" + version.ToString(3) + ": downloaded assembly is " + downloaded.FullName + ".");
-                    return false;
-                }
-
-                using (Process current = Process.GetCurrentProcess())
-                    Process.Start(new ProcessStartInfo(temporary, "--apply-update " + current.Id) { UseShellExecute = false });
-                Log("Installing v" + version.ToString(3) + " over v" + CurrentVersion.ToString(3) + ".");
-                candidatePath = null;
-                return true;
-            }
+            string url, digest;
+            Version version = Check(out url, out digest);
+            string installer = version == null ? null : Download(version, url, digest);
+            if (installer == null) return false;
+            StartInstaller(installer);
+            return true;
         }
         catch (Exception error)
         {
             Log("Update check failed: " + error.Message);
             return false;
         }
+    }
+
+    // Returns the newer stable release, or null when this build is current. Throws on network errors.
+    internal static Version Check(out string url, out string digest)
+    {
+        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        using (var client = new ReleaseClient())
+        {
+            Version version;
+            if (FindUpdate(client.DownloadString(ReleaseApi), CurrentVersion, out version, out url, out digest))
+                return version;
+            Log("No eligible update for v" + CurrentVersion.ToString(3) + ".");
+            return null;
+        }
+    }
+
+    // Returns the path of the verified installer, or null if it failed the digest or version checks.
+    internal static string Download(Version version, string url, string digest)
+    {
+        string temporary = Path.Combine(Path.GetTempPath(), "BlitzBlock-update.exe");
+        bool verified = false;
+        try
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            using (var client = new ReleaseClient { TimeoutMilliseconds = 15000 })
+                client.DownloadFile(url, temporary);
+            if (!MatchesDigest(temporary, digest))
+            {
+                Log("Rejected v" + version.ToString(3) + ": SHA-256 mismatch.");
+                return null;
+            }
+            AssemblyName downloaded = AssemblyName.GetAssemblyName(temporary);
+            verified = downloaded.Name == typeof(BlitzBlockUpdate).Assembly.GetName().Name && downloaded.Version == version;
+            if (!verified) Log("Rejected v" + version.ToString(3) + ": downloaded assembly is " + downloaded.FullName + ".");
+            return verified ? temporary : null;
+        }
         finally
         {
-            if (candidatePath != null)
+            if (!verified)
             {
-                try { File.Delete(candidatePath); }
+                try { File.Delete(temporary); }
                 catch (IOException) {}
                 catch (UnauthorizedAccessException) {}
             }
         }
+    }
+
+    // The installer waits for this launcher to exit, installs itself and reopens BlitzBlock.
+    internal static void StartInstaller(string installer)
+    {
+        using (Process current = Process.GetCurrentProcess())
+            Process.Start(new ProcessStartInfo(installer, "--apply-update " + current.Id) { UseShellExecute = false });
+        AssemblyName next = AssemblyName.GetAssemblyName(installer);
+        Log("Installing v" + next.Version.ToString(3) + " over v" + CurrentVersion.ToString(3) + ".");
     }
 
     // Update failures were invisible in Trace; keep a small log in the install folder.

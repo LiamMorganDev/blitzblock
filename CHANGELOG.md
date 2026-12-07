@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.5] - 2026-12-07
+
+### Added
+
+- **Check for updates** in the BB version popover: a status card under the header checks GitHub on demand and shows Up to date, Update available, or an error with Retry.
+- **Update now** downloads the new release, verifies its SHA-256 digest and version like the launch-time updater, closes Blitz, installs, and reopens BlitzBlock. Outcomes are written to `update.log` like launch-time checks.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.4] - 2026-12-07
 
 ### Added

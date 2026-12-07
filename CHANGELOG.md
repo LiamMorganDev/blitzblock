@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0] - 2026-12-07
+
+### Added
+
+- **Per-champion matchup notes:** Slide-over right-edge notes drawer (`notes.json`) with champion/opponent auto-detection, matchup vs. general tabs, quick-insert chips, and debounced local autosave.
+- **1-click external links:** Split button (`[OP.GG][▾]`) next to League profile links with configurable default site (OP.GG, U.GG, Lolalytics, Deeplol), lobby Multi-Search, and a strict HTTPS host allowlist in C#.
+- **LCU phase automation:** Local Riot `lockfile` polling with live phase status and toggles in the **BB** popover for auto-focus on Champ Select/Post-Game, minimize during active game, and optional Ready Check auto-accept.
+- **Lobby Health score pill:** Compact `Lobby Health: XX/100` badge with expandable red-flag breakdown (loss streaks, autofill/off-role, first-time champs, low winrate) on League lobby/live pages.
+- **Live Client Data mini-HUD:** Floating bottom-left compact HUD reading `127.0.0.1:2999` for live CS/min pacing, current gold, and KDA, plus post-game auto-focus toast when a match ends.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.6] - 2026-12-07
 
 ### Added

@@ -10,21 +10,39 @@ internal sealed class BlitzBlockSettings
     internal const string FileName = "settings.json";
     internal const string CustomCssFileName = "custom.css";
     internal const string DefaultTheme = "blitzblock";
+    internal const string DefaultExternalSite = "opgg";
 
     private static readonly HashSet<string> ValidThemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "blitz", "blitzblock", "dracula", "emerald", "oled"
     };
 
+    private static readonly HashSet<string> ValidSites = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "opgg", "ugg", "lolalytics", "deeplol"
+    };
+
     internal string Theme { get; set; }
     internal bool Paused { get; set; }
     internal bool Muted { get; set; }
+    internal string DefaultSite { get; set; }
+    internal bool LcuAutoFocus { get; set; }
+    internal bool LcuMinimizeInGame { get; set; }
+    internal bool LcuAutoAccept { get; set; }
+    internal bool LiveHudEnabled { get; set; }
+    internal bool LiveAutoPostGame { get; set; }
 
     internal BlitzBlockSettings()
     {
         Theme = DefaultTheme;
         Paused = false;
         Muted = false;
+        DefaultSite = DefaultExternalSite;
+        LcuAutoFocus = true;
+        LcuMinimizeInGame = true;
+        LcuAutoAccept = false;
+        LiveHudEnabled = true;
+        LiveAutoPostGame = true;
     }
 
     internal static string NormalizeTheme(string theme)
@@ -32,6 +50,13 @@ internal sealed class BlitzBlockSettings
         if (String.IsNullOrWhiteSpace(theme)) return DefaultTheme;
         string trimmed = theme.Trim().ToLowerInvariant();
         return ValidThemes.Contains(trimmed) ? trimmed : DefaultTheme;
+    }
+
+    internal static string NormalizeSite(string site)
+    {
+        if (String.IsNullOrWhiteSpace(site)) return DefaultExternalSite;
+        string trimmed = site.Trim().ToLowerInvariant();
+        return ValidSites.Contains(trimmed) ? trimmed : DefaultExternalSite;
     }
 
     internal static BlitzBlockSettings Load(string root)
@@ -60,7 +85,13 @@ internal sealed class BlitzBlockSettings
         {
             Theme = NormalizeTheme(raw.theme),
             Paused = raw.paused,
-            Muted = raw.muted
+            Muted = raw.muted,
+            DefaultSite = NormalizeSite(raw.defaultSite),
+            LcuAutoFocus = raw.lcuAutoFocus.HasValue ? raw.lcuAutoFocus.Value : true,
+            LcuMinimizeInGame = raw.lcuMinimizeInGame.HasValue ? raw.lcuMinimizeInGame.Value : true,
+            LcuAutoAccept = raw.lcuAutoAccept.HasValue ? raw.lcuAutoAccept.Value : false,
+            LiveHudEnabled = raw.liveHudEnabled.HasValue ? raw.liveHudEnabled.Value : true,
+            LiveAutoPostGame = raw.liveAutoPostGame.HasValue ? raw.liveAutoPostGame.Value : true
         };
     }
 
@@ -70,7 +101,13 @@ internal sealed class BlitzBlockSettings
         {
             theme = NormalizeTheme(Theme),
             paused = Paused,
-            muted = Muted
+            muted = Muted,
+            defaultSite = NormalizeSite(DefaultSite),
+            lcuAutoFocus = LcuAutoFocus,
+            lcuMinimizeInGame = LcuMinimizeInGame,
+            lcuAutoAccept = LcuAutoAccept,
+            liveHudEnabled = LiveHudEnabled,
+            liveAutoPostGame = LiveAutoPostGame
         };
         return new JavaScriptSerializer().Serialize(payload);
     }
@@ -135,5 +172,11 @@ internal sealed class BlitzBlockSettings
         public string theme { get; set; }
         public bool paused { get; set; }
         public bool muted { get; set; }
+        public string defaultSite { get; set; }
+        public bool? lcuAutoFocus { get; set; }
+        public bool? lcuMinimizeInGame { get; set; }
+        public bool? lcuAutoAccept { get; set; }
+        public bool? liveHudEnabled { get; set; }
+        public bool? liveAutoPostGame { get; set; }
     }
 }

@@ -29,6 +29,8 @@ internal sealed class BlitzBlockCdp : IDisposable
     private readonly string root;
     private readonly Thread readThread;
     private readonly FileSystemWatcher customCssWatcher;
+    private readonly Dictionary<string, string> notes;
+    private readonly BlitzBlockLeague league;
     private BlitzBlockFilters filters;
     private BlitzBlockSettings settings;
     private string customCss;
@@ -52,6 +54,7 @@ internal sealed class BlitzBlockCdp : IDisposable
         this.root = root;
         this.settings = settings ?? new BlitzBlockSettings();
         customCss = BlitzBlockSettings.LoadCustomCss(root);
+        notes = BlitzBlockNotes.Load(root);
         traceFile = Environment.GetEnvironmentVariable("BLITZ_TEST_TRACE");
         installScript = BuildCurrentBootstrapLocked();
         writer = new FileStream(writePipe, FileAccess.Write, 4096, false);
@@ -60,6 +63,7 @@ internal sealed class BlitzBlockCdp : IDisposable
         readThread.Start();
 
         customCssWatcher = StartCustomCssWatcher(root);
+        league = new BlitzBlockLeague(GetSettingsSnapshot, ScheduleStatsSync);
 
         var attach = new Dictionary<string, object>();
         attach["autoAttach"] = true;
@@ -132,6 +136,25 @@ internal sealed class BlitzBlockCdp : IDisposable
         catch (UnauthorizedAccessException) { return null; }
     }
 
+    private BlitzBlockSettings GetSettingsSnapshot()
+    {
+        lock (stateLock)
+        {
+            return new BlitzBlockSettings
+            {
+                Theme = settings.Theme,
+                Paused = settings.Paused,
+                Muted = settings.Muted,
+                DefaultSite = settings.DefaultSite,
+                LcuAutoFocus = settings.LcuAutoFocus,
+                LcuMinimizeInGame = settings.LcuMinimizeInGame,
+                LcuAutoAccept = settings.LcuAutoAccept,
+                LiveHudEnabled = settings.LiveHudEnabled,
+                LiveAutoPostGame = settings.LiveAutoPostGame
+            };
+        }
+    }
+
     private string BuildCurrentStateJsonLocked()
     {
         return BlitzBlockUi.BuildStateJson(
@@ -140,7 +163,9 @@ internal sealed class BlitzBlockCdp : IDisposable
             BlockedCount,
             settings,
             filters == null ? "" : filters.Css,
-            customCss);
+            customCss,
+            notes,
+            league == null ? null : league.Snapshot());
     }
 
     private string BuildCurrentBootstrapLocked()
@@ -291,6 +316,58 @@ internal sealed class BlitzBlockCdp : IDisposable
                     Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
             }
             catch (Exception error) { WriteTrace("openCustomCss failed: " + error.Message); }
+        }
+        else if (action == "setDefaultSite")
+        {
+            string site = BlitzBlockSettings.NormalizeSite(value);
+            lock (stateLock)
+            {
+                settings.DefaultSite = site;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            BroadcastState(true);
+        }
+        else if (action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
+            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame")
+        {
+            bool flag = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+            lock (stateLock)
+            {
+                if (action == "setLcuAutoFocus") settings.LcuAutoFocus = flag;
+                else if (action == "setLcuMinimizeInGame") settings.LcuMinimizeInGame = flag;
+                else if (action == "setLcuAutoAccept") settings.LcuAutoAccept = flag;
+                else if (action == "setLiveHudEnabled") settings.LiveHudEnabled = flag;
+                else if (action == "setLiveAutoPostGame") settings.LiveAutoPostGame = flag;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
+            BroadcastState(true);
+        }
+        else if (action == "saveNote")
+        {
+            try
+            {
+                var noteMsg = NewSerializer().DeserializeObject(value) as Dictionary<string, object>;
+                string key = GetString(noteMsg, "key");
+                string text = GetString(noteMsg, "text");
+                bool updated;
+                lock (stateLock)
+                {
+                    updated = BlitzBlockNotes.SetNote(root, notes, key, text);
+                    if (updated) installScript = BuildCurrentBootstrapLocked();
+                }
+                if (updated) BroadcastState(true);
+            }
+            catch (ArgumentException) {}
+        }
+        else if (action == "openExternalUrl")
+        {
+            if (BlitzBlockLeague.IsAllowedExternalUrl(value))
+            {
+                try { Process.Start(new ProcessStartInfo(value) { UseShellExecute = true }); }
+                catch (Exception error) { WriteTrace("openExternalUrl failed: " + error.Message); }
+            }
         }
     }
 
@@ -566,6 +643,7 @@ internal sealed class BlitzBlockCdp : IDisposable
             if (disposed) return;
             disposed = true;
         }
+        if (league != null) { try { league.Dispose(); } catch {} }
         if (customCssWatcher != null) { try { customCssWatcher.Dispose(); } catch {} }
         try { writer.Dispose(); } catch {}
         try { reader.Dispose(); } catch {}

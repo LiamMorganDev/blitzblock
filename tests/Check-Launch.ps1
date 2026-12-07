@@ -172,4 +172,49 @@ foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled') {
     $tcss = $themeCssMethod.Invoke($null, [object[]]@([string]$t))
     if ($tcss -notlike '*--shade8-hsl*' -or $tcss -notlike '*--primary-hsl*') { throw "Theme $t missing HSL tokens." }
 }
+
+# League features: settings defaults/persistence, notes.json CRUD, LCU lockfile parsing, and external URL allowlist.
+$notesType = $type.Assembly.GetType('BlitzBlockNotes')
+$leagueType = $type.Assembly.GetType('BlitzBlockLeague')
+$siteProp = $settingsType.GetProperty('DefaultSite', $inst)
+$acceptProp = $settingsType.GetProperty('LcuAutoAccept', $inst)
+$focusProp = $settingsType.GetProperty('LcuAutoFocus', $inst)
+$lolRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $lolRoot | Out-Null
+try {
+    $s = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
+    if ($siteProp.GetValue($s) -ne 'opgg' -or -not $focusProp.GetValue($s) -or $acceptProp.GetValue($s)) {
+        throw 'Unexpected League setting defaults.'
+    }
+    $siteProp.SetValue($s, 'ugg')
+    $acceptProp.SetValue($s, $true)
+    $settingsType.GetMethod('Save', $inst).Invoke($s, [object[]]@([string]$lolRoot)) | Out-Null
+    $s2 = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
+    if ($siteProp.GetValue($s2) -ne 'ugg' -or -not $acceptProp.GetValue($s2)) {
+        throw 'League settings did not persist.'
+    }
+    $notesMap = $notesType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
+    $setNote = $notesType.GetMethod('SetNote', $flags)
+    if (-not $setNote.Invoke($null, [object[]]@([string]$lolRoot, $notesMap, 'ahri::syndra', 'Dodge E before R'))) {
+        throw 'SetNote rejected valid matchup note.'
+    }
+    if ($setNote.Invoke($null, [object[]]@([string]$lolRoot, $notesMap, 'bad key!!', 'x'))) {
+        throw 'SetNote accepted invalid key.'
+    }
+    $reloadedNotes = $notesType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
+    if ($reloadedNotes['ahri::syndra'] -ne 'Dodge E before R') { throw 'notes.json did not persist.' }
+} finally {
+    Remove-Item -LiteralPath $lolRoot -Recurse -Force
+}
+
+$parseLock = $leagueType.GetMethod('ParseLockfile', $flags)
+$lockArgs = [object[]]@('LeagueClient:12345:54321:secretToken:https', 0, $null, $null)
+if (-not $parseLock.Invoke($null, $lockArgs) -or $lockArgs[1] -ne 54321 -or $lockArgs[2] -ne 'secretToken' -or $lockArgs[3] -ne 'https') {
+    throw 'ParseLockfile failed on valid lockfile.'
+}
+$allowUrl = $leagueType.GetMethod('IsAllowedExternalUrl', $flags)
+if (-not $allowUrl.Invoke($null, [object[]]@('https://www.op.gg/summoners/euw/Faker-KR1'))) { throw 'Allowed OP.GG URL was rejected.' }
+if ($allowUrl.Invoke($null, [object[]]@('https://evil.example/phish'))) { throw 'Disallowed external host was accepted.' }
+if ($allowUrl.Invoke($null, [object[]]@('http://op.gg/x'))) { throw 'Non-HTTPS external URL was accepted.' }
+
 'Launch cleanup checks passed.'

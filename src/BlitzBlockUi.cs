@@ -246,11 +246,146 @@ internal static class BlitzBlockUi
             ".bb-theme-meta { flex: 1; min-width: 0; }\n" +
             ".bb-theme-name { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; }\n" +
             ".bb-theme-sub { font-size: 10px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
-            ".bb-theme-check { color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); font-weight: 700; font-size: 13px; }\n";
+            ".bb-theme-check { color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); font-weight: 700; font-size: 13px; }\n" +
+            /* 3A: LCU section inside BB Popover */
+            ".bb-lcu-head {\n" +
+            "  margin-top: 6px; padding-top: 8px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n" +
+            "  font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;\n" +
+            "  color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
+            "}\n" +
+            ".bb-lcu-phase { text-transform: none; letter-spacing: 0; font-size: 11px; color: #4ade80; }\n" +
+            ".bb-lcu-phase.off { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            /* 1A: Matchup Notes slide-over side drawer */
+            "#bb-notes-toggle {\n" +
+            "  position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 2147483630;\n" +
+            "  writing-mode: vertical-rl; text-orientation: mixed;\n" +
+            "  padding: 10px 6px; border-radius: 8px 0 0 8px;\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.45); border-right: 0;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.96);\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "  font: 700 11px \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "  box-shadow: -4px 4px 18px rgba(0,0,0,0.45); -webkit-app-region: no-drag !important;\n" +
+            "}\n" +
+            "#bb-notes-toggle:hover { filter: brightness(1.12); }\n" +
+            "#bb-notes-drawer {\n" +
+            "  position: fixed; top: 44px; right: 0; bottom: 0; width: 290px; max-width: 92vw; z-index: 2147483635;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  border-left: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  box-shadow: -14px 0 36px rgba(0,0,0,0.6); padding: 12px;\n" +
+            "  display: none; flex-direction: column; gap: 9px; box-sizing: border-box;\n" +
+            "  font: 12px/1.4 \"Segoe UI\", system-ui, sans-serif; -webkit-app-region: no-drag !important;\n" +
+            "}\n" +
+            "#bb-notes-drawer.open { display: flex; }\n" +
+            "#bb-notes-drawer * { box-sizing: border-box; }\n" +
+            ".bb-notes-inputs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px; align-items: center; }\n" +
+            ".bb-notes-inp {\n" +
+            "  width: 100%; background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  border-radius: 6px; padding: 4px 7px; font: 600 11px \"Segoe UI\", sans-serif;\n" +
+            "}\n" +
+            ".bb-notes-tabs { display: flex; gap: 4px; background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); padding: 3px; border-radius: 7px; }\n" +
+            ".bb-notes-tab {\n" +
+            "  flex: 1; border: 0; background: transparent; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
+            "  padding: 4px 6px; border-radius: 5px; font: 600 11px \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "}\n" +
+            ".bb-notes-tab.active { background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 1); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-note-tags { display: flex; gap: 4px; flex-wrap: wrap; }\n" +
+            ".bb-note-chip {\n" +
+            "  font: 600 10px \"Segoe UI\", sans-serif; padding: 2px 6px; border-radius: 4px; cursor: pointer;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1);\n" +
+            "}\n" +
+            ".bb-note-chip:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-note-area {\n" +
+            "  flex: 1; min-height: 150px; width: 100%; resize: none;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  border-radius: 7px; padding: 8px; font: 11.5px/1.45 \"Segoe UI\", sans-serif;\n" +
+            "}\n" +
+            /* 2D: Default site 1-click split button + caret menu */
+            ".bb-ext-split {\n" +
+            "  display: inline-flex; align-items: center; border-radius: 5px; overflow: hidden; margin-left: 6px;\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); vertical-align: middle;\n" +
+            "}\n" +
+            ".bb-ext-split button {\n" +
+            "  border: 0; background: transparent; color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1);\n" +
+            "  padding: 2px 6px; font: 700 10px/1.3 \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "}\n" +
+            ".bb-ext-split button:hover { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-ext-split .bb-ext-caret { border-left: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); padding: 2px 5px; }\n" +
+            "#bb-ext-menu {\n" +
+            "  position: fixed; z-index: 2147483645; display: none; min-width: 155px;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  border-radius: 8px; padding: 4px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);\n" +
+            "  font: 11.5px \"Segoe UI\", sans-serif;\n" +
+            "}\n" +
+            "#bb-ext-menu.open { display: block; }\n" +
+            ".bb-ext-item {\n" +
+            "  display: flex; align-items: center; justify-content: space-between; width: 100%;\n" +
+            "  border: 0; background: transparent; color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  padding: 5px 8px; border-radius: 5px; cursor: pointer; text-align: left; font: 600 11px \"Segoe UI\", sans-serif;\n" +
+            "}\n" +
+            ".bb-ext-item:hover { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.15); }\n" +
+            /* 4C: Lobby Health score pill */
+            "#bb-health-wrap {\n" +
+            "  position: fixed; top: 52px; right: 16px; z-index: 2147483625;\n" +
+            "  display: none; flex-direction: column; align-items: flex-end; gap: 6px;\n" +
+            "  font: 11.5px \"Segoe UI\", sans-serif; -webkit-app-region: no-drag !important;\n" +
+            "}\n" +
+            "#bb-health-wrap.visible { display: flex; }\n" +
+            ".bb-health-pill {\n" +
+            "  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.95);\n" +
+            "  border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a;\n" +
+            "  font: 700 11px \"Segoe UI\", sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45);\n" +
+            "}\n" +
+            ".bb-health-pill.good { border-color: rgba(74, 222, 128, 0.45); color: #86efac; }\n" +
+            ".bb-health-pill.bad { border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }\n" +
+            ".bb-health-detail {\n" +
+            "  display: none; width: 270px; max-width: calc(100vw - 24px); padding: 9px 11px; border-radius: 9px;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); box-shadow: 0 12px 28px rgba(0,0,0,0.6);\n" +
+            "}\n" +
+            ".bb-health-detail.open { display: block; }\n" +
+            /* 5C: Live Client Data floating compact mini-HUD */
+            "#bb-live-hud {\n" +
+            "  position: fixed; left: 14px; bottom: 14px; width: 235px; z-index: 2147483630;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.95);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.5);\n" +
+            "  border-radius: 10px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.6);\n" +
+            "  font: 11.5px/1.4 \"Segoe UI\", system-ui, sans-serif; font-variant-numeric: tabular-nums;\n" +
+            "  display: none; box-sizing: border-box; -webkit-app-region: no-drag !important;\n" +
+            "}\n" +
+            "#bb-live-hud.visible { display: block; }\n" +
+            ".bb-live-row { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }\n" +
+            "#bb-postgame-toast {\n" +
+            "  position: fixed; left: 14px; bottom: 14px; z-index: 2147483632; display: none;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
+            "  border: 1px solid #4ade80; color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  padding: 8px 12px; border-radius: 9px; font: 600 11.5px \"Segoe UI\", sans-serif;\n" +
+            "  box-shadow: 0 10px 26px rgba(0,0,0,0.55);\n" +
+            "}\n" +
+            "#bb-postgame-toast.visible { display: block; }\n";
     }
 
     internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
         BlitzBlockSettings settings, string filterCss, string customCss)
+    {
+        return BuildStateJson(version, filterVersion, blockedCount, settings, filterCss, customCss, null, null);
+    }
+
+    internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
+        BlitzBlockSettings settings, string filterCss, string customCss,
+        Dictionary<string, string> notes, Dictionary<string, object> league)
     {
         var map = new Dictionary<string, object>();
         map["version"] = (!String.IsNullOrEmpty(version) && Regex.IsMatch(version, @"^\d+\.\d+\.\d+$")) ? version : "1.4.0";
@@ -259,6 +394,14 @@ internal static class BlitzBlockUi
         map["theme"] = BlitzBlockSettings.NormalizeTheme(settings == null ? null : settings.Theme);
         map["paused"] = settings != null && settings.Paused;
         map["muted"] = settings != null && settings.Muted;
+        map["defaultSite"] = BlitzBlockSettings.NormalizeSite(settings == null ? null : settings.DefaultSite);
+        map["lcuAutoFocus"] = settings == null || settings.LcuAutoFocus;
+        map["lcuMinimizeInGame"] = settings == null || settings.LcuMinimizeInGame;
+        map["lcuAutoAccept"] = settings != null && settings.LcuAutoAccept;
+        map["liveHudEnabled"] = settings == null || settings.LiveHudEnabled;
+        map["liveAutoPostGame"] = settings == null || settings.LiveAutoPostGame;
+        map["notes"] = notes ?? new Dictionary<string, string>();
+        map["league"] = league ?? new Dictionary<string, object>();
         map["filterCss"] = filterCss ?? "";
         map["themeCss"] = ThemeCss(settings == null ? null : settings.Theme);
         map["customCss"] = customCss ?? "";
@@ -281,6 +424,15 @@ internal static class BlitzBlockUi
             "    { id: 'oled', name: 'OLED Pitch Black', sub: 'True #000 contrast', bg: '#000000', surface: '#0e0e14', accent: '#38bdf8' }\n" +
             "  ];\n" +
             "  let state = INITIAL;\n" +
+            "  const esc = (s) => String(s || '').replace(/[&<>\"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;' }[c]));\n" +
+            "  const SITES = [\n" +
+            "    { id: 'opgg', label: 'OP.GG', build: (reg, name, tag) => 'https://www.op.gg/summoners/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) },\n" +
+            "    { id: 'ugg', label: 'U.GG', build: (reg, name, tag) => 'https://u.gg/lol/profile/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) + '/overview' },\n" +
+            "    { id: 'lolalytics', label: 'Lolalytics', build: (reg, name) => 'https://lolalytics.com/lol/' + encodeURIComponent(name.toLowerCase()) + '/build/' },\n" +
+            "    { id: 'deeplol', label: 'Deeplol', build: (reg, name, tag) => 'https://www.deeplol.gg/summoner/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) }\n" +
+            "  ];\n" +
+            "  let notesOpen = false, notesTab = 'matchup', noteChamp = '', noteOpp = '', noteTimer = null;\n" +
+            "  let healthOpen = false, liveDismissed = false, lolScanTimer = null, lastPath = '';\n" +
             "  const sendAction = (action, value) => {\n" +
             "    if (typeof window.__blitzBlockBridge === 'function') {\n" +
             "      window.__blitzBlockBridge(JSON.stringify({ action, value: String(value ?? '') }));\n" +
@@ -335,6 +487,7 @@ internal static class BlitzBlockUi
             "      document.body.append(pop);\n" +
             "    }\n" +
             "    if (!pop) return;\n" +
+            "    const lcu = state.league || {};\n" +
             "    const blitzVer = readBlitzVersion();\n" +
             "    const metaVer = (blitzVer ? 'Blitz ' + blitzVer + ' \u00B7 ' : '') + 'filters v' + state.filterVersion;\n" +
             "    pop.innerHTML =\n" +
@@ -354,12 +507,41 @@ internal static class BlitzBlockUi
             "        '<div><div>Mute Blitz audio</div><small>Silences stray video ads</small></div>' +\n" +
             "        '<button type=\"button\" class=\"bb-switch ' + (state.muted ? 'on' : '') + '\" id=\"bb-sw-mute\" aria-label=\"Toggle mute\"></button>' +\n" +
             "      '</div>' +\n" +
+            "      '<div class=\"bb-lcu-head\">' +\n" +
+            "        '<span>League Client (LCU)</span>' +\n" +
+            "        '<span class=\"bb-lcu-phase ' + (lcu.lcuConnected ? '' : 'off') + '\">' + (lcu.lcuConnected ? '\u25CF ' + esc(lcu.lcuPhase || 'Connected') : '\u25CB Disconnected') + '</span>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-toggle-row\">' +\n" +
+            "        '<div><div>Auto-focus on Champ Select</div><small>Brings BlitzBlock up &amp; post-game</small></div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoFocus ? 'on' : '') + '\" id=\"bb-sw-lcu-focus\" aria-label=\"Toggle auto-focus\"></button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-toggle-row\">' +\n" +
+            "        '<div><div>Minimize during active game</div><small>Saves GPU/RAM while in match</small></div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch ' + (state.lcuMinimizeInGame ? 'on' : '') + '\" id=\"bb-sw-lcu-min\" aria-label=\"Toggle minimize in game\"></button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-toggle-row\">' +\n" +
+            "        '<div><div>Auto-accept queue</div><small>Clicks Ready Check via local LCU</small></div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoAccept ? 'on' : '') + '\" id=\"bb-sw-lcu-accept\" aria-label=\"Toggle auto-accept\"></button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-toggle-row\">' +\n" +
+            "        '<div><div>Live mini-HUD (2999)</div><small>CS/min &amp; gold floating widget</small></div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch ' + (state.liveHudEnabled ? 'on' : '') + '\" id=\"bb-sw-live-hud\" aria-label=\"Toggle live mini-HUD\"></button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-toggle-row\">' +\n" +
+            "        '<div><div>Auto post-game jump</div><small>Focus Blitz when Nexus falls</small></div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch ' + (state.liveAutoPostGame ? 'on' : '') + '\" id=\"bb-sw-live-pg\" aria-label=\"Toggle auto post-game\"></button>' +\n" +
+            "      '</div>' +\n" +
             "      '<div class=\"bb-pop-foot\">' +\n" +
             "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-open-css\">custom.css \u00B7 auto-reload</button>' +\n" +
             "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-reload-css\">Reload CSS</button>' +\n" +
             "      '</div>';\n" +
             "    pop.querySelector('#bb-sw-filter').onclick = () => { state.paused = !state.paused; applyStyles(); renderAll(); sendAction('setPaused', state.paused); };\n" +
             "    pop.querySelector('#bb-sw-mute').onclick = () => { state.muted = !state.muted; applyMute(); renderAll(); sendAction('setMuted', state.muted); };\n" +
+            "    pop.querySelector('#bb-sw-lcu-focus').onclick = () => { state.lcuAutoFocus = !state.lcuAutoFocus; renderAll(); sendAction('setLcuAutoFocus', state.lcuAutoFocus); };\n" +
+            "    pop.querySelector('#bb-sw-lcu-min').onclick = () => { state.lcuMinimizeInGame = !state.lcuMinimizeInGame; renderAll(); sendAction('setLcuMinimizeInGame', state.lcuMinimizeInGame); };\n" +
+            "    pop.querySelector('#bb-sw-lcu-accept').onclick = () => { state.lcuAutoAccept = !state.lcuAutoAccept; renderAll(); sendAction('setLcuAutoAccept', state.lcuAutoAccept); };\n" +
+            "    pop.querySelector('#bb-sw-live-hud').onclick = () => { state.liveHudEnabled = !state.liveHudEnabled; renderAll(); sendAction('setLiveHudEnabled', state.liveHudEnabled); };\n" +
+            "    pop.querySelector('#bb-sw-live-pg').onclick = () => { state.liveAutoPostGame = !state.liveAutoPostGame; renderAll(); sendAction('setLiveAutoPostGame', state.liveAutoPostGame); };\n" +
             "    pop.querySelector('#bb-reload-css').onclick = () => sendAction('reloadCustomCss', '');\n" +
             "    pop.querySelector('#bb-open-css').onclick = () => sendAction('openCustomCss', '');\n" +
             "  };\n" +
@@ -444,8 +626,223 @@ internal static class BlitzBlockUi
             "      if (dot) dot.style.background = 'conic-gradient(' + active.accent + ' 0 180deg, ' + active.surface + ' 180deg 360deg)';\n" +
             "    }\n" +
             "  };\n" +
+            "  const normChamp = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9_'-]/g, '');\n" +
+            "  const detectChampsFromContext = () => {\n" +
+            "    const p = location.pathname || '';\n" +
+            "    const mMatch = p.match(/\\/lol\\/(?:champions|matchups)\\/([a-z0-9_-]+)(?:\\/([a-z0-9_-]+))?/i);\n" +
+            "    if (mMatch) {\n" +
+            "      if (!noteChamp || lastPath !== p) noteChamp = mMatch[1];\n" +
+            "      if (mMatch[2] && (!noteOpp || lastPath !== p)) noteOpp = mMatch[2];\n" +
+            "    } else if (state.league && state.league.liveChampion && !noteChamp) {\n" +
+            "      noteChamp = state.league.liveChampion;\n" +
+            "    }\n" +
+            "    lastPath = p;\n" +
+            "  };\n" +
+            "  const currentNoteKey = () => {\n" +
+            "    const c = normChamp(noteChamp) || 'general';\n" +
+            "    const o = notesTab === 'general' ? '__general__' : (normChamp(noteOpp) || '__general__');\n" +
+            "    return c + '::' + o;\n" +
+            "  };\n" +
+            "  const renderNotesDrawer = () => {\n" +
+            "    if (!document.body) return;\n" +
+            "    detectChampsFromContext();\n" +
+            "    let tog = document.getElementById('bb-notes-toggle');\n" +
+            "    if (!tog) {\n" +
+            "      tog = document.createElement('button'); tog.id = 'bb-notes-toggle'; tog.type = 'button';\n" +
+            "      tog.onclick = () => { notesOpen = !notesOpen; renderNotesDrawer(); };\n" +
+            "      document.body.append(tog);\n" +
+            "    }\n" +
+            "    const label = noteChamp ? ('Notes \u00B7 ' + noteChamp + (noteOpp ? ' vs ' + noteOpp : '')) : 'Matchup Notes';\n" +
+            "    if (tog.textContent !== label) tog.textContent = label;\n" +
+            "    let dr = document.getElementById('bb-notes-drawer');\n" +
+            "    if (!dr) {\n" +
+            "      dr = document.createElement('aside'); dr.id = 'bb-notes-drawer';\n" +
+            "      document.body.append(dr);\n" +
+            "    }\n" +
+            "    dr.classList.toggle('open', notesOpen);\n" +
+            "    if (!notesOpen) return;\n" +
+            "    const key = currentNoteKey();\n" +
+            "    const saved = (state.notes && state.notes[key]) || '';\n" +
+            "    const activeTa = dr.querySelector('#bb-note-ta');\n" +
+            "    if (activeTa && document.activeElement === activeTa && activeTa.dataset.key === key) return;\n" +
+            "    dr.innerHTML =\n" +
+            "      '<div class=\"bb-pop-head\" style=\"margin-bottom:0\">' +\n" +
+            "        '<span class=\"bb-pop-title\">Matchup Notes</span>' +\n" +
+            "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-notes-close\">Close</button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-notes-inputs\">' +\n" +
+            "        '<input class=\"bb-notes-inp\" id=\"bb-nc\" placeholder=\"Your champ\" value=\"' + esc(noteChamp) + '\" />' +\n" +
+            "        '<span class=\"bb-pop-muted\">vs</span>' +\n" +
+            "        '<input class=\"bb-notes-inp\" id=\"bb-no\" placeholder=\"Opponent\" value=\"' + esc(noteOpp) + '\" />' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-notes-tabs\">' +\n" +
+            "        '<button type=\"button\" class=\"bb-notes-tab ' + (notesTab === 'matchup' ? 'active' : '') + '\" data-nt=\"matchup\">vs ' + esc(noteOpp || 'Opponent') + '</button>' +\n" +
+            "        '<button type=\"button\" class=\"bb-notes-tab ' + (notesTab === 'general' ? 'active' : '') + '\" data-nt=\"general\">' + esc(noteChamp || 'Champ') + ' General</button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<div class=\"bb-note-tags\">' +\n" +
+            "        '<button type=\"button\" class=\"bb-note-chip\" data-ins=\"\\n\u2022 Lvl 6 spike: \">Lvl 6 Spike</button>' +\n" +
+            "        '<button type=\"button\" class=\"bb-note-chip\" data-ins=\"\\n\u2022 Dodge key CC before all-in\">Dodge CC</button>' +\n" +
+            "        '<button type=\"button\" class=\"bb-note-chip\" data-ins=\"\\n\u2022 Shove &amp; roam: \">Roam</button>' +\n" +
+            "      '</div>' +\n" +
+            "      '<textarea class=\"bb-note-area\" id=\"bb-note-ta\" data-key=\"' + esc(key) + '\" placeholder=\"Lane plan, item spikes, trading tips...\">' + esc(saved) + '</textarea>' +\n" +
+            "      '<div class=\"bb-pop-foot\" style=\"margin-top:0\">' +\n" +
+            "        '<span class=\"bb-pop-muted\" id=\"bb-note-status\">notes.json \u00B7 auto-saved</span>' +\n" +
+            "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-note-tpl\">+ Template</button>' +\n" +
+            "      '</div>';\n" +
+            "    dr.querySelector('#bb-notes-close').onclick = () => { notesOpen = false; renderNotesDrawer(); };\n" +
+            "    dr.querySelector('#bb-nc').onchange = (e) => { noteChamp = e.target.value.trim(); renderNotesDrawer(); };\n" +
+            "    dr.querySelector('#bb-no').onchange = (e) => { noteOpp = e.target.value.trim(); renderNotesDrawer(); };\n" +
+            "    dr.querySelectorAll('[data-nt]').forEach(b => { b.onclick = () => { notesTab = b.dataset.nt; renderNotesDrawer(); }; });\n" +
+            "    const ta = dr.querySelector('#bb-note-ta');\n" +
+            "    const queueSave = () => {\n" +
+            "      const k = currentNoteKey();\n" +
+            "      if (!state.notes) state.notes = {};\n" +
+            "      state.notes[k] = ta.value;\n" +
+            "      const st = dr.querySelector('#bb-note-status');\n" +
+            "      if (st) st.textContent = 'Saving...';\n" +
+            "      clearTimeout(noteTimer);\n" +
+            "      noteTimer = setTimeout(() => {\n" +
+            "        sendAction('saveNote', JSON.stringify({ key: k, text: ta.value }));\n" +
+            "        if (st) st.textContent = 'notes.json \u00B7 saved';\n" +
+            "      }, 400);\n" +
+            "    };\n" +
+            "    ta.oninput = queueSave;\n" +
+            "    dr.querySelectorAll('[data-ins]').forEach(b => { b.onclick = () => { ta.value = (ta.value + b.dataset.ins).trimStart(); queueSave(); ta.focus(); }; });\n" +
+            "    dr.querySelector('#bb-note-tpl').onclick = () => {\n" +
+            "      ta.value = '\u2022 Early lane (1-5): \\n\u2022 Item spike: \\n\u2022 Win condition: ';\n" +
+            "      queueSave(); ta.focus();\n" +
+            "    };\n" +
+            "  };\n" +
+            "  const openExtMenu = (anchor, reg, name, tag, multiNames) => {\n" +
+            "    let menu = document.getElementById('bb-ext-menu');\n" +
+            "    if (!menu && document.body) { menu = document.createElement('div'); menu.id = 'bb-ext-menu'; document.body.append(menu); }\n" +
+            "    if (!menu) return;\n" +
+            "    const defId = state.defaultSite || 'opgg';\n" +
+            "    let html = SITES.map(s => '<button type=\"button\" class=\"bb-ext-item\" data-site=\"' + s.id + '\"><span>' + s.label + '</span>' + (s.id === defId ? '<span class=\"bb-pop-badge\">Default</span>' : '<span class=\"bb-pop-muted\">Set default</span>') + '</button>').join('');\n" +
+            "    if (multiNames && multiNames.length >= 2) {\n" +
+            "      html += '<button type=\"button\" class=\"bb-ext-item\" data-multi=\"1\" style=\"border-top:1px solid hsla(var(--shade5-hsl)/1);margin-top:3px;\"><span>\u2197 Multi-Search (' + multiNames.length + ')</span></button>';\n" +
+            "    }\n" +
+            "    menu.innerHTML = html;\n" +
+            "    menu.querySelectorAll('[data-site]').forEach(b => {\n" +
+            "      b.onclick = (ev) => {\n" +
+            "        ev.stopPropagation();\n" +
+            "        const s = SITES.find(x => x.id === b.dataset.site) || SITES[0];\n" +
+            "        state.defaultSite = s.id;\n" +
+            "        sendAction('setDefaultSite', s.id);\n" +
+            "        sendAction('openExternalUrl', s.build(reg, name, tag));\n" +
+            "        menu.classList.remove('open');\n" +
+            "      };\n" +
+            "    });\n" +
+            "    const mb = menu.querySelector('[data-multi]');\n" +
+            "    if (mb) mb.onclick = (ev) => {\n" +
+            "      ev.stopPropagation();\n" +
+            "      sendAction('openExternalUrl', 'https://www.op.gg/multisearch/' + encodeURIComponent(reg) + '?summoners=' + encodeURIComponent(multiNames.join(',')));\n" +
+            "      menu.classList.remove('open');\n" +
+            "    };\n" +
+            "    menu.classList.add('open');\n" +
+            "    positionPopover(menu, anchor);\n" +
+            "  };\n" +
+            "  const enhanceExternalLinks = () => {\n" +
+            "    const links = document.querySelectorAll('a[href*=\"/lol/profile/\"]:not([data-bb-ext])');\n" +
+            "    const found = [];\n" +
+            "    document.querySelectorAll('a[href*=\"/lol/profile/\"]').forEach(a => {\n" +
+            "      const m = (a.getAttribute('href') || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)/i);\n" +
+            "      if (m) found.push(decodeURIComponent(m[2]).replace(/-/g, '#'));\n" +
+            "    });\n" +
+            "    const defSite = SITES.find(s => s.id === state.defaultSite) || SITES[0];\n" +
+            "    links.forEach(a => {\n" +
+            "      a.setAttribute('data-bb-ext', '1');\n" +
+            "      const m = (a.getAttribute('href') || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)/i);\n" +
+            "      if (!m) return;\n" +
+            "      const reg = m[1].toLowerCase().replace(/1$/, '');\n" +
+            "      const raw = decodeURIComponent(m[2]);\n" +
+            "      const parts = raw.split('-');\n" +
+            "      const tag = parts.length > 1 ? parts.pop() : reg.toUpperCase();\n" +
+            "      const name = parts.join('-');\n" +
+            "      const wrap = document.createElement('span'); wrap.className = 'bb-ext-split';\n" +
+            "      const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'bb-ext-main'; b1.textContent = defSite.label;\n" +
+            "      b1.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const s = SITES.find(x => x.id === state.defaultSite) || SITES[0]; sendAction('openExternalUrl', s.build(reg, name, tag)); };\n" +
+            "      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bb-ext-caret'; b2.textContent = '\u25BE'; b2.setAttribute('aria-label', 'More sites');\n" +
+            "      b2.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openExtMenu(b2, reg, name, tag, found.slice(0, 5)); };\n" +
+            "      wrap.append(b1, b2);\n" +
+            "      a.insertAdjacentElement('afterend', wrap);\n" +
+            "    });\n" +
+            "    document.querySelectorAll('.bb-ext-main').forEach(b => { if (b.textContent !== defSite.label) b.textContent = defSite.label; });\n" +
+            "  };\n" +
+            "  const updateLobbyHealth = () => {\n" +
+            "    if (!document.body) return;\n" +
+            "    let wrap = document.getElementById('bb-health-wrap');\n" +
+            "    if (!wrap) { wrap = document.createElement('div'); wrap.id = 'bb-health-wrap'; document.body.append(wrap); }\n" +
+            "    const isLobby = /\\/lol\\/(match|live|champ|lobby)/i.test(location.pathname || '') || (state.league && state.league.lcuPhase === 'ChampSelect');\n" +
+            "    if (!isLobby) { wrap.classList.remove('visible'); return; }\n" +
+            "    const flags = [];\n" +
+            "    let score = 100;\n" +
+            "    const cards = document.querySelectorAll('[class*=\"player\"], [class*=\"summoner\"], [class*=\"participant\"]');\n" +
+            "    const seen = new Set();\n" +
+            "    cards.forEach(c => {\n" +
+            "      const txt = (c.textContent || '').replace(/\\s+/g, ' ').trim();\n" +
+            "      if (!txt || txt.length > 260 || seen.has(txt)) return;\n" +
+            "      seen.add(txt);\n" +
+            "      const reasons = [];\n" +
+            "      if (/\\b([3-9]|1\\d)L\\b|loss streak|cold streak/i.test(txt)) { reasons.push('Loss streak'); score -= 18; }\n" +
+            "      if (/autofill|off[- ]?role/i.test(txt)) { reasons.push('Autofill/Off-role'); score -= 12; }\n" +
+            "      if (/first[- ]?time|0 games/i.test(txt)) { reasons.push('1st-time champ'); score -= 10; }\n" +
+            "      const wr = txt.match(/\\b([1-3]\\d|4[0-4])%\\s*(?:WR|Win)/i);\n" +
+            "      if (wr) { reasons.push(wr[1] + '% WR'); score -= 10; }\n" +
+            "      if (reasons.length) flags.push(reasons.join(' \u00B7 '));\n" +
+            "    });\n" +
+            "    score = Math.max(0, Math.min(100, score));\n" +
+            "    wrap.classList.add('visible');\n" +
+            "    const cls = score >= 80 ? 'good' : (score < 55 ? 'bad' : '');\n" +
+            "    wrap.innerHTML =\n" +
+            "      '<button type=\"button\" class=\"bb-health-pill ' + cls + '\" id=\"bb-health-btn\">Lobby Health: ' + score + '/100 \u25BE</button>' +\n" +
+            "      '<div class=\"bb-health-detail ' + (healthOpen ? 'open' : '') + '\">' +\n" +
+            "        (flags.length ? flags.slice(0, 5).map(f => '<div style=\"margin-bottom:4px\">\u2022 ' + esc(f) + '</div>').join('') : '<div class=\"bb-pop-muted\">No red flags detected in visible lobby cards.</div>') +\n" +
+            "      '</div>';\n" +
+            "    wrap.querySelector('#bb-health-btn').onclick = () => { healthOpen = !healthOpen; updateLobbyHealth(); };\n" +
+            "  };\n" +
+            "  const renderLiveHud = () => {\n" +
+            "    if (!document.body) return;\n" +
+            "    const l = state.league || {};\n" +
+            "    let hud = document.getElementById('bb-live-hud');\n" +
+            "    if (!hud) { hud = document.createElement('div'); hud.id = 'bb-live-hud'; document.body.append(hud); }\n" +
+            "    if (!l.liveActive) liveDismissed = false;\n" +
+            "    const showHud = Boolean(l.liveActive && state.liveHudEnabled && !liveDismissed);\n" +
+            "    hud.classList.toggle('visible', showHud);\n" +
+            "    if (showHud) {\n" +
+            "      const mins = Math.floor((l.liveGameSeconds || 0) / 60);\n" +
+            "      const secs = String((l.liveGameSeconds || 0) % 60).padStart(2, '0');\n" +
+            "      const cspm = Number(l.liveCsPerMin || 0).toFixed(1);\n" +
+            "      hud.innerHTML =\n" +
+            "        '<div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;\">' +\n" +
+            "          '<strong>Live \u00B7 ' + mins + ':' + secs + (l.liveChampion ? ' \u00B7 ' + esc(l.liveChampion) : '') + '</strong>' +\n" +
+            "          '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-hud-hide\" aria-label=\"Hide HUD\">\u2715</button>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-live-row\"><span class=\"bb-pop-muted\">CS/min</span><strong style=\"color:' + (Number(cspm) >= 7 ? '#4ade80' : 'inherit') + '\">' + cspm + ' / 8.0</strong></div>' +\n" +
+            "        '<div class=\"bb-live-row\"><span class=\"bb-pop-muted\">Current Gold</span><strong style=\"color:hsla(var(--primary-hsl)/1)\">' + (l.liveGold || 0) + 'g</strong></div>' +\n" +
+            "        '<div class=\"bb-live-row\"><span class=\"bb-pop-muted\">KDA \u00B7 CS</span><strong>' + (l.liveKills || 0) + '/' + (l.liveDeaths || 0) + '/' + (l.liveAssists || 0) + ' \u00B7 ' + (l.liveCs || 0) + '</strong></div>';\n" +
+            "      hud.querySelector('#bb-hud-hide').onclick = () => { liveDismissed = true; renderLiveHud(); };\n" +
+            "    }\n" +
+            "    let toast = document.getElementById('bb-postgame-toast');\n" +
+            "    if (!toast) { toast = document.createElement('div'); toast.id = 'bb-postgame-toast'; document.body.append(toast); }\n" +
+            "    const showPg = Boolean(l.postGameRecent && state.liveAutoPostGame && !l.liveActive);\n" +
+            "    toast.classList.toggle('visible', showPg);\n" +
+            "    if (showPg) toast.textContent = '\u2713 Match ended \u00B7 BlitzBlock focused for Post-Game';\n" +
+            "  };\n" +
+            "  const scheduleLolScan = () => {\n" +
+            "    if (lolScanTimer) return;\n" +
+            "    lolScanTimer = setTimeout(() => {\n" +
+            "      lolScanTimer = null;\n" +
+            "      renderNotesDrawer();\n" +
+            "      enhanceExternalLinks();\n" +
+            "      updateLobbyHealth();\n" +
+            "      renderLiveHud();\n" +
+            "    }, 450);\n" +
+            "  };\n" +
             "  const renderAll = () => {\n" +
             "    ensureControls();\n" +
+            "    renderNotesDrawer();\n" +
+            "    renderLiveHud();\n" +
             "    const dp = document.getElementById('bb-dashboard-pop');\n" +
             "    if (dp && dp.classList.contains('open')) renderDashboard();\n" +
             "    const tp = document.getElementById('bb-theme-pop');\n" +
@@ -454,13 +851,17 @@ internal static class BlitzBlockUi
             "  document.addEventListener('click', (e) => {\n" +
             "    const dp = document.getElementById('bb-dashboard-pop');\n" +
             "    const tp = document.getElementById('bb-theme-pop');\n" +
+            "    const em = document.getElementById('bb-ext-menu');\n" +
             "    if (dp && dp.classList.contains('open') && !dp.contains(e.target) && !e.target.closest('#bb-ver-pill')) dp.classList.remove('open');\n" +
             "    if (tp && tp.classList.contains('open') && !tp.contains(e.target) && !e.target.closest('#bb-theme-trigger')) tp.classList.remove('open');\n" +
+            "    if (em && em.classList.contains('open') && !em.contains(e.target) && !e.target.closest('.bb-ext-caret')) em.classList.remove('open');\n" +
             "  }, true);\n" +
             "  document.addEventListener('keydown', (e) => {\n" +
             "    if (e.key !== 'Escape') return;\n" +
             "    const dp = document.getElementById('bb-dashboard-pop'); if (dp) dp.classList.remove('open');\n" +
             "    const tp = document.getElementById('bb-theme-pop'); if (tp) tp.classList.remove('open');\n" +
+            "    const em = document.getElementById('bb-ext-menu'); if (em) em.classList.remove('open');\n" +
+            "    if (notesOpen) { notesOpen = false; renderNotesDrawer(); }\n" +
             "  }, true);\n" +
             "  window.__blitzBlockSync = (next) => {\n" +
             "    state = Object.assign({}, state, next);\n" +
@@ -468,7 +869,7 @@ internal static class BlitzBlockUi
             "    applyMute();\n" +
             "    renderAll();\n" +
             "  };\n" +
-            "  const restore = () => { applyStyles(); applyMute(); ensureControls(); };\n" +
+            "  const restore = () => { applyStyles(); applyMute(); ensureControls(); scheduleLolScan(); };\n" +
             "  new MutationObserver(restore).observe(document, { childList: true, subtree: true });\n" +
             "  restore();\n" +
             "})()";

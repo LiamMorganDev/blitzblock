@@ -77,7 +77,7 @@ internal static class BlitzBlockTaskbar
     [DllImport("ole32.dll")]
     private static extern int PropVariantClear(ref PropertyValue value);
 
-    internal static bool ActivateExistingWindow()
+    private static IntPtr FindBlitzBlockWindow()
     {
         IntPtr window = IntPtr.Zero;
         while ((window = FindWindowEx(IntPtr.Zero, window, "Chrome_WidgetWin_1", null)) != IntPtr.Zero)
@@ -92,19 +92,31 @@ internal static class BlitzBlockTaskbar
                 store.GetValue(ref key, out value);
                 try
                 {
-                    if (value.Type != 31 || Marshal.PtrToStringUni(value.Text) != AppId) continue;
+                    if (value.Type == 31 && Marshal.PtrToStringUni(value.Text) == AppId) return window;
                 }
                 finally { PropVariantClear(ref value); }
             }
             catch (COMException) { continue; }
             finally { Marshal.ReleaseComObject(store); }
-
-            if (IsIconic(window)) ShowWindowAsync(window, 9); // SW_RESTORE
-            else if (!IsWindowVisible(window)) ShowWindowAsync(window, 5); // SW_SHOW
-            SetForegroundWindow(window);
-            return true;
         }
-        return false;
+        return IntPtr.Zero;
+    }
+
+    internal static bool ActivateExistingWindow()
+    {
+        IntPtr window = FindBlitzBlockWindow();
+        if (window == IntPtr.Zero) return false;
+        if (IsIconic(window)) ShowWindowAsync(window, 9); // SW_RESTORE
+        else if (!IsWindowVisible(window)) ShowWindowAsync(window, 5); // SW_SHOW
+        SetForegroundWindow(window);
+        return true;
+    }
+
+    internal static bool MinimizeExistingWindow()
+    {
+        IntPtr window = FindBlitzBlockWindow();
+        if (window == IntPtr.Zero || IsIconic(window) || !IsWindowVisible(window)) return false;
+        return ShowWindowAsync(window, 6); // SW_MINIMIZE
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

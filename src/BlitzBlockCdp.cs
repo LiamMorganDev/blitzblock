@@ -770,8 +770,15 @@ internal sealed class BlitzBlockCdp : IDisposable
                 throw new IOException("CreateProcess failed: " + Marshal.GetLastWin32Error());
 
             CloseHandle(info.Thread);
-            CloseHandle(info.Process);
-            return Process.GetProcessById(info.ProcessId);
+            try
+            {
+                Process process = Process.GetProcessById(info.ProcessId);
+                // Opening Handle while ours is still held lets ExitCode work later; without it .NET throws
+                // "Process was not started by this object" once Blitz closes.
+                IntPtr owned = process.Handle;
+                return process;
+            }
+            finally { CloseHandle(info.Process); }
         }
         finally { pinned.Free(); }
     }

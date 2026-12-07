@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.7] - 2026-12-07
+
+### Fixed
+
+- Closing Blitz no longer shows a "Process was not started by this object" error dialog. The launcher now keeps a handle to the Blitz process so it can read its exit code.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.6] - 2026-12-07
 
 ### Fixed

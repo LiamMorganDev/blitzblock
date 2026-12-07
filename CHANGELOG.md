@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.0] - 2026-12-07
+
+### Added
+
+- **Encounters** profile tab (injected after LP History on League of Legends profiles): tracks recurring teammates and enemies (`With` vs `Against` winrates and records) across queues (`Ranked Solo`, `Ranked Flex`, `ARAM`, `Normal Draft`, `Quickplay`, `Arena`, etc.).
+- Split Master-Detail layout with a **Top Duo Hero Banner**, proportional role bar + queue tags, and a 2-column detail card showing their champions, duo combos & lane matchups, and recent shared matches (remakes excluded).
+- Local `encounters.json` history store in the BlitzBlock install folder so encounter history persists across sessions and grows beyond Blitz's 100-match cap, with a 1-click **Open local file** link and live scan progress bar.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.7] - 2026-12-07
 
 ### Fixed

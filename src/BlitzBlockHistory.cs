@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+
+internal static class BlitzBlockHistory
+{
+    internal const string FileName = "encounters.json";
+    private const int MaxMatchesPerProfile = 2000;
+    private static readonly object FileLock = new object();
+
+    private static JavaScriptSerializer NewSerializer()
+    {
+        return new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+    }
+
+    internal static string NormalizeProfileKey(string key)
+    {
+        if (String.IsNullOrWhiteSpace(key)) return "";
+        string trimmed = key.Trim().ToLowerInvariant();
+        if (trimmed.Length > 140) trimmed = trimmed.Substring(0, 140);
+        return trimmed;
+    }
+
+    internal static string GetFilePath(string root)
+    {
+        if (String.IsNullOrEmpty(root)) return null;
+        return Path.Combine(root, FileName);
+    }
+
+    internal static string EnsureFile(string root)
+    {
+        string path = GetFilePath(root);
+        if (String.IsNullOrEmpty(path)) return null;
+        lock (FileLock)
+        {
+            Directory.CreateDirectory(root);
+            if (!File.Exists(path))
+                WriteStoreLocked(path, NewEmptyStore());
+            return path;
+        }
+    }
+
+    internal static string LoadProfileJson(string root, string profileKey)
+    {
+        string key = NormalizeProfileKey(profileKey);
+        string path = GetFilePath(root) ?? "";
+        var matches = new Dictionary<string, object>();
+
+        if (!String.IsNullOrEmpty(key) && !String.IsNullOrEmpty(path))
+        {
+            lock (FileLock)
+            {
+                var store = ReadStoreLocked(path);
+                var profiles = GetMap(store, "profiles");
+                var profile = GetMap(profiles, key);
+                var storedMatches = GetMap(profile, "matches");
+                if (storedMatches != null)
+                {
+                    foreach (var kv in storedMatches) matches[kv.Key] = kv.Value;
+                }
+            }
+        }
+
+        var result = new Dictionary<string, object>();
+        result["profileKey"] = key;
+        result["matches"] = matches;
+        result["filePath"] = path;
+        return NewSerializer().Serialize(result);
+    }
+
+    internal static int MergeMatches(string root, string profileKey, Dictionary<string, object> incomingMatches)
+    {
+        string key = NormalizeProfileKey(profileKey);
+        string path = GetFilePath(root);
+        if (String.IsNullOrEmpty(key) || String.IsNullOrEmpty(path) || incomingMatches == null || incomingMatches.Count == 0)
+            return 0;
+
+        lock (FileLock)
+        {
+            Directory.CreateDirectory(root);
+            var store = ReadStoreLocked(path);
+            var profiles = GetMap(store, "profiles");
+            if (profiles == null)
+            {
+                profiles = new Dictionary<string, object>();
+                store["profiles"] = profiles;
+            }
+            var profile = GetMap(profiles, key);
+            if (profile == null)
+            {
+                profile = new Dictionary<string, object>();
+                profiles[key] = profile;
+            }
+            var matches = GetMap(profile, "matches");
+            if (matches == null)
+            {
+                matches = new Dictionary<string, object>();
+                profile["matches"] = matches;
+            }
+
+            bool changed = false;
+            foreach (var kv in incomingMatches)
+            {
+                if (String.IsNullOrWhiteSpace(kv.Key) || kv.Value == null) continue;
+                if (!matches.ContainsKey(kv.Key))
+                {
+                    matches[kv.Key] = kv.Value;
+                    changed = true;
+                }
+            }
+
+            if (matches.Count > MaxMatchesPerProfile)
+            {
+                TrimOldestLocked(matches, MaxMatchesPerProfile);
+                changed = true;
+            }
+
+            if (changed) WriteStoreLocked(path, store);
+            return matches.Count;
+        }
+    }
+
+    private static void TrimOldestLocked(Dictionary<string, object> matches, int maxCount)
+    {
+        var ordered = new List<KeyValuePair<string, long>>(matches.Count);
+        foreach (var kv in matches)
+        {
+            long ts = 0;
+            var obj = kv.Value as Dictionary<string, object>;
+            if (obj != null && obj.ContainsKey("t") && obj["t"] != null)
+            {
+                try { ts = Convert.ToInt64(obj["t"]); }
+                catch { ts = 0; }
+            }
+            ordered.Add(new KeyValuePair<string, long>(kv.Key, ts));
+        }
+        ordered.Sort((a, b) => a.Value.CompareTo(b.Value));
+        int removeCount = matches.Count - maxCount;
+        for (int i = 0; i < removeCount && i < ordered.Count; i++)
+            matches.Remove(ordered[i].Key);
+    }
+
+    private static Dictionary<string, object> NewEmptyStore()
+    {
+        var store = new Dictionary<string, object>();
+        store["version"] = 1;
+        store["profiles"] = new Dictionary<string, object>();
+        return store;
+    }
+
+    private static Dictionary<string, object> ReadStoreLocked(string path)
+    {
+        if (!File.Exists(path)) return NewEmptyStore();
+        try
+        {
+            string raw = File.ReadAllText(path, Encoding.UTF8);
+            if (String.IsNullOrWhiteSpace(raw)) return NewEmptyStore();
+            var parsed = NewSerializer().DeserializeObject(raw) as Dictionary<string, object>;
+            return parsed ?? NewEmptyStore();
+        }
+        catch (Exception error)
+        {
+            Trace.WriteLine("BlitzBlock encounters load failed: " + error.Message);
+            return NewEmptyStore();
+        }
+    }
+
+    private static void WriteStoreLocked(string destination, Dictionary<string, object> store)
+    {
+        string stage = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(stage, NewSerializer().Serialize(store), Encoding.UTF8);
+            if (File.Exists(destination)) File.Replace(stage, destination, null);
+            else File.Move(stage, destination);
+        }
+        catch (Exception error)
+        {
+            Trace.WriteLine("BlitzBlock encounters save failed: " + error.Message);
+        }
+        finally
+        {
+            if (File.Exists(stage))
+            {
+                try { File.Delete(stage); } catch (IOException) {}
+            }
+        }
+    }
+
+    private static Dictionary<string, object> GetMap(Dictionary<string, object> map, string key)
+    {
+        object value;
+        return map != null && map.TryGetValue(key, out value) ? value as Dictionary<string, object> : null;
+    }
+}

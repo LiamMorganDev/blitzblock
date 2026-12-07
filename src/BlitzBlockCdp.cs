@@ -408,6 +408,54 @@ internal sealed class BlitzBlockCdp : IDisposable
                 catch (Exception error) { WriteTrace("openExternalUrl failed: " + error.Message); }
             }
         }
+        else if (action == "loadEncounters")
+        {
+            string payloadJson = BlitzBlockHistory.LoadProfileJson(root, value);
+            BroadcastEval("window.__blitzBlockEncounters && window.__blitzBlockEncounters(" + payloadJson + ");");
+        }
+        else if (action == "saveEncounters")
+        {
+            try
+            {
+                var req = NewSerializer().DeserializeObject(value) as Dictionary<string, object>;
+                string profileKey = GetString(req, "profileKey");
+                var matches = GetMap(req, "matches");
+                if (!String.IsNullOrEmpty(profileKey) && matches != null && matches.Count > 0)
+                {
+                    int total = BlitzBlockHistory.MergeMatches(root, profileKey, matches);
+                    string keyJson = NewSerializer().Serialize(BlitzBlockHistory.NormalizeProfileKey(profileKey));
+                    BroadcastEval("window.__blitzBlockEncountersSaved && window.__blitzBlockEncountersSaved(" + keyJson + ", " + total + ");");
+                }
+            }
+            catch (Exception error) { WriteTrace("saveEncounters failed: " + error.Message); }
+        }
+        else if (action == "openEncountersFile")
+        {
+            try
+            {
+                string path = BlitzBlockHistory.EnsureFile(root);
+                if (!String.IsNullOrEmpty(path))
+                    Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+            }
+            catch (Exception error) { WriteTrace("openEncountersFile failed: " + error.Message); }
+        }
+    }
+
+    private void BroadcastEval(string expression)
+    {
+        if (disposed || String.IsNullOrEmpty(expression)) return;
+        string[] sessions;
+        lock (stateLock)
+        {
+            sessions = new string[pageSessions.Count];
+            pageSessions.CopyTo(sessions);
+        }
+        foreach (string sessionId in sessions)
+        {
+            var evalParams = new Dictionary<string, object>();
+            evalParams["expression"] = expression;
+            Send("Runtime.evaluate", evalParams, sessionId, null);
+        }
     }
 
     private void SetUpdateLocked(string status, string latest, string message)

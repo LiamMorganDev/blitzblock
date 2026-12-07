@@ -452,7 +452,8 @@ internal static class BlitzBlockUi
             "  padding: 8px 12px; border-radius: 9px; font: 600 11.5px \"Segoe UI\", sans-serif;\n" +
             "  box-shadow: 0 10px 26px rgba(0,0,0,0.55);\n" +
             "}\n" +
-            "#bb-postgame-toast.visible { display: block; }\n";
+            "#bb-postgame-toast.visible { display: block; }\n" +
+            BlitzBlockEncountersUi.Css();
     }
 
     internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
@@ -780,13 +781,15 @@ internal static class BlitzBlockUi
             "  const parseProfilePath = (p) => {\n" +
             "    const m = (p || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)(?:\\/([^?#]*))?/i);\n" +
             "    if (!m) return null;\n" +
+            "    const rawReg = m[1].toUpperCase();\n" +
             "    const reg = m[1].toLowerCase().replace(/1$/, '');\n" +
             "    const raw = decodeURIComponent(m[2]);\n" +
             "    const parts = raw.split('-');\n" +
             "    const tag = parts.length > 1 ? parts.pop() : reg.toUpperCase();\n" +
             "    const name = parts.join('-');\n" +
             "    const subPath = (m[3] || '').replace(/\\/+$/, '');\n" +
-            "    return { reg, raw, name, tag, subPath, key: (reg + '/' + raw).toLowerCase() };\n" +
+            "    const encKey = (rawReg + '/' + name + '#' + tag).toLowerCase();\n" +
+            "    return { rawReg, reg, raw, name, tag, subPath, encKey, key: (reg + '/' + raw).toLowerCase() };\n" +
             "  };\n" +
             "  const makeExtSplit = (reg, name, tag, multiNames, id) => {\n" +
             "    const defSite = SITES.find(s => s.id === state.defaultSite) || SITES[0];\n" +
@@ -854,7 +857,7 @@ internal static class BlitzBlockUi
             "      const info = parseProfilePath(a.getAttribute('href') || '');\n" +
             "      if (!info || info.subPath) return;\n" +
             "      if (!(a.textContent || '').trim()) return;\n" +
-            "      if (a.closest('nav, aside, [role=\"tablist\"], [role=\"navigation\"]')) return;\n" +
+            "      if (a.closest('nav, aside, [role=\"tablist\"], [role=\"navigation\"], #bb-enc-panel')) return;\n" +
             "      if (curProfile && info.key === curProfile.key) return;\n" +
             "      if (a.nextElementSibling && a.nextElementSibling.classList.contains('bb-ext-split')) return;\n" +
             "      a.insertAdjacentElement('afterend', makeExtSplit(info.reg, info.name, info.tag, found));\n" +
@@ -1053,11 +1056,13 @@ internal static class BlitzBlockUi
             "    toast.classList.toggle('visible', showPg);\n" +
             "    if (showPg) toast.textContent = '\u2713 Match ended \u00B7 BlitzBlock focused for Post-Game';\n" +
             "  };\n" +
+            BlitzBlockEncountersUi.Script() +
             "  const scheduleLolScan = () => {\n" +
             "    if (lolScanTimer) return;\n" +
             "    lolScanTimer = setTimeout(() => {\n" +
             "      lolScanTimer = null;\n" +
             "      enhanceExternalLinks();\n" +
+            "      ensureEncountersTab();\n" +
             "      updateLobbyHealth();\n" +
             "      renderLiveHud();\n" +
             "    }, 450);\n" +

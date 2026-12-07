@@ -13,9 +13,8 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 | src/BlitzBlockCdp.cs | Native C# Chromium DevTools pipe client (anonymous pipe `fd 3`/`fd 4` spawn, `Network.setBlockedURLs`, `Runtime.addBinding` bridge, `custom.css` watcher, hot-reload, reload checks) |
 | src/BlitzBlockFilters.cs & src/filters.json | Bundled filter rules (domains, blocked URL patterns, CSS), local cache, and SHA-256 verified background updates from the `filters` release |
 | src/BlitzBlockSettings.cs | Persisted `settings.json` (theme, filter pause, audio mute, default external site, LCU & Live HUD toggles) and `custom.css` loader |
-| src/BlitzBlockNotes.cs | Local `notes.json` persistence for per-champion and matchup notes |
 | src/BlitzBlockLeague.cs | Background Riot LCU (`lockfile`) phase automation (auto-focus, minimize in-game, optional auto-accept), Live Client Data (`127.0.0.1:2999`) telemetry, and external site URL allowlist |
-| src/BlitzBlockUi.cs | 5 built-in HSL themes, fluff icon hiding, clickable BB dashboard popover (with LCU section), Theme Picker popover, matchup notes drawer, 1-click external links, Lobby Health pill, and floating live mini-HUD |
+| src/BlitzBlockUi.cs | 10 built-in HSL themes, fluff icon hiding, clickable BB dashboard popover (with LCU section), 2-column Theme Picker popover, 1-click external links, Lobby Health pill, and floating live mini-HUD |
 | build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup, sign-in entry removal and runtime folder cleanup |
 | check.ps1, .githooks/ and .github/workflows/ | Local checks for main and its pre-push hook, and GitHub CI and publishing for the release branch |
 

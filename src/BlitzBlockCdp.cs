@@ -29,7 +29,6 @@ internal sealed class BlitzBlockCdp : IDisposable
     private readonly string root;
     private readonly Thread readThread;
     private readonly FileSystemWatcher customCssWatcher;
-    private readonly Dictionary<string, string> notes;
     private readonly BlitzBlockLeague league;
     private BlitzBlockFilters filters;
     private BlitzBlockSettings settings;
@@ -54,7 +53,6 @@ internal sealed class BlitzBlockCdp : IDisposable
         this.root = root;
         this.settings = settings ?? new BlitzBlockSettings();
         customCss = BlitzBlockSettings.LoadCustomCss(root);
-        notes = BlitzBlockNotes.Load(root);
         traceFile = Environment.GetEnvironmentVariable("BLITZ_TEST_TRACE");
         installScript = BuildCurrentBootstrapLocked();
         writer = new FileStream(writePipe, FileAccess.Write, 4096, false);
@@ -164,7 +162,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             settings,
             filters == null ? "" : filters.Css,
             customCss,
-            notes,
             league == null ? null : league.Snapshot());
     }
 
@@ -343,23 +340,6 @@ internal sealed class BlitzBlockCdp : IDisposable
                 installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
-        }
-        else if (action == "saveNote")
-        {
-            try
-            {
-                var noteMsg = NewSerializer().DeserializeObject(value) as Dictionary<string, object>;
-                string key = GetString(noteMsg, "key");
-                string text = GetString(noteMsg, "text");
-                bool updated;
-                lock (stateLock)
-                {
-                    updated = BlitzBlockNotes.SetNote(root, notes, key, text);
-                    if (updated) installScript = BuildCurrentBootstrapLocked();
-                }
-                if (updated) BroadcastState(true);
-            }
-            catch (ArgumentException) {}
         }
         else if (action == "openExternalUrl")
         {

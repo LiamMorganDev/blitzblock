@@ -14,7 +14,8 @@ internal sealed class BlitzBlockSettings
 
     private static readonly HashSet<string> ValidThemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "blitz", "blitzblock", "dracula", "emerald", "oled"
+        "blitz", "blitzblock", "dracula", "emerald", "oled",
+        "hextech", "nord", "crimson", "amber", "mocha"
     };
 
     private static readonly HashSet<string> ValidSites = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -39,7 +40,7 @@ internal sealed class BlitzBlockSettings
         Muted = false;
         DefaultSite = DefaultExternalSite;
         LcuAutoFocus = true;
-        LcuMinimizeInGame = true;
+        LcuMinimizeInGame = false;
         LcuAutoAccept = false;
         LiveHudEnabled = true;
         LiveAutoPostGame = true;
@@ -88,7 +89,7 @@ internal sealed class BlitzBlockSettings
             Muted = raw.muted,
             DefaultSite = NormalizeSite(raw.defaultSite),
             LcuAutoFocus = raw.lcuAutoFocus.HasValue ? raw.lcuAutoFocus.Value : true,
-            LcuMinimizeInGame = raw.lcuMinimizeInGame.HasValue ? raw.lcuMinimizeInGame.Value : true,
+            LcuMinimizeInGame = raw.lcuMinimizeInGame.HasValue ? raw.lcuMinimizeInGame.Value : false,
             LcuAutoAccept = raw.lcuAutoAccept.HasValue ? raw.lcuAutoAccept.Value : false,
             LiveHudEnabled = raw.liveHudEnabled.HasValue ? raw.liveHudEnabled.Value : true,
             LiveAutoPostGame = raw.liveAutoPostGame.HasValue ? raw.liveAutoPostGame.Value : true

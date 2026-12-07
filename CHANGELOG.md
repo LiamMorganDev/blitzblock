@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.1] - 2026-12-07
+
+### Added
+
+- **5 new built-in themes (10 total):** `Hextech Gold`, `Nordic Frost`, `Noxus Crimson`, `Solar Sunset`, and `Catppuccin`.
+- **Redesigned Theme Picker:** Scrollable 2-column visual mini-card grid with a custom theme-aware rounded scrollbar and click-to-apply behaviour.
+
+### Changed
+
+- Defaulted **Minimize during active game** (`lcuMinimizeInGame`) to off for fresh installs.
+
+### Fixed
+
+- Fixed horizontal stretching on the `[OP.GG][▾]` external-link split button and caret inside Blitz lobby cards.
+
+### Removed
+
+- Removed the per-champion matchup notes drawer and `notes.json` persistence.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added

@@ -168,22 +168,22 @@ try {
 
 $themeCssMethod = $uiType.GetMethod('ThemeCss', $flags)
 if ($themeCssMethod.Invoke($null, [object[]]@('blitz')) -ne '') { throw 'Default Blitz theme should not override root variables.' }
-foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled') {
+foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled', 'hextech', 'nord', 'crimson', 'amber', 'mocha') {
     $tcss = $themeCssMethod.Invoke($null, [object[]]@([string]$t))
     if ($tcss -notlike '*--shade8-hsl*' -or $tcss -notlike '*--primary-hsl*') { throw "Theme $t missing HSL tokens." }
 }
 
-# League features: settings defaults/persistence, notes.json CRUD, LCU lockfile parsing, and external URL allowlist.
-$notesType = $type.Assembly.GetType('BlitzBlockNotes')
+# League features: settings defaults/persistence, LCU lockfile parsing, and external URL allowlist.
 $leagueType = $type.Assembly.GetType('BlitzBlockLeague')
 $siteProp = $settingsType.GetProperty('DefaultSite', $inst)
 $acceptProp = $settingsType.GetProperty('LcuAutoAccept', $inst)
 $focusProp = $settingsType.GetProperty('LcuAutoFocus', $inst)
+$minProp = $settingsType.GetProperty('LcuMinimizeInGame', $inst)
 $lolRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $lolRoot | Out-Null
 try {
     $s = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
-    if ($siteProp.GetValue($s) -ne 'opgg' -or -not $focusProp.GetValue($s) -or $acceptProp.GetValue($s)) {
+    if ($siteProp.GetValue($s) -ne 'opgg' -or -not $focusProp.GetValue($s) -or $minProp.GetValue($s) -or $acceptProp.GetValue($s)) {
         throw 'Unexpected League setting defaults.'
     }
     $siteProp.SetValue($s, 'ugg')
@@ -193,16 +193,6 @@ try {
     if ($siteProp.GetValue($s2) -ne 'ugg' -or -not $acceptProp.GetValue($s2)) {
         throw 'League settings did not persist.'
     }
-    $notesMap = $notesType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
-    $setNote = $notesType.GetMethod('SetNote', $flags)
-    if (-not $setNote.Invoke($null, [object[]]@([string]$lolRoot, $notesMap, 'ahri::syndra', 'Dodge E before R'))) {
-        throw 'SetNote rejected valid matchup note.'
-    }
-    if ($setNote.Invoke($null, [object[]]@([string]$lolRoot, $notesMap, 'bad key!!', 'x'))) {
-        throw 'SetNote accepted invalid key.'
-    }
-    $reloadedNotes = $notesType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
-    if ($reloadedNotes['ahri::syndra'] -ne 'Dodge E before R') { throw 'notes.json did not persist.' }
 } finally {
     Remove-Item -LiteralPath $lolRoot -Recurse -Force
 }

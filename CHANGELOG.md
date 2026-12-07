@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1] - 2026-12-07
+
+### Fixed
+
+- Made the **BB** version pill and Theme Picker button clickable inside Blitz's draggable title bar (`-webkit-app-region: no-drag` and stacking above `.nav-controls`).
+- Fixed the Theme Picker button's square layout so its swatch dot is centered and no longer squashed.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

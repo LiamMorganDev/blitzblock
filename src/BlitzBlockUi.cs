@@ -80,34 +80,49 @@ internal static class BlitzBlockUi
             ".link-container:has(> a[href*=\"/articles\"]),\n" +
             ".link-container:has(> a[href*=\"/new-dawn\"]) { display: none !important; }\n" +
             /* Clickable BB version pill */
+            ".blitz-logo { z-index: 50 !important; }\n" +
+            ".app-version { position: relative !important; z-index: 50 !important; -webkit-app-region: no-drag !important; }\n" +
             ".bb-ver-pill {\n" +
-            "  display: inline-flex; align-items: center; gap: 5px;\n" +
-            "  margin-left: 6px; padding: 2px 7px; border-radius: 6px;\n" +
-            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.35);\n" +
-            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.14);\n" +
-            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
-            "  font: 700 11px/1.2 \"Segoe UI\", sans-serif; white-space: nowrap; cursor: pointer;\n" +
+            "  display: inline-flex !important; align-items: center !important; gap: 5px !important;\n" +
+            "  margin-left: 6px !important; padding: 2px 7px !important; border-radius: 6px !important;\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.35) !important;\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.14) !important;\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1) !important;\n" +
+            "  font: 700 11px/1.2 \"Segoe UI\", sans-serif !important; white-space: nowrap !important;\n" +
+            "  cursor: pointer !important; position: relative !important; z-index: 51 !important;\n" +
+            "  -webkit-app-region: no-drag !important; pointer-events: auto !important;\n" +
+            "  flex: 0 0 auto !important; height: auto !important; width: auto !important;\n" +
             "}\n" +
             ".bb-ver-pill:hover { filter: brightness(1.15); }\n" +
-            ".bb-ver-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; flex-shrink: 0; }\n" +
-            ".bb-ver-dot.paused { background: #f59e0b; }\n" +
+            ".bb-ver-dot { display: inline-block !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #4ade80 !important; flex: 0 0 6px !important; }\n" +
+            ".bb-ver-dot.paused { background: #f59e0b !important; }\n" +
             /* Theme picker button in What's New slot (dual-tone active swatch dot) */
-            ".bb-theme-trigger {\n" +
-            "  width: 32px; height: 32px; border-radius: 8px;\n" +
-            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
-            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
-            "  display: inline-flex; align-items: center; justify-content: center;\n" +
-            "  cursor: pointer; padding: 0; transition: border-color 140ms ease, transform 120ms ease;\n" +
+            ".app-actions > .tooltip-trigger:has(> #bb-theme-trigger) {\n" +
+            "  display: inline-flex !important; align-items: center !important; justify-content: center !important;\n" +
+            "  width: 32px !important; height: 32px !important; flex: 0 0 32px !important;\n" +
+            "  -webkit-app-region: no-drag !important;\n" +
             "}\n" +
-            ".bb-theme-trigger:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-theme-trigger {\n" +
+            "  width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important;\n" +
+            "  flex: 0 0 32px !important; border-radius: 8px !important; box-sizing: border-box !important;\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1) !important;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1) !important;\n" +
+            "  display: inline-flex !important; align-items: center !important; justify-content: center !important;\n" +
+            "  cursor: pointer !important; padding: 0 !important; margin: 0 !important;\n" +
+            "  -webkit-app-region: no-drag !important; pointer-events: auto !important;\n" +
+            "  transition: border-color 140ms ease, transform 120ms ease;\n" +
+            "}\n" +
+            ".bb-theme-trigger:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1) !important; }\n" +
             ".bb-swatch-dot {\n" +
-            "  width: 16px; height: 16px; border-radius: 50%;\n" +
-            "  border: 2px solid hsla(var(--shade0-hsl, 264deg 40% 96%) / 0.9);\n" +
-            "  pointer-events: none;\n" +
+            "  display: block !important; width: 16px !important; height: 16px !important;\n" +
+            "  min-width: 16px !important; min-height: 16px !important; flex: 0 0 16px !important;\n" +
+            "  border-radius: 50% !important; box-sizing: border-box !important;\n" +
+            "  border: 2px solid hsla(var(--shade0-hsl, 264deg 40% 96%) / 0.9) !important;\n" +
+            "  pointer-events: none !important;\n" +
             "}\n" +
             /* Shared Popover Base */
             ".bb-popover {\n" +
-            "  position: fixed; z-index: 2147483640;\n" +
+            "  position: fixed; z-index: 2147483640; -webkit-app-region: no-drag !important;\n" +
             "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
             "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
             "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +

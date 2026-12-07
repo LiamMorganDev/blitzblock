@@ -43,25 +43,32 @@ internal static class BlitzBlockUi
         string s6, string s7, string s8, string s9, string s10, string nav,
         string primary, string primaryHover)
     {
-        return
-            ":root {\n" +
-            "  --shade0-hsl: " + s0 + " !important;\n" +
-            "  --shade1-hsl: " + s1 + " !important;\n" +
-            "  --shade2-hsl: " + s2 + " !important;\n" +
-            "  --shade3-hsl: " + s3 + " !important;\n" +
-            "  --shade4-hsl: " + s4 + " !important;\n" +
-            "  --shade5-hsl: " + s5 + " !important;\n" +
-            "  --shade6-hsl: " + s6 + " !important;\n" +
-            "  --shade7-hsl: " + s7 + " !important;\n" +
-            "  --shade8-hsl: " + s8 + " !important;\n" +
-            "  --shade9-hsl: " + s9 + " !important;\n" +
-            "  --shade10-hsl: " + s10 + " !important;\n" +
-            "  --nav-bar-hsl: " + nav + " !important;\n" +
-            "  --primary-hsl: " + primary + " !important;\n" +
-            "  --primary-hsl-hover: " + primaryHover + " !important;\n" +
-            "  --primary: hsla(" + primary + " / 1) !important;\n" +
-            "  --primary-hover: hsla(" + primaryHover + " / 1) !important;\n" +
-            "}\n";
+        string[] shades = { s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10 };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(":root, body, body[class*=\"theme-\"] {\n");
+        for (int i = 0; i < shades.Length; i++)
+        {
+            string h = shades[i];
+            sb.Append("  --shade").Append(i).Append("-hsl: ").Append(h).Append(" !important;\n");
+            sb.Append("  --shade").Append(i).Append(": hsla(").Append(h).Append(" / 1) !important;\n");
+            sb.Append("  --shade").Append(i).Append("-15: hsla(").Append(h).Append(" / 0.15) !important;\n");
+            sb.Append("  --shade").Append(i).Append("-25: hsla(").Append(h).Append(" / 0.25) !important;\n");
+            sb.Append("  --shade").Append(i).Append("-50: hsla(").Append(h).Append(" / 0.50) !important;\n");
+            sb.Append("  --shade").Append(i).Append("-75: hsla(").Append(h).Append(" / 0.75) !important;\n");
+        }
+        sb.Append("  --nav-bar-hsl: ").Append(nav).Append(" !important;\n");
+        sb.Append("  --nav-bar: hsla(").Append(nav).Append(" / 1) !important;\n");
+        sb.Append("  --nav-bg: hsla(").Append(nav).Append(" / 1) !important;\n");
+        sb.Append("  --primary-hsl: ").Append(primary).Append(" !important;\n");
+        sb.Append("  --primary-hsl-hover: ").Append(primaryHover).Append(" !important;\n");
+        sb.Append("  --primary: hsla(").Append(primary).Append(" / 1) !important;\n");
+        sb.Append("  --primary-hover: hsla(").Append(primaryHover).Append(" / 1) !important;\n");
+        sb.Append("  --primary-15: hsla(").Append(primary).Append(" / 0.15) !important;\n");
+        sb.Append("  --primary-25: hsla(").Append(primary).Append(" / 0.25) !important;\n");
+        sb.Append("  --primary-50: hsla(").Append(primary).Append(" / 0.50) !important;\n");
+        sb.Append("}\n");
+        sb.Append("body, body[class*=\"theme-\"] { background-color: hsla(").Append(s9).Append(" / 1) !important; color: hsla(").Append(s0).Append(" / 1) !important; }\n");
+        return sb.ToString();
     }
 
     internal static string BrandingAndUiCss()

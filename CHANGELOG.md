@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.4] - 2026-12-07
+
+### Fixed
+
+- Applied BlitzBlock themes across the entire Blitz app (overriding `body[class*="theme-"]` and all derived `--shade0`–`--shade10`, alpha, `--nav-bar`, `--nav-bg`, and `--primary` tokens) so backgrounds, cards, nav bars, borders, and controls all restyle together.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.3] - 2026-12-07
 
 ### Fixed

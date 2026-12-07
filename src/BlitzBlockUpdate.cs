@@ -35,28 +35,38 @@ internal static class BlitzBlockUpdate
                 string url, digest;
                 Version version;
                 if (!FindUpdate(client.DownloadString(ReleaseApi), CurrentVersion, out version, out url, out digest))
+                {
+                    Log("No eligible update for v" + CurrentVersion.ToString(3) + ".");
                     return false;
+                }
 
                 string temporary = Path.Combine(Path.GetTempPath(), "BlitzBlock-update.exe");
                 candidatePath = temporary;
                 client.TimeoutMilliseconds = 15000;
                 client.DownloadFile(url, temporary);
                 if (!MatchesDigest(temporary, digest))
+                {
+                    Log("Rejected v" + version.ToString(3) + ": SHA-256 mismatch.");
                     return false;
+                }
 
                 AssemblyName downloaded = AssemblyName.GetAssemblyName(temporary);
                 if (downloaded.Name != typeof(BlitzBlockUpdate).Assembly.GetName().Name || downloaded.Version != version)
+                {
+                    Log("Rejected v" + version.ToString(3) + ": downloaded assembly is " + downloaded.FullName + ".");
                     return false;
+                }
 
                 using (Process current = Process.GetCurrentProcess())
                     Process.Start(new ProcessStartInfo(temporary, "--apply-update " + current.Id) { UseShellExecute = false });
+                Log("Installing v" + version.ToString(3) + " over v" + CurrentVersion.ToString(3) + ".");
                 candidatePath = null;
                 return true;
             }
         }
         catch (Exception error)
         {
-            Trace.WriteLine("BlitzBlock update check failed: " + error.Message);
+            Log("Update check failed: " + error.Message);
             return false;
         }
         finally
@@ -68,6 +78,23 @@ internal static class BlitzBlockUpdate
                 catch (UnauthorizedAccessException) {}
             }
         }
+    }
+
+    // Update failures were invisible in Trace; keep a small log in the install folder.
+    internal static void Log(string message)
+    {
+        string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + message;
+        Trace.WriteLine("BlitzBlock update: " + line);
+        try
+        {
+            string root = BlitzLauncher.InstalledFolder();
+            if (root == null) return;
+            string file = Path.Combine(root, "update.log");
+            if (File.Exists(file) && new FileInfo(file).Length > 64 * 1024) File.Delete(file);
+            File.AppendAllText(file, line + Environment.NewLine);
+        }
+        catch (IOException) {}
+        catch (UnauthorizedAccessException) {}
     }
 
     internal static bool FindUpdate(string json, Version current, out Version version, out string url, out string digest)

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.5.3.0")]
+[assembly: AssemblyVersion("1.5.4.0")]
 
 internal static class BlitzLauncher
 {
@@ -182,7 +182,7 @@ internal static class BlitzLauncher
         }
         catch (Exception error)
         {
-            Trace.WriteLine("BlitzBlock update install failed: " + error.Message);
+            BlitzBlockUpdate.Log("Update install failed: " + error.Message);
         }
         Process.Start(new ProcessStartInfo(installed, "--skip-update") { UseShellExecute = false });
     }

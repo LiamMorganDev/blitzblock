@@ -26,6 +26,8 @@ Prefer fixing the local launcher. Keep the vendor app and updater enabled. Blitz
 
 The installed launcher checks the latest stable GitHub release on a fresh launch. It accepts a newer version only when the official release has a BlitzBlock.Setup.exe asset with a SHA-256 digest. The launcher verifies the digest and assembly version before running the installer. If GitHub is unavailable or verification fails, it opens the installed version. Update checks run without changing the vendor Blitz updater.
 
+Launching while BlitzBlock is already open only focuses the existing window, so quit it fully to trigger a check. Each check's outcome (no update, rejected download, install started or failed, network error) is appended to `update.log` in the install folder (`%LOCALAPPDATA%\BlitzBlock`), which resets after 64 KB.
+
 For each release, update AssemblyVersion in src/BlitzLauncher.cs and publish an identical numeric tag with a v prefix, for example v1.0.1 for 1.0.1.0. Use BlitzBlock.Setup.exe as the published asset name. The checksum is supplied by GitHub and does not replace Authenticode signing. Keep the GitHub release account protected by multifactor authentication.
 
 When testing a new Blitz version, check that the taskbar window and notification-area tooltip both say BlitzBlock. The tray icon uses the Electron tray host and an icon ID found at runtime (3 on Blitz 3.0.29 to 3.0.35). If the tray image or tooltip stays unchanged, recheck that identity before changing the Windows notification code. Preserve the original tray menu and callbacks.

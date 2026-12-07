@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.4] - 2026-12-07
+
+### Added
+
+- Update checks now write their outcome to `update.log` in the install folder (`%LOCALAPPDATA%\BlitzBlock`): no update available, rejected download (SHA-256 or version mismatch), install started or failed, and network errors. The log resets after 64 KB.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.3] - 2026-12-07
 
 ### Changed

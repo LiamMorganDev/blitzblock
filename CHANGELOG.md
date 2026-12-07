@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.3] - 2026-12-07
+
+### Changed
+
+- BlitzBlock removes the runtime folders that earlier versions left behind, about 80 MB each.
+- Blitz opens slightly faster because BlitzBlock starts it without an extra PowerShell step.
+- Full Blitz updates, not only small ones, reopen as BlitzBlock.
+- The tray icon is found even if Blitz changes its internal icon number.
+
 ## [1.3.2] - 2026-12-07
 
 ### Fixed

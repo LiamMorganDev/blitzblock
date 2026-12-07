@@ -23,15 +23,11 @@ $nodeFolder = Join-Path $runtime "node-v$version-win-x64"
 $nodeExe = Join-Path $nodeFolder 'node.exe'
 & $nodeExe --check (Join-Path $source 'blitz.cjs')
 if ($LASTEXITCODE) { throw 'Launcher JavaScript failed the syntax check.' }
-$parseErrors = $null
-[System.Management.Automation.Language.Parser]::ParseFile(
-    (Join-Path $source 'open.ps1'), [ref]$null, [ref]$parseErrors) | Out-Null
-if ($parseErrors) { throw ($parseErrors -join [Environment]::NewLine) }
 
 $license = Join-Path $build 'Node.js LICENSE.txt'
 Copy-Item -LiteralPath (Join-Path $nodeFolder 'LICENSE') -Destination $license -Force
 $payload = Join-Path $build 'payload.zip'
-$files = @($nodeExe, $license, (Join-Path $source 'open.ps1'), (Join-Path $source 'blitz.cjs'))
+$files = @($nodeExe, $license, (Join-Path $source 'blitz.cjs'))
 Compress-Archive -LiteralPath $files -DestinationPath $payload -Force
 $id = (Get-FileHash -LiteralPath $payload -Algorithm SHA256).Hash.ToLowerInvariant()
 $generated = Join-Path $build 'BlitzLauncher.cs'

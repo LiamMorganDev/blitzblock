@@ -16,7 +16,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyVersion("1.3.3.0")]
 
 internal static class BlitzLauncher
 {
@@ -191,9 +191,8 @@ internal static class BlitzLauncher
     private static void Launch(string root, string blitz)
     {
         string folder = Unpack(root);
-        string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-        var launch = new ProcessStartInfo(powershell,
-            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + Path.Combine(folder, "open.ps1") + "\"");
+        RemoveOldPayloads(root);
+        var launch = new ProcessStartInfo(Path.Combine(folder, "node.exe"), "\"" + Path.Combine(folder, "blitz.cjs") + "\"");
         launch.WorkingDirectory = folder;
         launch.EnvironmentVariables["BLITZBLOCK_BLITZ_EXE"] = blitz;
         launch.EnvironmentVariables["BLITZBLOCK_VERSION"] = BlitzBlockUpdate.CurrentVersion.ToString(3);
@@ -212,7 +211,8 @@ internal static class BlitzLauncher
                     throw new InvalidOperationException("Blitz could not start. Close Blitz from the system tray and try again.");
             }
             // After a self-update Blitz relaunches itself with --updated and without filters.
-            if (File.GetLastWriteTimeUtc(updateDetails) == updated || !WaitForPlainBlitz(blitz, "--updated", 60000))
+            bool updating = File.GetLastWriteTimeUtc(updateDetails) != updated || UpdaterRunning();
+            if (!updating || !WaitForPlainBlitz(blitz, "--updated", 120000))
                 return;
         }
     }
@@ -257,6 +257,21 @@ internal static class BlitzLauncher
             catch (ArgumentException) {} // Already exited.
             catch (InvalidOperationException) {}
             catch (System.ComponentModel.Win32Exception) {}
+    }
+
+    // Delta and full Blitz updates both run an installer from the blitz-updater folder.
+    private static bool UpdaterRunning()
+    {
+        string updater = Path.Combine(Local, "blitz-updater") + Path.DirectorySeparatorChar;
+        using (var search = new ManagementObjectSearcher("SELECT ExecutablePath FROM Win32_Process"))
+        using (var results = search.Get())
+            foreach (ManagementObject process in results)
+                using (process)
+                {
+                    string path = process["ExecutablePath"] as string;
+                    if (path != null && path.StartsWith(updater, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+        return false;
     }
 
     private static bool WaitForPlainBlitz(string blitz, string flag, int timeout)
@@ -431,7 +446,7 @@ internal static class BlitzLauncher
     }
 
     private const string RegistryPath = @"Software\BlitzBlock";
-    private static readonly string[] PayloadFiles = { "node.exe", "Node.js LICENSE.txt", "blitz.cjs", "open.ps1" };
+    private static readonly string[] PayloadFiles = { "node.exe", "Node.js LICENSE.txt", "blitz.cjs" };
 
     internal static string InstalledFolder()
     {
@@ -484,19 +499,41 @@ internal static class BlitzLauncher
         RemoveShortcut(root, Environment.SpecialFolder.Programs);
         File.Delete(Path.Combine(root, Settings));
         File.Delete(Path.Combine(root, "BlitzBlock.ico"));
-        foreach (string folder in Directory.GetDirectories(root))
-        {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(folder), "^[a-f0-9]{64}$")
-                || (File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0
-                || !File.Exists(Path.Combine(folder, "blitz.cjs")))
-                continue;
-            foreach (string name in PayloadFiles) File.Delete(Path.Combine(folder, name));
-            if (Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);
-        }
+        foreach (string folder in Payloads(root)) RemovePayload(folder);
         if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root);
         using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryPath, true))
             if (key != null) key.DeleteValue("InstallLocation", false);
         Registry.CurrentUser.DeleteSubKeyTree(UninstallPath, false);
+    }
+
+    private static List<string> Payloads(string root)
+    {
+        var found = new List<string>();
+        foreach (string folder in Directory.GetDirectories(root))
+            if (Regex.IsMatch(Path.GetFileName(folder), "^[a-f0-9]{64}$")
+                && (File.GetAttributes(folder) & FileAttributes.ReparsePoint) == 0
+                && File.Exists(Path.Combine(folder, "blitz.cjs")))
+                found.Add(folder);
+        return found;
+    }
+
+    private static void RemovePayload(string folder)
+    {
+        foreach (string name in PayloadFiles) File.Delete(Path.Combine(folder, name));
+        File.Delete(Path.Combine(folder, "open.ps1")); // Shipped before 1.3.3.
+        if (Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);
+    }
+
+    // Each version unpacks its own runtime folder, so older ones would pile up.
+    internal static void RemoveOldPayloads(string root)
+    {
+        foreach (string folder in Payloads(root))
+        {
+            if (Path.GetFileName(folder) == PayloadId) continue;
+            try { RemovePayload(folder); }
+            catch (IOException) {} // Still in use by an older session; retried next launch.
+            catch (UnauthorizedAccessException) {}
+        }
     }
 
     private static string FileHash(string path)

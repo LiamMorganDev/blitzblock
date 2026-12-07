@@ -6,13 +6,13 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 
 | Where | What to change |
 | --- | --- |
-| src/BlitzLauncher.cs | Installer and maintenance operations, per-user settings, shortcut and Installed Apps registration, Windows process launch, stopping plain Blitz, relaunch after a Blitz self-update, removal of the Blitz sign-in entry |
+| src/BlitzLauncher.cs | Installer and maintenance operations, per-user settings, shortcut and Installed Apps registration, starting the bundled runtime, removal of older runtime folders, stopping plain Blitz, relaunch after a Blitz self-update, removal of the Blitz sign-in entry |
 | src/SetupWizard.cs | The two-step setup and change/uninstall screens |
 | src/BlitzBlockTaskbar.cs | Windows taskbar and shortcut identity, window activation, hiding the Blitz splash, and icon, tooltip and removal of Blitz's tray entry |
 | src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff |
-| src/open.ps1 | Start the bundled runtime |
 | src/blitz.cjs | Ad host rules, renderer styles, header label and version, reload checks |
-| build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup and sign-in entry removal |
+| build.ps1 and tests/ | Build the installer and test updater eligibility, checksums, the single-instance lock, plain Blitz detection, process cleanup, sign-in entry removal and runtime folder cleanup |
+| .github/workflows/ | CI build and tests on each push and pull request, and the manual release workflow |
 
 See [architecture and findings](HOW_IT_WORKS.md) and the [Blitz compatibility checklist](MAINTENANCE.md).
 
@@ -38,9 +38,11 @@ For filter smoke tests, set BLITZ_TEST_TRACE to a temporary file before launchin
 
 ## Publish a release
 
-1. Update AssemblyVersion in src/BlitzLauncher.cs and add a CHANGELOG.md entry. A GitHub tag of v1.2 normalizes to assembly version 1.2.0.0. A tag of v1.2.1 maps to 1.2.1.0.
-2. Build and test the exact installer you will upload. Record the tested Blitz version and the installer SHA-256 in the release notes.
-3. Commit and push the code, then publish a stable release from the tested commit. Preserve the exact asset name BlitzBlock.Setup.exe.
+1. Update AssemblyVersion in src/BlitzLauncher.cs and add a CHANGELOG.md entry headed ## [X.Y.Z]. A GitHub tag of v1.2 normalizes to assembly version 1.2.0.0. A tag of v1.2.1 maps to 1.2.1.0.
+2. Build and test the installer locally against real Blitz, and note the Blitz version you tested.
+3. Commit and push to main. In GitHub Actions, run the **Release** workflow on main and enter the tested Blitz version. It builds and tests on a clean runner, checks the version and changelog entry, and publishes vX.Y.Z with the changelog text, the tested Blitz version and the installer SHA-256. The asset is named BlitzBlock.Setup.exe.
+
+To publish by hand instead, preserve that asset name:
 
 ~~~powershell
 Copy-Item -LiteralPath '.\build\BlitzBlock Setup.exe' -Destination '.\build\BlitzBlock.Setup.exe'
@@ -58,8 +60,8 @@ The release installer is unsigned. HTTPS and the GitHub asset digest verify the 
 
 - **Promos return.** Confirm a filtered launch rather than an already-running standalone Blitz process. Check the local renderer origin, route, promo asset path, and container before changing CSS. On reload, check that the stylesheet attaches again.
 - **Purple window icon but red taskbar button.** Read the actual window and shortcut AppUserModelID. Both should be LiamMorganDev.BlitzBlock. The window relaunch command should point to the installed launcher, and its icon resource should point to BlitzBlock.ico. An old Blitz pin keeps its separate identity. Pin BlitzBlock from Start to use the new identity.
-- **Tray stays red or shows an old label.** Blitz 3.0.29.401 uses the Electron_NotifyIconHostWindow class and notification ID 3. Confirm the window belongs to the configured Blitz process, then check the existing entry with Shell_NotifyIconGetRect before changing the ID. The launcher refreshes the icon and tooltip while Blitz runs because Blitz can rewrite them after startup. Use NIM_MODIFY to preserve the existing menu and callbacks.
-- **Red Blitz window or second tray icon at launch.** BlitzBlock stops any main Blitz process it did not start, after removing its tray icon, then hides the 352x352 splash titled Blitz or Blitz Updater. If a red window returns after a Blitz update, check that the Blitz updater still touches %LOCALAPPDATA%\blitz-updater\update-details.json and relaunches with --updated.
+- **Tray stays red or shows an old label.** Blitz uses the Electron_NotifyIconHostWindow class. The launcher finds the icon ID, 3 on Blitz 3.0.29 to 3.0.35, by probing IDs 0 to 15 with Shell_NotifyIconGetRect. Confirm the window belongs to the configured Blitz process. The launcher refreshes the icon and tooltip while Blitz runs because Blitz can rewrite them after startup. Use NIM_MODIFY to preserve the existing menu and callbacks.
+- **Red Blitz window or second tray icon at launch.** BlitzBlock stops any main Blitz process it did not start, after removing its tray icon, then hides the 352x352 splash titled Blitz or Blitz Updater. If a red window returns after a Blitz update, check that the Blitz updater still touches %LOCALAPPDATA%\blitz-updater\update-details.json or runs its installer from that folder, and relaunches with --updated.
 - **Versions look stale.** The displayed BlitzBlock value comes from the installed assembly via BLITZBLOCK_VERSION. Check the executable selected by the shortcut, not just the setup EXE in the build folder.
 - **Auto-update skips a release.** Check the latest stable GitHub tag, exact asset name and digest, and assembly version in the uploaded EXE. The installed launcher deliberately opens the current build if the update cannot be verified.
 

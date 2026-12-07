@@ -123,15 +123,39 @@ internal static class BlitzBlockTaskbar
         return IntPtr.Zero;
     }
 
-    // shortcut: Blitz 3.0.29 to 3.0.35 use tray ID 3. Recheck if Electron changes it.
-    private const uint TrayId = 3;
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NotifyIconId
+    {
+        internal uint Size;
+        internal IntPtr Window;
+        internal uint Id;
+        internal Guid Guid;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect { internal int Left, Top, Right, Bottom; }
+
+    [DllImport("shell32.dll")]
+    private static extern int Shell_NotifyIconGetRect(ref NotifyIconId icon, out Rect location);
+
+    // Blitz 3.0.29 to 3.0.35 use ID 3; Electron numbers tray icons from a counter, so look it up.
+    private static uint TrayId(IntPtr host)
+    {
+        for (uint id = 0; id < 16; id++)
+        {
+            var icon = new NotifyIconId { Size = (uint)Marshal.SizeOf(typeof(NotifyIconId)), Window = host, Id = id };
+            Rect location;
+            if (Shell_NotifyIconGetRect(ref icon, out location) == 0) return id;
+        }
+        return 3;
+    }
 
     internal static bool SetTrayPresentation(int processId, IntPtr icon)
     {
         IntPtr host = TrayHost(processId);
         if (host == IntPtr.Zero) return false;
         var data = new NotifyIcon {
-            Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId,
+            Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId(host),
             Flags = 2 | 4 | 128, Icon = icon, Tip = "BlitzBlock" // NIF_ICON | NIF_TIP | NIF_SHOWTIP
         };
         return Shell_NotifyIcon(1, ref data);
@@ -142,7 +166,7 @@ internal static class BlitzBlockTaskbar
     {
         IntPtr host = TrayHost(processId);
         if (host == IntPtr.Zero) return;
-        var data = new NotifyIcon { Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId };
+        var data = new NotifyIcon { Size = (uint)Marshal.SizeOf(typeof(NotifyIcon)), Window = host, Id = TrayId(host) };
         Shell_NotifyIcon(2, ref data); // NIM_DELETE
     }
 

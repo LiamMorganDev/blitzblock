@@ -57,4 +57,30 @@ try {
     }
     Remove-Item -LiteralPath $root -Recurse -Force
 }
+# Old runtime folders are removed; the current one, unrelated files and in-use folders stay.
+$current = $type.GetField('PayloadId', $flags).GetValue($null)
+$root = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+$payload = 'node.exe', 'Node.js LICENSE.txt', 'blitz.cjs', 'open.ps1'
+function New-Payload([string]$Name, [string[]]$Files) {
+    $folder = New-Item -ItemType Directory -Path (Join-Path $root $Name)
+    foreach ($file in $Files) { Set-Content -LiteralPath (Join-Path $folder $file) -Value 'x' }
+    $folder.FullName
+}
+$keep = New-Payload $current $payload
+$old = New-Payload ('a' * 64) $payload
+$shared = New-Payload ('b' * 64) ($payload + 'notes.txt')
+$locked = New-Payload ('c' * 64) $payload
+$foreign = New-Payload 'not-a-payload' $payload
+$handle = [IO.File]::Open((Join-Path $locked 'node.exe'), 'Open', 'Read', 'None')
+try {
+    $type.GetMethod('RemoveOldPayloads', $flags).Invoke($null, @([string]$root)) | Out-Null
+    if (Test-Path -LiteralPath $old) { throw 'An old runtime folder was left behind.' }
+    if (!(Test-Path -LiteralPath (Join-Path $keep 'node.exe'))) { throw 'The current runtime was removed.' }
+    if ((Get-ChildItem -LiteralPath $shared).Name -ne 'notes.txt') { throw 'An unrelated file was removed or payload files stayed.' }
+    if (!(Test-Path -LiteralPath (Join-Path $locked 'node.exe'))) { throw 'An in-use runtime was removed.' }
+    if ((Get-ChildItem -LiteralPath $foreign).Count -ne 4) { throw 'A folder that is not a runtime was changed.' }
+} finally {
+    $handle.Dispose()
+    Remove-Item -LiteralPath $root -Recurse -Force
+}
 'Launch cleanup checks passed.'

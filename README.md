@@ -6,10 +6,9 @@ BlitzBlock launches your existing Windows copy of Blitz with fewer ads and Premi
 
 ## Install
 
-1. Install [Blitz for Windows](https://blitz.gg/).
-2. Download **BlitzBlock Setup.exe** from [Releases](https://github.com/LiamMorganDev/blitzblock/releases/latest).
-3. Run setup, confirm your Blitz folder, and choose where to install BlitzBlock. The desktop shortcut is optional.
-4. Open **BlitzBlock** from Start. The launcher runs without a terminal.
+1. Download **BlitzBlock Setup.exe** from [Releases](https://github.com/LiamMorganDev/blitzblock/releases/latest).
+2. Run setup, confirm your Blitz folder (if [Blitz for Windows](https://blitz.gg/) isn't installed yet, click **Install Blitz** in setup to install it automatically via `winget` or download it manually), and choose where to install BlitzBlock. The desktop shortcut is optional.
+3. Open **BlitzBlock** from Start. The launcher runs without a terminal.
 
 BlitzBlock checks for newer releases on a fresh launch and applies verified updates automatically. If the check fails, the installed version still opens.
 Open BlitzBlock again to return to the running window, even from a different BlitzBlock install.

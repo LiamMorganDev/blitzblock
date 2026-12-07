@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.6] - 2026-12-07
+
+### Added
+
+- Added 1-click **Install Blitz** (via `winget install Blitz.Blitz`, with `blitz.gg/download` fallback) and automatic folder detection to Setup when Blitz isn't installed yet.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.4.5] - 2026-12-07
 
 ### Fixed

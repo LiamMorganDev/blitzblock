@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 
 internal sealed class SetupWizard : Form
@@ -17,10 +19,11 @@ internal sealed class SetupWizard : Form
     private readonly Label step, status, finishedTitle, finished;
     private readonly TextBox blitz, destination;
     private readonly Panel managePage, blitzPage, installPage, finishedPage;
-    private readonly Button next, back, cancel, destinationBrowse;
+    private readonly Button next, back, cancel, destinationBrowse, installBlitz, downloadBlitz;
     private readonly CheckBox shortcut;
+    private readonly System.Windows.Forms.Timer detectTimer;
     private readonly string installed;
-    private bool changing;
+    private bool changing, installingBlitz;
     private int page;
 
     internal SetupWizard() : this(BlitzLauncher.InstalledFolder()) {}
@@ -79,10 +82,29 @@ internal sealed class SetupWizard : Form
         Button unused;
         blitz = FolderField(blitzPage, "Blitz install folder", "blitz",
             installed == null ? Path.Combine(BlitzLauncher.Local, @"Programs\Blitz") : BlitzLauncher.SavedBlitzFolder(installed), out unused);
-        status = LabelAt("", 0, 64, blitzPage.Width, 45);
+        status = LabelAt("", 0, 62, blitzPage.Width, 24);
         status.Name = "status";
         status.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         blitzPage.Controls.Add(status);
+        installBlitz = ButtonAt("Install Blitz", "installBlitz", 0, 90, 118, true);
+        downloadBlitz = ButtonAt("Download manually", "downloadBlitz", 126, 90, 148, false);
+        installBlitz.Click += InstallBlitzViaWinget;
+        downloadBlitz.Click += delegate { OpenBlitzDownload(); };
+        blitzPage.Controls.Add(installBlitz);
+        blitzPage.Controls.Add(downloadBlitz);
+
+        detectTimer = new System.Windows.Forms.Timer { Interval = 2000 };
+        detectTimer.Tick += delegate {
+            if (page != 1 || installingBlitz) return;
+            if (BlitzLauncher.FindBlitz(blitz.Text) != null) { RefreshPage(); return; }
+            string defaultDir = Path.Combine(BlitzLauncher.Local, @"Programs\Blitz");
+            if (!String.Equals(blitz.Text.Trim(), defaultDir, StringComparison.OrdinalIgnoreCase)
+                && BlitzLauncher.FindBlitz(defaultDir) != null)
+            {
+                blitz.Text = defaultDir;
+            }
+        };
+        FormClosed += delegate { detectTimer.Stop(); detectTimer.Dispose(); };
 
         installPage = PagePanel();
         destination = FolderField(installPage, "Install BlitzBlock to", "destination",
@@ -206,8 +228,21 @@ internal sealed class SetupWizard : Form
         bool valid = BlitzLauncher.FindBlitz(blitz.Text) != null;
         step.Text = page == 0 ? "Manage BlitzBlock" : page == 1 ? "1 of 2 · Locate Blitz" : "2 of 2 · Installation options";
         step.Visible = page != 3;
-        status.Text = valid ? "Blitz.exe and app files found" : "Blitz.exe or app files are missing from this folder.";
-        status.ForeColor = valid ? Color.FromArgb(123, 217, 173) : Danger;
+        if (installingBlitz)
+        {
+            status.Text = "Installing Blitz via winget… this takes about a minute.";
+            status.ForeColor = Accent;
+        }
+        else
+        {
+            status.Text = valid ? "Blitz.exe and app files found" : "Blitz isn't installed here yet. Install it below or pick its folder.";
+            status.ForeColor = valid ? Color.FromArgb(123, 217, 173) : Danger;
+        }
+        installBlitz.Visible = page == 1 && !valid;
+        downloadBlitz.Visible = page == 1 && !valid;
+        installBlitz.Enabled = !installingBlitz;
+        downloadBlitz.Enabled = !installingBlitz;
+        detectTimer.Enabled = page == 1 && !valid && !installingBlitz;
         managePage.Visible = page == 0;
         blitzPage.Visible = page == 1;
         installPage.Visible = page == 2;
@@ -221,8 +256,66 @@ internal sealed class SetupWizard : Form
         cancel.Left = page == 0 ? ClientSize.Width - 96 : ClientSize.Width - 224;
         next.Visible = page != 0;
         next.Text = page == 1 ? "Next" : page == 2 ? (changing ? "Save changes" : "Install") : "Close";
-        next.Enabled = page == 3 || (valid && (page == 1 || !String.IsNullOrWhiteSpace(destination.Text)));
+        next.Enabled = !installingBlitz && (page == 3 || (valid && (page == 1 || !String.IsNullOrWhiteSpace(destination.Text))));
         next.BackColor = next.Enabled ? Accent : Border;
+    }
+
+    private static void OpenBlitzDownload()
+    {
+        try { Process.Start(new ProcessStartInfo("https://blitz.gg/download") { UseShellExecute = true }); }
+        catch (Exception) {}
+    }
+
+    private void InstallBlitzViaWinget(object sender, EventArgs args)
+    {
+        if (installingBlitz) return;
+        installingBlitz = true;
+        RefreshPage();
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            bool ok = false;
+            try
+            {
+                var start = new ProcessStartInfo("winget",
+                    "install --id Blitz.Blitz --exact --accept-source-agreements --accept-package-agreements");
+                start.UseShellExecute = false;
+                start.CreateNoWindow = true;
+                using (Process process = Process.Start(start))
+                {
+                    if (process != null)
+                    {
+                        process.WaitForExit(180000);
+                        ok = process.HasExited && process.ExitCode == 0;
+                    }
+                }
+            }
+            catch (Exception) { ok = false; }
+
+            try
+            {
+                BeginInvoke((MethodInvoker)delegate
+                {
+                    installingBlitz = false;
+                    string defaultDir = Path.Combine(BlitzLauncher.Local, @"Programs\Blitz");
+                    string found = BlitzLauncher.FindBlitz(blitz.Text) ?? BlitzLauncher.FindBlitz(defaultDir);
+                    if (found != null)
+                    {
+                        blitz.Text = Path.GetDirectoryName(found);
+                        RefreshPage();
+                        return;
+                    }
+                    RefreshPage();
+                    if (!ok)
+                    {
+                        OpenBlitzDownload();
+                        status.Text = "Opened blitz.gg — install Blitz and this page will detect it automatically.";
+                        status.ForeColor = Accent;
+                    }
+                });
+            }
+            catch (ObjectDisposedException) {}
+            catch (InvalidOperationException) {}
+        });
     }
 
     private void Complete(string title, string detail)

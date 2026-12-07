@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/icon.png" width="84" height="84" alt="BlitzBlock purple lightning icon"></p>
+<p align="center"><img src="docs/images/banner.png" alt="BlitzBlock — Ad-free Blitz with native C# CDP launcher, 5 full-app themes, live dashboard, and portrait support"></p>
 
 # BlitzBlock
 

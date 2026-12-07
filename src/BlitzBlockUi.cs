@@ -419,14 +419,14 @@ internal static class BlitzBlockUi
             "  const THEMES = [\n" +
             "    { id: 'blitz', name: 'Default Blitz', sub: 'Original Blitz dark', bg: '#0f1117', surface: '#1b1f2b', border: '#282d3b', accent: '#f5003d' },\n" +
             "    { id: 'blitzblock', name: 'BlitzBlock', tag: 'Default', sub: 'Deep royal purple', bg: '#120e1e', surface: '#1f1833', border: '#32284d', accent: '#c296ff' },\n" +
-            "    { id: 'dracula', name: 'Dracula', sub: 'Classic violet & pink', bg: '#21222c', surface: '#282a36', border: '#363949', accent: '#ff79c6' },\n" +
-            "    { id: 'emerald', name: 'Cyber Emerald', sub: 'Deep teal & mint', bg: '#091412', surface: '#122622', border: '#1a3830', accent: '#34d399' },\n" +
-            "    { id: 'oled', name: 'OLED Black', sub: 'True #000 contrast', bg: '#000000', surface: '#111118', border: '#1f1f29', accent: '#38bdf8' },\n" +
-            "    { id: 'hextech', name: 'Hextech Gold', isNew: true, sub: 'LoL Piltover navy & gold', bg: '#07101f', surface: '#11223d', border: '#1f395e', accent: '#c89b3c' },\n" +
-            "    { id: 'nord', name: 'Nordic Frost', isNew: true, sub: 'Arctic slate & ice cyan', bg: '#191e27', surface: '#2a3242', border: '#3b4559', accent: '#88c0d0' },\n" +
+            "    { id: 'dracula', name: 'Ionia Blossom', sub: 'Spirit violet & pink', bg: '#21222c', surface: '#282a36', border: '#363949', accent: '#ff79c6' },\n" +
+            "    { id: 'emerald', name: 'Shadow Isles', sub: 'Deep mist & spectral mint', bg: '#091412', surface: '#122622', border: '#1a3830', accent: '#34d399' },\n" +
+            "    { id: 'oled', name: 'The Void', sub: 'True #000 & rift blue', bg: '#000000', surface: '#111118', border: '#1f1f29', accent: '#38bdf8' },\n" +
+            "    { id: 'hextech', name: 'Piltover Hextech', isNew: true, sub: 'Navy & burnished gold', bg: '#07101f', surface: '#11223d', border: '#1f395e', accent: '#c89b3c' },\n" +
+            "    { id: 'nord', name: 'Freljord Frost', isNew: true, sub: 'Arctic slate & True Ice', bg: '#191e27', surface: '#2a3242', border: '#3b4559', accent: '#88c0d0' },\n" +
             "    { id: 'crimson', name: 'Noxus Crimson', isNew: true, sub: 'Obsidian & blood ruby', bg: '#12090c', surface: '#26131a', border: '#42202c', accent: '#fb7185' },\n" +
-            "    { id: 'amber', name: 'Solar Sunset', isNew: true, sub: 'Warm espresso & amber', bg: '#140e0a', surface: '#291c14', border: '#453022', accent: '#fb923c' },\n" +
-            "    { id: 'mocha', name: 'Catppuccin', isNew: true, sub: 'Velvet mocha & sky blue', bg: '#11111b', surface: '#242436', border: '#383852', accent: '#89b4fa' }\n" +
+            "    { id: 'amber', name: 'Targon Sunset', isNew: true, sub: 'Solari dusk & amber', bg: '#140e0a', surface: '#291c14', border: '#453022', accent: '#fb923c' },\n" +
+            "    { id: 'mocha', name: 'Demacia Twilight', isNew: true, sub: 'Velvet dusk & sky blue', bg: '#11111b', surface: '#242436', border: '#383852', accent: '#89b4fa' }\n" +
             "  ];\n" +
             "  let state = INITIAL;\n" +
             "  const esc = (s) => String(s || '').replace(/[&<>\"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;' }[c]));\n" +

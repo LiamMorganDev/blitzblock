@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2] - 2026-12-07
+
+### Changed
+
+- Renamed built-in themes with Runeterra-inspired names (`Ionia Blossom`, `Shadow Isles`, `The Void`, `Piltover Hextech`, `Freljord Frost`, `Noxus Crimson`, `Targon Sunset`, `Demacia Twilight`) while preserving saved theme IDs.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.1] - 2026-12-07
 
 ### Added

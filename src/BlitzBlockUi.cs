@@ -334,28 +334,69 @@ internal static class BlitzBlockUi
             "  padding: 5px 8px; border-radius: 5px; cursor: pointer; text-align: left; font: 600 11px \"Segoe UI\", sans-serif;\n" +
             "}\n" +
             ".bb-ext-item:hover { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.15); }\n" +
-            /* 4C: Lobby Health score pill */
+            /* 4C -> 1A+2A: Team Health vs Enemy Team Health (In-Game + Post-Game, hidden in Champ Select) */
             "#bb-health-wrap {\n" +
             "  position: fixed; top: 52px; right: 16px; z-index: 2147483625;\n" +
-            "  display: none; flex-direction: column; align-items: flex-end; gap: 6px;\n" +
-            "  font: 11.5px \"Segoe UI\", sans-serif; -webkit-app-region: no-drag !important;\n" +
+            "  display: none; flex-direction: column; align-items: flex-end; gap: 7px;\n" +
+            "  font: 11.5px/1.4 \"Segoe UI\", system-ui, sans-serif; font-variant-numeric: tabular-nums;\n" +
+            "  -webkit-app-region: no-drag !important;\n" +
             "}\n" +
             "#bb-health-wrap.visible { display: flex; }\n" +
+            "#bb-health-wrap * { box-sizing: border-box; }\n" +
             ".bb-health-pill {\n" +
-            "  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;\n" +
-            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.95);\n" +
-            "  border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a;\n" +
-            "  font: 700 11px \"Segoe UI\", sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45);\n" +
+            "  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.96);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  font: 700 11.5px \"Segoe UI\", sans-serif; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.55);\n" +
             "}\n" +
-            ".bb-health-pill.good { border-color: rgba(74, 222, 128, 0.45); color: #86efac; }\n" +
-            ".bb-health-pill.bad { border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }\n" +
-            ".bb-health-detail {\n" +
-            "  display: none; width: 270px; max-width: calc(100vw - 24px); padding: 9px 11px; border-radius: 9px;\n" +
+            ".bb-health-pill:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9); }\n" +
+            ".bb-h-ally { color: #38bdf8; }\n" +
+            ".bb-h-enemy { color: #fb7185; }\n" +
+            ".bb-h-edge { padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(74,222,128,0.16); color: #4ade80; }\n" +
+            ".bb-h-edge.neg { background: rgba(248,113,113,0.16); color: #f87171; }\n" +
+            ".bb-health-pop {\n" +
+            "  display: none; width: 470px; max-width: calc(100vw - 28px); max-height: calc(100vh - 110px); overflow-y: auto;\n" +
+            "  padding: 13px; border-radius: 13px;\n" +
             "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
             "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
-            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); box-shadow: 0 12px 28px rgba(0,0,0,0.6);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); box-shadow: 0 20px 50px rgba(0,0,0,0.75);\n" +
+            "  flex-direction: column; gap: 10px;\n" +
             "}\n" +
-            ".bb-health-detail.open { display: block; }\n" +
+            ".bb-health-pop.open { display: flex; }\n" +
+            ".bb-health-pop::-webkit-scrollbar { width: 6px; }\n" +
+            ".bb-health-pop::-webkit-scrollbar-track { background: transparent; }\n" +
+            ".bb-health-pop::-webkit-scrollbar-thumb { background: hsla(var(--shade4-hsl, 258deg 22% 32%) / 0.9); border-radius: 999px; }\n" +
+            ".bb-health-pop::-webkit-scrollbar-button { display: none; width: 0; height: 0; }\n" +
+            ".bb-vs-banner {\n" +
+            "  display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); border-radius: 10px; padding: 9px 11px;\n" +
+            "}\n" +
+            ".bb-vs-num { font-size: 21px; font-weight: 800; line-height: 1.1; }\n" +
+            ".bb-vs-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: rgba(251,113,133,0.22); overflow: hidden; display: flex; }\n" +
+            ".bb-vs-bar .a { background: #38bdf8; } .bb-vs-bar .e { background: #fb7185; }\n" +
+            ".bb-ins-box {\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.09);\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.28);\n" +
+            "  border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;\n" +
+            "}\n" +
+            ".bb-ins-row { font-size: 11px; display: flex; align-items: baseline; gap: 6px; }\n" +
+            ".bb-ins-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }\n" +
+            ".bb-h-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n" +
+            "@media (max-width: 600px) { .bb-h-cols { grid-template-columns: 1fr; } }\n" +
+            ".bb-p-card {\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px;\n" +
+            "}\n" +
+            ".bb-p-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }\n" +
+            ".bb-p-chip { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }\n" +
+            ".bb-p-chip.good { background: rgba(74,222,128,0.16); color: #4ade80; }\n" +
+            ".bb-p-chip.warn { background: rgba(251,191,36,0.16); color: #fbbf24; }\n" +
+            ".bb-p-chip.bad { background: rgba(248,113,113,0.16); color: #f87171; }\n" +
+            ".bb-p-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 2px; }\n" +
+            ".bb-p-bar > div { height: 100%; border-radius: 999px; }\n" +
             /* 5C: Live Client Data floating compact mini-HUD */
             "#bb-live-hud {\n" +
             "  position: fixed; left: 14px; bottom: 14px; width: 235px; z-index: 2147483630;\n" +
@@ -657,64 +698,253 @@ internal static class BlitzBlockUi
             "    menu.classList.add('open');\n" +
             "    positionPopover(menu, anchor);\n" +
             "  };\n" +
-            "  const enhanceExternalLinks = () => {\n" +
-            "    const links = document.querySelectorAll('a[href*=\"/lol/profile/\"]:not([data-bb-ext])');\n" +
-            "    const found = [];\n" +
-            "    document.querySelectorAll('a[href*=\"/lol/profile/\"]').forEach(a => {\n" +
-            "      const m = (a.getAttribute('href') || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)/i);\n" +
-            "      if (m) found.push(decodeURIComponent(m[2]).replace(/-/g, '#'));\n" +
-            "    });\n" +
+            "  const parseProfilePath = (p) => {\n" +
+            "    const m = (p || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)(?:\\/([^?#]*))?/i);\n" +
+            "    if (!m) return null;\n" +
+            "    const reg = m[1].toLowerCase().replace(/1$/, '');\n" +
+            "    const raw = decodeURIComponent(m[2]);\n" +
+            "    const parts = raw.split('-');\n" +
+            "    const tag = parts.length > 1 ? parts.pop() : reg.toUpperCase();\n" +
+            "    const name = parts.join('-');\n" +
+            "    const subPath = (m[3] || '').replace(/\\/+$/, '');\n" +
+            "    return { reg, raw, name, tag, subPath, key: (reg + '/' + raw).toLowerCase() };\n" +
+            "  };\n" +
+            "  const makeExtSplit = (reg, name, tag, multiNames, id) => {\n" +
             "    const defSite = SITES.find(s => s.id === state.defaultSite) || SITES[0];\n" +
+            "    const wrap = document.createElement('span'); wrap.className = 'bb-ext-split';\n" +
+            "    if (id) wrap.id = id;\n" +
+            "    const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'bb-ext-main'; b1.textContent = defSite.label;\n" +
+            "    b1.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const s = SITES.find(x => x.id === state.defaultSite) || SITES[0]; sendAction('openExternalUrl', s.build(reg, name, tag)); };\n" +
+            "    const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bb-ext-caret'; b2.textContent = '\u25BE'; b2.setAttribute('aria-label', 'More sites');\n" +
+            "    b2.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openExtMenu(b2, reg, name, tag, multiNames); };\n" +
+            "    wrap.append(b1, b2);\n" +
+            "    return wrap;\n" +
+            "  };\n" +
+            "  const findProfileTagEl = (name, tag) => {\n" +
+            "    const wantTag = '#' + tag.toLowerCase();\n" +
+            "    const wantName = name.toLowerCase();\n" +
+            "    const skipSel = '#bb-health-wrap, #bb-dashboard-pop, #bb-theme-pop, #bb-ext-menu, nav, aside, [role=\"tablist\"], [role=\"navigation\"]';\n" +
+            "    let fallback = null, combined = null;\n" +
+            "    const els = document.querySelectorAll('span, div, p, h1, h2, h3, strong, small');\n" +
+            "    for (const el of els) {\n" +
+            "      if (el.children.length > 2 || el.closest(skipSel)) continue;\n" +
+            "      const rawTxt = (el.textContent || '').trim().toLowerCase();\n" +
+            "      if (!rawTxt) continue;\n" +
+            "      const normTxt = rawTxt.replace(/\\s+/g, '');\n" +
+            "      const r = el.getBoundingClientRect();\n" +
+            "      if (r.width === 0 || r.height === 0 || r.top > 480) continue;\n" +
+            "      if (normTxt === wantTag) {\n" +
+            "        let anc = el.parentElement;\n" +
+            "        for (let i = 0; i < 3 && anc && anc !== document.body; i++, anc = anc.parentElement) {\n" +
+            "          if ((anc.textContent || '').toLowerCase().includes(wantName)) return el;\n" +
+            "        }\n" +
+            "        if (!fallback) fallback = el;\n" +
+            "      } else if (!combined && el.children.length === 0 && rawTxt.endsWith(wantTag) && rawTxt.includes(wantName) && rawTxt.length <= wantName.length + wantTag.length + 8) {\n" +
+            "        combined = el;\n" +
+            "      }\n" +
+            "    }\n" +
+            "    return fallback || combined;\n" +
+            "  };\n" +
+            "  const enhanceExternalLinks = () => {\n" +
+            "    const curProfile = parseProfilePath(location.pathname || '');\n" +
+            "    const foundSet = new Set();\n" +
+            "    document.querySelectorAll('a[href*=\"/lol/profile/\"]').forEach(a => {\n" +
+            "      const info = parseProfilePath(a.getAttribute('href') || '');\n" +
+            "      if (info && !info.subPath) foundSet.add(info.name + '#' + info.tag);\n" +
+            "    });\n" +
+            "    const found = Array.from(foundSet).slice(0, 5);\n" +
+            "    const existingProf = document.getElementById('bb-profile-ext');\n" +
+            "    if (!curProfile) {\n" +
+            "      if (existingProf) existingProf.remove();\n" +
+            "    } else {\n" +
+            "      if (existingProf && existingProf.dataset.bbProfileKey !== curProfile.key) existingProf.remove();\n" +
+            "      const liveProf = document.getElementById('bb-profile-ext');\n" +
+            "      if (!liveProf || !liveProf.isConnected) {\n" +
+            "        const tagEl = findProfileTagEl(curProfile.name, curProfile.tag);\n" +
+            "        if (tagEl) {\n" +
+            "          const wrap = makeExtSplit(curProfile.reg, curProfile.name, curProfile.tag, found, 'bb-profile-ext');\n" +
+            "          wrap.dataset.bbProfileKey = curProfile.key;\n" +
+            "          wrap.style.marginTop = '0';\n" +
+            "          tagEl.insertAdjacentElement('afterend', wrap);\n" +
+            "        }\n" +
+            "      }\n" +
+            "    }\n" +
+            "    const links = document.querySelectorAll('a[href*=\"/lol/profile/\"]:not([data-bb-ext])');\n" +
             "    links.forEach(a => {\n" +
             "      a.setAttribute('data-bb-ext', '1');\n" +
-            "      const m = (a.getAttribute('href') || '').match(/\\/lol\\/profile\\/([^\\/]+)\\/([^\\/?#]+)/i);\n" +
-            "      if (!m) return;\n" +
-            "      const reg = m[1].toLowerCase().replace(/1$/, '');\n" +
-            "      const raw = decodeURIComponent(m[2]);\n" +
-            "      const parts = raw.split('-');\n" +
-            "      const tag = parts.length > 1 ? parts.pop() : reg.toUpperCase();\n" +
-            "      const name = parts.join('-');\n" +
-            "      const wrap = document.createElement('span'); wrap.className = 'bb-ext-split';\n" +
-            "      const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'bb-ext-main'; b1.textContent = defSite.label;\n" +
-            "      b1.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const s = SITES.find(x => x.id === state.defaultSite) || SITES[0]; sendAction('openExternalUrl', s.build(reg, name, tag)); };\n" +
-            "      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bb-ext-caret'; b2.textContent = '\u25BE'; b2.setAttribute('aria-label', 'More sites');\n" +
-            "      b2.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openExtMenu(b2, reg, name, tag, found.slice(0, 5)); };\n" +
-            "      wrap.append(b1, b2);\n" +
-            "      a.insertAdjacentElement('afterend', wrap);\n" +
+            "      const info = parseProfilePath(a.getAttribute('href') || '');\n" +
+            "      if (!info || info.subPath) return;\n" +
+            "      if (!(a.textContent || '').trim()) return;\n" +
+            "      if (a.closest('nav, aside, [role=\"tablist\"], [role=\"navigation\"]')) return;\n" +
+            "      if (curProfile && info.key === curProfile.key) return;\n" +
+            "      if (a.nextElementSibling && a.nextElementSibling.classList.contains('bb-ext-split')) return;\n" +
+            "      a.insertAdjacentElement('afterend', makeExtSplit(info.reg, info.name, info.tag, found));\n" +
             "    });\n" +
+            "    const defSite = SITES.find(s => s.id === state.defaultSite) || SITES[0];\n" +
             "    document.querySelectorAll('.bb-ext-main').forEach(b => { if (b.textContent !== defSite.label) b.textContent = defSite.label; });\n" +
+            "  };\n" +
+            "  const scoreGrade = (s) => s >= 80 ? 'Strong' : (s >= 65 ? 'Solid' : (s >= 52 ? 'Shaky' : 'Rough'));\n" +
+            "  const scoreCol = (s) => s >= 78 ? '#4ade80' : (s < 58 ? '#f87171' : '#fbbf24');\n" +
+            "  const scoreCls = (s) => s >= 78 ? 'good' : (s < 58 ? 'bad' : 'warn');\n" +
+            "  const findPlayerCard = (link) => {\n" +
+            "    let el = link.parentElement, best = null;\n" +
+            "    for (let i = 0; i < 6 && el && el !== document.body; i++, el = el.parentElement) {\n" +
+            "      const cnt = el.querySelectorAll('a[href*=\"/lol/profile/\"]').length;\n" +
+            "      if (cnt === 1 && (el.textContent || '').trim().length >= 25) best = el;\n" +
+            "      else if (cnt > 1) break;\n" +
+            "    }\n" +
+            "    return best;\n" +
+            "  };\n" +
+            "  const evalInGamePlayer = (name, txt) => {\n" +
+            "    let score = 65;\n" +
+            "    const notes = [];\n" +
+            "    const wrM = txt.match(/(\\d{1,3})%\\s*WR/i);\n" +
+            "    const gamesM = txt.match(/(\\d+)\\s*Games?/i);\n" +
+            "    const kdaM = txt.match(/(\\d+(?:\\.\\d+)?)\\s*KDA/i);\n" +
+            "    const mastM = txt.match(/Mastery\\s*(\\d+)/i);\n" +
+            "    const wr = wrM ? parseInt(wrM[1], 10) : null;\n" +
+            "    const games = gamesM ? parseInt(gamesM[1], 10) : 0;\n" +
+            "    const kda = kdaM ? parseFloat(kdaM[1]) : null;\n" +
+            "    const mastery = mastM ? parseInt(mastM[1], 10) : null;\n" +
+            "    const offRole = /off\\s*role|autofill/i.test(txt);\n" +
+            "    const mainRole = /main\\s*role/i.test(txt);\n" +
+            "    const lossStreak = /\\b([3-9]|1\\d)L\\b|loss streak|cold streak/i.test(txt);\n" +
+            "    const winStreak = /\\b([3-9]|1\\d)W\\b|win streak|hot streak/i.test(txt);\n" +
+            "    if (wr !== null && games > 0) {\n" +
+            "      const conf = Math.min(1, games / 20);\n" +
+            "      score += Math.max(-24, Math.min(24, (wr - 50) * 0.9 * conf));\n" +
+            "      if (games >= 50 && wr >= 52) { score += 8; notes.push('OTP ' + wr + '% (' + games + 'g)'); }\n" +
+            "      else if (games >= 15 && wr >= 55) { score += 5; notes.push('Strong ' + wr + '% (' + games + 'g)'); }\n" +
+            "      else if (games <= 3) { score -= 7; notes.push('Low sample (' + games + 'g)'); }\n" +
+            "      else { notes.push(wr + '% WR (' + games + 'g)'); }\n" +
+            "    } else if (/first[- ]?time|0\\s*Games/i.test(txt)) {\n" +
+            "      score -= 12; notes.push('1st-time champ');\n" +
+            "    }\n" +
+            "    if (mastery !== null) { if (mastery >= 20) score += 4; else if (mastery <= 3) score -= 3; }\n" +
+            "    if (offRole) { score -= 10; notes.push('Off-role'); }\n" +
+            "    else if (mainRole) { score += 4; }\n" +
+            "    if (kda !== null) { if (kda >= 3.0) score += 5; else if (kda < 1.8) score -= 6; }\n" +
+            "    if (lossStreak) { score -= 10; notes.push('Loss streak'); }\n" +
+            "    else if (winStreak) { score += 5; notes.push('Hot streak'); }\n" +
+            "    score = Math.round(Math.max(25, Math.min(99, score)));\n" +
+            "    const meta = (wr !== null ? wr + '% WR' : 'No WR') + (games ? ' (' + games + 'g)' : '') + (kda !== null ? ' \u00B7 ' + kda + ' KDA' : '');\n" +
+            "    return { name, score, meta, note: notes.slice(0, 2).join(' \u00B7 ') || (mainRole ? 'Main role' : 'Standard'), offRole, wr, games };\n" +
+            "  };\n" +
+            "  const evalPostGamePlayer = (name, txt) => {\n" +
+            "    let score = 60;\n" +
+            "    const notes = [];\n" +
+            "    const kdaM = txt.match(/(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)/);\n" +
+            "    const csmM = txt.match(/(\\d+(?:\\.\\d+)?)\\s*(?:CS\\/m|cs\\/min|\\(\\d+\\.\\d+\\))/i);\n" +
+            "    const mvp = /\\b(MVP|ACE)\\b/.test(txt);\n" +
+            "    let kdaStr = '';\n" +
+            "    if (kdaM) {\n" +
+            "      const k = parseInt(kdaM[1], 10), d = parseInt(kdaM[2], 10), a = parseInt(kdaM[3], 10);\n" +
+            "      const ratio = (k + a) / Math.max(1, d);\n" +
+            "      kdaStr = k + '/' + d + '/' + a;\n" +
+            "      if (ratio >= 4.0) { score += 18; notes.push('Carry (' + ratio.toFixed(1) + ' KDA)'); }\n" +
+            "      else if (ratio >= 2.5) { score += 9; notes.push('Solid (' + ratio.toFixed(1) + ' KDA)'); }\n" +
+            "      else if (ratio < 1.2) { score -= 15; notes.push('Struggled (' + ratio.toFixed(1) + ' KDA)'); }\n" +
+            "      if (d >= 8) { score -= 7; notes.push(d + ' deaths'); }\n" +
+            "    }\n" +
+            "    if (csmM) {\n" +
+            "      const cs = parseFloat(csmM[1]);\n" +
+            "      if (cs >= 7.5) { score += 6; notes.push(cs + ' CS/m'); }\n" +
+            "      else if (cs > 0 && cs < 5.0) score -= 4;\n" +
+            "    }\n" +
+            "    if (mvp) { score += 10; notes.unshift('MVP/ACE'); }\n" +
+            "    score = Math.round(Math.max(25, Math.min(99, score)));\n" +
+            "    return { name, score, meta: kdaStr || 'Match stats', note: notes.slice(0, 2).join(' \u00B7 ') || 'Even game', offRole: false, wr: null, games: 0 };\n" +
             "  };\n" +
             "  const updateLobbyHealth = () => {\n" +
             "    if (!document.body) return;\n" +
             "    let wrap = document.getElementById('bb-health-wrap');\n" +
             "    if (!wrap) { wrap = document.createElement('div'); wrap.id = 'bb-health-wrap'; document.body.append(wrap); }\n" +
-            "    const isLobby = /\\/lol\\/(match|live|champ|lobby)/i.test(location.pathname || '') || (state.league && state.league.lcuPhase === 'ChampSelect');\n" +
-            "    if (!isLobby) { wrap.classList.remove('visible'); return; }\n" +
-            "    const flags = [];\n" +
-            "    let score = 100;\n" +
-            "    const cards = document.querySelectorAll('[class*=\"player\"], [class*=\"summoner\"], [class*=\"participant\"]');\n" +
-            "    const seen = new Set();\n" +
-            "    cards.forEach(c => {\n" +
-            "      const txt = (c.textContent || '').replace(/\\s+/g, ' ').trim();\n" +
-            "      if (!txt || txt.length > 260 || seen.has(txt)) return;\n" +
-            "      seen.add(txt);\n" +
-            "      const reasons = [];\n" +
-            "      if (/\\b([3-9]|1\\d)L\\b|loss streak|cold streak/i.test(txt)) { reasons.push('Loss streak'); score -= 18; }\n" +
-            "      if (/autofill|off[- ]?role/i.test(txt)) { reasons.push('Autofill/Off-role'); score -= 12; }\n" +
-            "      if (/first[- ]?time|0 games/i.test(txt)) { reasons.push('1st-time champ'); score -= 10; }\n" +
-            "      const wr = txt.match(/\\b([1-3]\\d|4[0-4])%\\s*(?:WR|Win)/i);\n" +
-            "      if (wr) { reasons.push(wr[1] + '% WR'); score -= 10; }\n" +
-            "      if (reasons.length) flags.push(reasons.join(' \u00B7 '));\n" +
-            "    });\n" +
-            "    score = Math.max(0, Math.min(100, score));\n" +
+            "    const path = location.pathname || '';\n" +
+            "    const phase = (state.league && state.league.lcuPhase) || '';\n" +
+            "    const isChampSelect = phase === 'ChampSelect' || /champ[-_]?select|\\/lobby/i.test(path);\n" +
+            "    if (isChampSelect) { wrap.classList.remove('visible'); return; }\n" +
+            "    const isPostGame = /\\/lol\\/match\\//i.test(path) || phase === 'PreEndOfGame' || phase === 'EndOfGame' || phase === 'WaitingForStats';\n" +
+            "    const isInGame = !isPostGame && (phase === 'InProgress' || (state.league && state.league.liveActive) || /\\/lol\\/live|\\/live\\b/i.test(path));\n" +
+            "    if (/^\\/lol\\/profile\\//i.test(path) && !isInGame && !isPostGame) { wrap.classList.remove('visible'); return; }\n" +
+            "    const links = Array.from(document.querySelectorAll('a[href*=\"/lol/profile/\"]'));\n" +
+            "    const players = [], seenNames = new Set();\n" +
+            "    for (const a of links) {\n" +
+            "      const card = findPlayerCard(a);\n" +
+            "      if (!card) continue;\n" +
+            "      const name = (a.textContent || '').trim();\n" +
+            "      if (!name || seenNames.has(name)) continue;\n" +
+            "      seenNames.add(name);\n" +
+            "      const txt = (card.textContent || '').replace(/\\s+/g, ' ').trim();\n" +
+            "      players.push({ name, txt });\n" +
+            "      if (players.length >= 10) break;\n" +
+            "    }\n" +
+            "    const hasLiveCards = players.length >= 5 && players.some(p => /WR|Mastery|MAIN ROLE|OFF ROLE/i.test(p.txt));\n" +
+            "    const hasPostCards = players.length >= 5 && players.some(p => /\\d+\\s*\\/\\s*\\d+\\s*\\/\\s*\\d+/.test(p.txt));\n" +
+            "    const mode = isPostGame ? 'postgame' : ((isInGame || hasLiveCards) ? 'ingame' : (hasPostCards ? 'postgame' : ''));\n" +
+            "    if (!mode || players.length < 5) { wrap.classList.remove('visible'); return; }\n" +
+            "    const evalFn = mode === 'postgame' ? evalPostGamePlayer : evalInGamePlayer;\n" +
+            "    const scored = players.map(p => evalFn(p.name, p.txt));\n" +
+            "    const ally = scored.slice(0, 5);\n" +
+            "    const enemy = scored.slice(5, 10);\n" +
+            "    const avg = (arr) => arr.length ? Math.round(arr.reduce((s, p) => s + p.score, 0) / arr.length) : 0;\n" +
+            "    const allyScore = avg(ally);\n" +
+            "    const enemyScore = enemy.length ? avg(enemy) : 0;\n" +
+            "    const hasEnemy = enemy.length > 0;\n" +
+            "    const diff = hasEnemy ? (allyScore - enemyScore) : 0;\n" +
+            "    const diffTxt = (diff >= 0 ? '+' : '') + diff;\n" +
+            "    const insights = [];\n" +
+            "    const aBest = ally.slice().sort((x, y) => y.score - x.score)[0];\n" +
+            "    const aWeak = ally.slice().sort((x, y) => x.score - y.score)[0];\n" +
+            "    if (aBest) insights.push({ col: '#4ade80', txt: (mode === 'postgame' ? 'Team MVP: ' : 'Strongest carry: ') + aBest.name + ' (' + aBest.score + ' \u00B7 ' + aBest.note + ')' });\n" +
+            "    if (mode === 'ingame') {\n" +
+            "      const offCnt = ally.filter(p => p.offRole).length;\n" +
+            "      if (offCnt > 0) insights.push({ col: '#fbbf24', txt: offCnt + ' off-role ' + (offCnt === 1 ? 'ally' : 'allies') + ' on your team — play around your mains.' });\n" +
+            "      else if (aWeak && aWeak.score < 60) insights.push({ col: '#fbbf24', txt: 'Watch lane risk: ' + aWeak.name + ' (' + aWeak.note + ')' });\n" +
+            "    } else if (aWeak) {\n" +
+            "      insights.push({ col: '#fbbf24', txt: 'Toughest match on your team: ' + aWeak.name + ' (' + aWeak.score + ' \u00B7 ' + aWeak.meta + ')' });\n" +
+            "    }\n" +
+            "    if (hasEnemy) {\n" +
+            "      const eWeak = enemy.slice().sort((x, y) => x.score - y.score)[0];\n" +
+            "      const eBest = enemy.slice().sort((x, y) => y.score - x.score)[0];\n" +
+            "      if (mode === 'ingame' && eWeak && eWeak.score < 60) insights.push({ col: '#38bdf8', txt: 'Exploit enemy weak link: ' + eWeak.name + ' (' + eWeak.score + ' \u00B7 ' + eWeak.note + ')' });\n" +
+            "      else if (eBest) insights.push({ col: '#fb7185', txt: (mode === 'postgame' ? 'Enemy top threat: ' : 'Respect enemy threat: ') + eBest.name + ' (' + eBest.score + ' \u00B7 ' + eBest.note + ')' });\n" +
+            "    }\n" +
+            "    const cardHtml = (p) => '<div class=\"bb-p-card\">' +\n" +
+            "      '<div class=\"bb-p-head\"><strong style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">' + esc(p.name) + '</strong><span class=\"bb-p-chip ' + scoreCls(p.score) + '\">' + p.score + '</span></div>' +\n" +
+            "      '<div class=\"bb-pop-muted\" style=\"font-size:10px\">' + esc(p.meta) + '</div>' +\n" +
+            "      '<div class=\"bb-pop-muted\" style=\"font-size:9.5px\">' + esc(p.note) + '</div>' +\n" +
+            "      '<div class=\"bb-p-bar\"><div style=\"width:' + p.score + '%;background:' + scoreCol(p.score) + '\"></div></div>' +\n" +
+            "    '</div>';\n" +
+            "    const tot = allyScore + (hasEnemy ? enemyScore : 100 - allyScore);\n" +
+            "    const pct = tot > 0 ? Math.round((allyScore / tot) * 100) : 50;\n" +
             "    wrap.classList.add('visible');\n" +
-            "    const cls = score >= 80 ? 'good' : (score < 55 ? 'bad' : '');\n" +
             "    wrap.innerHTML =\n" +
-            "      '<button type=\"button\" class=\"bb-health-pill ' + cls + '\" id=\"bb-health-btn\">Lobby Health: ' + score + '/100 \u25BE</button>' +\n" +
-            "      '<div class=\"bb-health-detail ' + (healthOpen ? 'open' : '') + '\">' +\n" +
-            "        (flags.length ? flags.slice(0, 5).map(f => '<div style=\"margin-bottom:4px\">\u2022 ' + esc(f) + '</div>').join('') : '<div class=\"bb-pop-muted\">No red flags detected in visible lobby cards.</div>') +\n" +
+            "      '<button type=\"button\" class=\"bb-health-pill\" id=\"bb-health-btn\">' +\n" +
+            "        '<span class=\"bb-h-ally\">Team ' + allyScore + '</span>' +\n" +
+            "        (hasEnemy ? '<span class=\"bb-pop-muted\">vs</span><span class=\"bb-h-enemy\">Enemy ' + enemyScore + '</span><span class=\"bb-h-edge ' + (diff < 0 ? 'neg' : '') + '\">' + diffTxt + '</span>' : '') +\n" +
+            "        '<span class=\"bb-pop-muted\">\u25BE</span>' +\n" +
+            "      '</button>' +\n" +
+            "      '<div class=\"bb-health-pop ' + (healthOpen ? 'open' : '') + '\">' +\n" +
+            "        '<div class=\"bb-pop-head\" style=\"margin-bottom:0\">' +\n" +
+            "          '<span class=\"bb-pop-title\">Match Health Breakdown</span>' +\n" +
+            "          '<span class=\"bb-pop-badge\">' + (mode === 'postgame' ? 'Post-Game Eval' : 'Live Scout') + '</span>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-vs-banner\">' +\n" +
+            "          '<div><div class=\"bb-pop-muted\">Team Health</div><div style=\"display:flex;align-items:baseline;gap:6px\"><span class=\"bb-vs-num bb-h-ally\">' + allyScore + '</span><span class=\"bb-p-chip ' + scoreCls(allyScore) + '\">' + scoreGrade(allyScore) + '</span></div></div>' +\n" +
+            "          '<div style=\"text-align:center\">' + (hasEnemy ? '<span class=\"bb-h-edge ' + (diff < 0 ? 'neg' : '') + '\">' + diffTxt + ' Edge</span>' : '') + '</div>' +\n" +
+            "          '<div style=\"text-align:right\"><div class=\"bb-pop-muted\">Enemy Team Health</div><div style=\"display:flex;align-items:baseline;justify-content:flex-end;gap:6px\">' + (hasEnemy ? '<span class=\"bb-p-chip ' + scoreCls(enemyScore) + '\">' + scoreGrade(enemyScore) + '</span><span class=\"bb-vs-num bb-h-enemy\">' + enemyScore + '</span>' : '<span class=\"bb-pop-muted\">Not visible</span>') + '</div></div>' +\n" +
+            "          '<div class=\"bb-vs-bar\"><div class=\"a\" style=\"width:' + pct + '%\"></div><div class=\"e\" style=\"width:' + (100 - pct) + '%\"></div></div>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-ins-box\">' +\n" +
+            "          '<div style=\"font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:hsla(var(--primary-hsl)/1)\">Key Match Insights</div>' +\n" +
+            "          insights.map(i => '<div class=\"bb-ins-row\"><span class=\"bb-ins-dot\" style=\"background:' + i.col + '\"></span><span>' + esc(i.txt) + '</span></div>').join('') +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-h-cols\">' +\n" +
+            "          '<div style=\"display:flex;flex-direction:column;gap:5px\"><div class=\"bb-pop-muted\" style=\"font-weight:700;color:#38bdf8\">YOUR TEAM</div>' + ally.map(cardHtml).join('') + '</div>' +\n" +
+            "          '<div style=\"display:flex;flex-direction:column;gap:5px\"><div class=\"bb-pop-muted\" style=\"font-weight:700;color:#fb7185\">ENEMY TEAM</div>' + (hasEnemy ? enemy.map(cardHtml).join('') : '<div class=\"bb-pop-muted\">Scroll or switch to full match view to load enemy cards.</div>') + '</div>' +\n" +
+            "        '</div>' +\n" +
             "      '</div>';\n" +
-            "    wrap.querySelector('#bb-health-btn').onclick = () => { healthOpen = !healthOpen; updateLobbyHealth(); };\n" +
+            "    wrap.querySelector('#bb-health-btn').onclick = (e) => { e.stopPropagation(); healthOpen = !healthOpen; updateLobbyHealth(); };\n" +
             "  };\n" +
             "  const renderLiveHud = () => {\n" +
             "    if (!document.body) return;\n" +
@@ -768,12 +998,15 @@ internal static class BlitzBlockUi
             "    if (dp && dp.classList.contains('open') && !dp.contains(e.target) && !e.target.closest('#bb-ver-pill')) dp.classList.remove('open');\n" +
             "    if (tp && tp.classList.contains('open') && !tp.contains(e.target) && !e.target.closest('#bb-theme-trigger')) tp.classList.remove('open');\n" +
             "    if (em && em.classList.contains('open') && !em.contains(e.target) && !e.target.closest('.bb-ext-caret')) em.classList.remove('open');\n" +
+            "    const hw = document.getElementById('bb-health-wrap');\n" +
+            "    if (healthOpen && hw && !hw.contains(e.target)) { healthOpen = false; updateLobbyHealth(); }\n" +
             "  }, true);\n" +
             "  document.addEventListener('keydown', (e) => {\n" +
             "    if (e.key !== 'Escape') return;\n" +
             "    const dp = document.getElementById('bb-dashboard-pop'); if (dp) dp.classList.remove('open');\n" +
             "    const tp = document.getElementById('bb-theme-pop'); if (tp) tp.classList.remove('open');\n" +
             "    const em = document.getElementById('bb-ext-menu'); if (em) em.classList.remove('open');\n" +
+            "    if (healthOpen) { healthOpen = false; updateLobbyHealth(); }\n" +
             "  }, true);\n" +
             "  window.__blitzBlockSync = (next) => {\n" +
             "    state = Object.assign({}, state, next);\n" +

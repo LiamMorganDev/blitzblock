@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.3] - 2026-12-07
+
+### Changed
+
+- Replaced Lobby Health with dual **Team Health vs Enemy Team Health** (`Team XX vs Enemy YY [+Delta]` pill + head-to-head breakdown popover with key match insights and 2-column player cards).
+- Hidden Team Health in Champ Select (anonymized lobbies) and added separate evaluations for **In-Game** (champion WR%, games played, mastery, role fit, KDA, streaks) and **Post-Game** (KDA, CS/min, MVP/ACE performance).
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.5.2] - 2026-12-07
 
 ### Changed

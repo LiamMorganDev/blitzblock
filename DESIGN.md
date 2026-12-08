@@ -130,7 +130,7 @@ BlitzBlock never owns the screen. Every surface it adds is a small, dense overla
 
 Depth comes from tonal steps (popover on `shade6`, inset cards on `shade7`) plus one heavy ambient shadow under floating layers. The accent marks state (switch on, badges, primary action, stat numbers), never decoration. Status colours (green live, amber paused, rose error, sky/rose ally/enemy) are fixed hex values that do not follow the theme.
 
-The token values below are the BlitzBlock purple theme (the default). Every component must reference the tokens through `hsla(var(--shadeN-hsl, <fallback>) / a)` so the other ten themes apply.
+The token values below are the BlitzBlock purple theme (the default). Every component must reference the tokens through `hsla(var(--shadeN-hsl, <fallback>) / a)` so all other fifteen themes apply.
 
 **Key Characteristics:**
 - Theme-driven: all neutrals and the accent come from Blitz's CSS vars with the purple values as fallbacks.

@@ -11,54 +11,104 @@ internal static class BlitzBlockUi
         {
             case "blitz":
                 return "";
-            case "dracula":
+            case "dracula": // Ionia Blossom: sakura twilight mulberry, lantern ivory & spirit blossom pink
                 return BuildRootTheme(
-                    "231deg 15% 96%", "231deg 15% 78%", "232deg 14% 64%", "232deg 14% 50%",
-                    "232deg 15% 34%", "232deg 15% 24%", "231deg 15% 18%", "231deg 15% 15%",
-                    "231deg 15% 13%", "233deg 15% 11%", "233deg 18% 8%", "233deg 15% 10%",
-                    "326deg 100% 74%", "326deg 100% 80%");
-            case "emerald":
+                    "340deg 45% 96%", "328deg 26% 78%", "322deg 22% 66%", "318deg 18% 49%",
+                    "314deg 22% 33%", "312deg 26% 24%", "310deg 30% 15%", "308deg 32% 12%",
+                    "306deg 34% 9%", "304deg 36% 7%", "302deg 40% 5%", "306deg 34% 9%",
+                    "338deg 88% 76%", "338deg 92% 83%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 65% 45% at 88% 0%, hsla(338deg 88% 70% / 0.08), transparent 68%), radial-gradient(ellipse 55% 40% at 12% 100%, hsla(165deg 52% 45% / 0.045), transparent 66%) !important; background-attachment: fixed !important; }\n");
+            case "emerald": // Shadow Isles: decayed crypt ash-slate & bottom-up Black Mist spectral teal
                 return BuildRootTheme(
-                    "166deg 40% 96%", "166deg 18% 74%", "166deg 14% 60%", "166deg 14% 46%",
-                    "166deg 20% 30%", "166deg 26% 19%", "166deg 32% 13%", "166deg 34% 10%",
-                    "166deg 36% 8%", "166deg 38% 6%", "166deg 44% 4%", "166deg 38% 7%",
-                    "158deg 64% 52%", "158deg 70% 60%");
-            case "oled":
+                    "174deg 28% 94%", "184deg 16% 74%", "188deg 16% 62%", "192deg 14% 46%",
+                    "194deg 18% 30%", "192deg 26% 20%", "194deg 30% 13%", "195deg 32% 10%",
+                    "196deg 34% 7%", "198deg 38% 5%", "200deg 42% 3%", "196deg 34% 6%",
+                    "171deg 76% 52%", "171deg 82% 62%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 90% 44% at 50% 100%, hsla(171deg 82% 46% / 0.09), transparent 72%) !important; background-attachment: fixed !important; }\n");
+            case "oled": // The Void: true #000000 OLED abyss & bioluminescent Void plasma violet-magenta
                 return BuildRootTheme(
-                    "0deg 0% 98%", "240deg 6% 74%", "240deg 6% 58%", "240deg 6% 44%",
-                    "240deg 10% 24%", "240deg 12% 14%", "240deg 14% 7%", "240deg 14% 5%",
-                    "0deg 0% 0%", "0deg 0% 0%", "0deg 0% 0%", "240deg 20% 2%",
-                    "199deg 93% 60%", "199deg 95% 68%");
-            case "hextech":
+                    "290deg 30% 97%", "286deg 18% 76%", "284deg 16% 62%", "282deg 14% 46%",
+                    "282deg 22% 26%", "284deg 30% 18%", "282deg 28% 8%", "282deg 28% 5%",
+                    "0deg 0% 0%", "0deg 0% 0%", "0deg 0% 0%", "282deg 34% 3%",
+                    "292deg 88% 69%", "292deg 94% 78%",
+                    ".app-drag-bar { box-shadow: inset 0 1px 0 hsla(292deg 88% 69% / 0.24) !important; }\n");
+            case "hextech": // Piltover Hextech: official LoL #010A13/#091428 navy, antique brass trim & Minion Cream
                 return BuildRootTheme(
-                    "40deg 48% 88%", "216deg 32% 72%", "216deg 26% 62%", "216deg 24% 48%",
-                    "215deg 40% 32%", "215deg 50% 24%", "216deg 56% 15%", "216deg 60% 12%",
-                    "217deg 62% 9%", "218deg 64% 7%", "219deg 68% 5%", "217deg 62% 10%",
-                    "41deg 56% 51%", "41deg 64% 60%");
-            case "nord":
+                    "40deg 52% 88%", "40deg 34% 72%", "38deg 24% 60%", "208deg 24% 46%",
+                    "39deg 32% 33%", "39deg 38% 25%", "208deg 58% 13%", "210deg 62% 10%",
+                    "211deg 66% 7%", "212deg 74% 5%", "214deg 85% 3%", "211deg 66% 8%",
+                    "41deg 62% 57%", "41deg 70% 66%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 60% 42% at 10% 0%, hsla(175deg 90% 41% / 0.055), transparent 68%), radial-gradient(ellipse 55% 40% at 92% 100%, hsla(41deg 62% 54% / 0.06), transparent 68%) !important; background-attachment: fixed !important; }\n");
+            case "zaun": // Zaun Chemtech: industrial undercity sump soot & volatile chem-green
                 return BuildRootTheme(
-                    "218deg 27% 94%", "219deg 22% 78%", "219deg 20% 66%", "220deg 18% 52%",
-                    "220deg 18% 36%", "220deg 20% 29%", "220deg 22% 21%", "221deg 22% 17%",
-                    "221deg 23% 14%", "221deg 24% 12%", "222deg 26% 9%", "221deg 23% 15%",
-                    "193deg 43% 67%", "193deg 50% 75%");
-            case "crimson":
+                    "105deg 24% 94%", "138deg 14% 74%", "148deg 14% 61%", "152deg 12% 46%",
+                    "150deg 14% 30%", "148deg 18% 21%", "154deg 18% 12%", "156deg 18% 9%",
+                    "158deg 18% 7%", "160deg 20% 5%", "162deg 22% 3%", "158deg 18% 7%",
+                    "108deg 80% 58%", "108deg 86% 68%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 70% 42% at 15% 100%, hsla(108deg 84% 52% / 0.075), transparent 70%), radial-gradient(ellipse 50% 36% at 90% 8%, hsla(288deg 70% 56% / 0.045), transparent 65%) !important; background-attachment: fixed !important; }\n");
+            case "nord": // Freljord Frost: deep glacial fjord navy, fresh snow & crystalline True Ice
                 return BuildRootTheme(
-                    "348deg 65% 97%", "346deg 24% 74%", "345deg 22% 62%", "344deg 20% 48%",
-                    "342deg 30% 30%", "340deg 35% 20%", "339deg 35% 12%", "338deg 36% 9%",
-                    "338deg 38% 7%", "338deg 40% 5%", "338deg 45% 3%", "338deg 36% 7%",
-                    "351deg 95% 71%", "351deg 98% 78%");
-            case "amber":
+                    "202deg 55% 96%", "204deg 32% 78%", "206deg 24% 64%", "208deg 22% 49%",
+                    "208deg 28% 34%", "206deg 36% 24%", "210deg 38% 15%", "212deg 42% 12%",
+                    "213deg 45% 9%", "214deg 48% 7%", "216deg 52% 4%", "212deg 44% 10%",
+                    "196deg 91% 69%", "196deg 95% 78%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 85% 40% at 50% 0%, hsla(196deg 92% 68% / 0.075), transparent 70%) !important; background-attachment: fixed !important; }\n");
+            case "crimson": // Noxus Crimson: brutalist forged iron basalt & imperial war-banner crimson
                 return BuildRootTheme(
-                    "30deg 80% 96%", "27deg 28% 74%", "26deg 24% 61%", "25deg 22% 46%",
-                    "24deg 30% 30%", "24deg 34% 20%", "23deg 35% 12%", "22deg 36% 9%",
-                    "22deg 36% 7%", "22deg 38% 6%", "22deg 42% 4%", "22deg 36% 8%",
-                    "27deg 96% 61%", "27deg 98% 69%");
-            case "mocha":
+                    "20deg 22% 95%", "15deg 12% 75%", "12deg 12% 62%", "10deg 10% 46%",
+                    "10deg 14% 30%", "8deg 18% 22%", "10deg 16% 13%", "10deg 16% 10%",
+                    "10deg 16% 7%", "10deg 18% 5%", "10deg 20% 3%", "10deg 16% 8%",
+                    "3deg 82% 62%", "3deg 88% 70%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 75% 42% at 15% 100%, hsla(3deg 82% 52% / 0.075), transparent 70%), radial-gradient(ellipse 45% 32% at 88% 0%, hsla(22deg 70% 46% / 0.04), transparent 65%) !important; background-attachment: fixed !important; }\n");
+            case "amber": // Targon Sunset: cosmic Lunari twilight indigo & Solari sunburst amber
                 return BuildRootTheme(
-                    "226deg 64% 88%", "227deg 30% 74%", "228deg 20% 64%", "229deg 16% 50%",
-                    "234deg 18% 34%", "238deg 19% 27%", "240deg 20% 18%", "240deg 21% 15%",
-                    "240deg 22% 12%", "240deg 23% 9%", "240deg 26% 7%", "240deg 21% 12%",
-                    "217deg 92% 76%", "217deg 95% 82%");
+                    "38deg 65% 95%", "244deg 24% 78%", "244deg 20% 66%", "245deg 18% 50%",
+                    "246deg 24% 34%", "246deg 28% 24%", "246deg 34% 14%", "247deg 36% 11%",
+                    "248deg 38% 8%", "248deg 42% 6%", "250deg 46% 4%", "247deg 38% 9%",
+                    "32deg 96% 62%", "32deg 98% 71%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 75% 40% at 50% 0%, hsla(32deg 96% 58% / 0.085), transparent 68%), radial-gradient(ellipse 60% 42% at 90% 100%, hsla(262deg 72% 58% / 0.06), transparent 68%) !important; background-attachment: fixed !important; }\n");
+            case "mocha": // Demacia Twilight: regal royal-banner sapphire, petricite alabaster & gilded stone trim
+                return BuildRootTheme(
+                    "42deg 36% 94%", "220deg 24% 78%", "220deg 20% 66%", "222deg 20% 50%",
+                    "222deg 26% 35%", "42deg 24% 26%", "224deg 42% 15%", "225deg 45% 11%",
+                    "226deg 48% 9%", "226deg 50% 7%", "228deg 54% 4%", "225deg 46% 10%",
+                    "218deg 90% 68%", "218deg 95% 76%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 65% 38% at 12% 0%, hsla(42deg 52% 72% / 0.055), transparent 66%), radial-gradient(ellipse 60% 42% at 88% 100%, hsla(218deg 90% 60% / 0.06), transparent 68%) !important; background-attachment: fixed !important; }\n");
+            case "shurima": // Shurima Sun Disc: sun-baked sandstone umber & Ascended Sun Disc gold
+                return BuildRootTheme(
+                    "44deg 58% 95%", "38deg 30% 76%", "36deg 24% 62%", "34deg 22% 47%",
+                    "32deg 28% 32%", "34deg 36% 24%", "30deg 36% 13%", "30deg 38% 10%",
+                    "29deg 40% 7%", "28deg 42% 5%", "26deg 46% 3%", "29deg 40% 8%",
+                    "48deg 92% 60%", "48deg 96% 69%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 75% 40% at 50% 0%, hsla(48deg 94% 56% / 0.085), transparent 68%), radial-gradient(ellipse 48% 35% at 10% 100%, hsla(188deg 72% 48% / 0.04), transparent 65%) !important; background-attachment: fixed !important; }\n");
+            case "bilgewater": // Bilgewater Harbor: murky sea-slate dockwater & weathered hull-copper rust
+                return BuildRootTheme(
+                    "32deg 35% 94%", "200deg 16% 75%", "200deg 14% 62%", "200deg 14% 47%",
+                    "199deg 18% 31%", "198deg 22% 22%", "200deg 26% 13%", "202deg 28% 10%",
+                    "203deg 30% 8%", "204deg 32% 6%", "206deg 36% 4%", "202deg 28% 8%",
+                    "16deg 78% 59%", "16deg 84% 68%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 65% 40% at 14% 0%, hsla(16deg 82% 54% / 0.075), transparent 68%), radial-gradient(ellipse 65% 42% at 88% 100%, hsla(194deg 64% 38% / 0.06), transparent 68%) !important; background-attachment: fixed !important; }\n");
+            case "ixtal": // Ixtal Arcology: deep primordial rainforest canopy & elemental jade-emerald
+                return BuildRootTheme(
+                    "130deg 30% 95%", "144deg 18% 75%", "146deg 16% 62%", "148deg 16% 47%",
+                    "150deg 22% 31%", "150deg 30% 22%", "150deg 36% 13%", "152deg 38% 10%",
+                    "153deg 40% 7%", "154deg 42% 5%", "156deg 46% 3%", "152deg 38% 8%",
+                    "148deg 70% 54%", "148deg 76% 64%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 70% 42% at 85% 0%, hsla(148deg 72% 48% / 0.08), transparent 68%), radial-gradient(ellipse 50% 34% at 12% 100%, hsla(45deg 72% 52% / 0.04), transparent 65%) !important; background-attachment: fixed !important; }\n");
+            case "bandle": // Bandle City: whimsical twilight glade plum & Bandle Tree firefly chartreuse-gold
+                return BuildRootTheme(
+                    "76deg 42% 95%", "268deg 24% 78%", "268deg 20% 66%", "270deg 18% 50%",
+                    "272deg 22% 34%", "272deg 26% 24%", "274deg 28% 14%", "276deg 30% 11%",
+                    "277deg 32% 8%", "278deg 34% 6%", "280deg 38% 4%", "276deg 30% 9%",
+                    "74deg 76% 58%", "74deg 84% 68%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 68% 40% at 82% 0%, hsla(74deg 80% 54% / 0.075), transparent 68%), radial-gradient(ellipse 55% 40% at 14% 100%, hsla(320deg 74% 60% / 0.055), transparent 66%) !important; background-attachment: fixed !important; }\n");
+            case "runeterra": // Runeterra: ancient cartographer's slate-obsidian & World Rune arcane indigo
+                return BuildRootTheme(
+                    "40deg 26% 95%", "228deg 18% 76%", "228deg 16% 64%", "228deg 14% 48%",
+                    "228deg 18% 32%", "228deg 22% 23%", "228deg 24% 14%", "228deg 26% 11%",
+                    "228deg 28% 8%", "228deg 30% 6%", "228deg 34% 4%", "228deg 26% 9%",
+                    "240deg 88% 75%", "240deg 94% 83%",
+                    "body, body[class*=\"theme-\"] { background-image: radial-gradient(ellipse 75% 42% at 50% 0%, hsla(240deg 88% 68% / 0.075), transparent 70%) !important; background-attachment: fixed !important; }\n");
             default: // "blitzblock"
                 return BuildRootTheme(
                     "264deg 40% 96%", "260deg 20% 74%", "260deg 16% 62%", "260deg 14% 48%",
@@ -71,7 +121,7 @@ internal static class BlitzBlockUi
     private static string BuildRootTheme(
         string s0, string s1, string s2, string s3, string s4, string s5,
         string s6, string s7, string s8, string s9, string s10, string nav,
-        string primary, string primaryHover)
+        string primary, string primaryHover, string extraCss = "")
     {
         string[] shades = { s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10 };
         var sb = new System.Text.StringBuilder();
@@ -98,6 +148,8 @@ internal static class BlitzBlockUi
         sb.Append("  --primary-50: hsla(").Append(primary).Append(" / 0.50) !important;\n");
         sb.Append("}\n");
         sb.Append("body, body[class*=\"theme-\"] { background-color: hsla(").Append(s9).Append(" / 1) !important; color: hsla(").Append(s0).Append(" / 1) !important; }\n");
+        sb.Append("::selection { background: hsla(var(--primary-hsl, ").Append(primary).Append(") / 0.28); color: hsla(var(--shade0-hsl, ").Append(s0).Append(") / 1); }\n");
+        if (!String.IsNullOrEmpty(extraCss)) sb.Append(extraCss);
         return sb.ToString();
     }
 
@@ -849,14 +901,20 @@ internal static class BlitzBlockUi
             "  const THEMES = [\n" +
             "    { id: 'blitz', name: 'Default Blitz', sub: 'Original Blitz dark', bg: '#0f1117', surface: '#1b1f2b', border: '#282d3b', accent: '#f5003d' },\n" +
             "    { id: 'blitzblock', name: 'BlitzBlock', tag: 'Default', sub: 'Deep royal purple', bg: '#120e1e', surface: '#1f1833', border: '#32284d', accent: '#c296ff' },\n" +
-            "    { id: 'dracula', name: 'Ionia Blossom', sub: 'Spirit violet & pink', bg: '#21222c', surface: '#282a36', border: '#363949', accent: '#ff79c6' },\n" +
-            "    { id: 'emerald', name: 'Shadow Isles', sub: 'Deep mist & spectral mint', bg: '#091412', surface: '#122622', border: '#1a3830', accent: '#34d399' },\n" +
-            "    { id: 'oled', name: 'The Void', sub: 'True #000 & rift blue', bg: '#000000', surface: '#111118', border: '#1f1f29', accent: '#38bdf8' },\n" +
-            "    { id: 'hextech', name: 'Piltover Hextech', isNew: true, sub: 'Navy & burnished gold', bg: '#07101f', surface: '#11223d', border: '#1f395e', accent: '#c89b3c' },\n" +
-            "    { id: 'nord', name: 'Freljord Frost', isNew: true, sub: 'Arctic slate & True Ice', bg: '#191e27', surface: '#2a3242', border: '#3b4559', accent: '#88c0d0' },\n" +
-            "    { id: 'crimson', name: 'Noxus Crimson', isNew: true, sub: 'Obsidian & blood ruby', bg: '#12090c', surface: '#26131a', border: '#42202c', accent: '#fb7185' },\n" +
-            "    { id: 'amber', name: 'Targon Sunset', isNew: true, sub: 'Solari dusk & amber', bg: '#140e0a', surface: '#291c14', border: '#453022', accent: '#fb923c' },\n" +
-            "    { id: 'mocha', name: 'Demacia Twilight', isNew: true, sub: 'Velvet dusk & sky blue', bg: '#11111b', surface: '#242436', border: '#383852', accent: '#89b4fa' }\n" +
+            "    { id: 'dracula', name: 'Ionia Blossom', sub: 'Sakura twilight & spirit pink', bg: '#180b17', barBg: 'linear-gradient(125deg, #180b17 55%, #3d1c35 100%)', surface: '#321b2e', border: '#4d2d47', accent: '#f88cb3' },\n" +
+            "    { id: 'emerald', name: 'Shadow Isles', sub: 'Black Mist & spectral teal', bg: '#080f12', barBg: 'linear-gradient(180deg, #080f12 45%, #123331 100%)', surface: '#17262b', border: '#263b40', accent: '#28e2c6' },\n" +
+            "    { id: 'oled', name: 'The Void', sub: 'True #000 abyss & Void violet', bg: '#000000', barBg: 'linear-gradient(125deg, #000000 68%, #281034 100%)', surface: '#170f1a', border: '#34203c', accent: '#e36af6' },\n" +
+            "    { id: 'hextech', name: 'Piltover Hextech', sub: 'Hextech navy, brass & gold', bg: '#030c16', barBg: 'linear-gradient(125deg, #061b26 0%, #030c16 62%, #292011 100%)', surface: '#0e2234', border: '#584728', accent: '#d5aa4d' },\n" +
+            "    { id: 'zaun', name: 'Zaun Chemtech', isNew: true, sub: 'Undercity soot & chem-green', bg: '#0a0f0e', barBg: 'linear-gradient(125deg, #122714 0%, #0a0f0e 65%, #1e1326 100%)', surface: '#19241f', border: '#2c3f35', accent: '#60ea3e' },\n" +
+            "    { id: 'nord', name: 'Freljord Frost', sub: 'Glacial navy & True Ice', bg: '#09111a', barBg: 'linear-gradient(180deg, #143248 0%, #09111a 100%)', surface: '#182635', border: '#274053', accent: '#68d2f8' },\n" +
+            "    { id: 'crimson', name: 'Noxus Crimson', sub: 'Bastion iron & blood crimson', bg: '#0f0b0a', barBg: 'linear-gradient(125deg, #2d1211 0%, #0f0b0a 72%)', surface: '#261e1c', border: '#42312e', accent: '#ee574f' },\n" +
+            "    { id: 'amber', name: 'Targon Sunset', sub: 'Lunari cosmos & Solari amber', bg: '#0b0916', barBg: 'linear-gradient(125deg, #331f10 0%, #14122b 62%, #221536 100%)', surface: '#1a1830', border: '#2f2c4e', accent: '#fba441' },\n" +
+            "    { id: 'mocha', name: 'Demacia Twilight', sub: 'Royal sapphire & petricite', bg: '#090d1b', barBg: 'linear-gradient(125deg, #282419 0%, #0d162c 60%, #15294c 100%)', surface: '#161f36', border: '#524932', accent: '#649af7' },\n" +
+            "    { id: 'shurima', name: 'Shurima Sun Disc', isNew: true, sub: 'Sandstone dusk & Sun Disc gold', bg: '#120c07', barBg: 'linear-gradient(125deg, #36280f 0%, #120c07 70%)', surface: '#2d2115', border: '#534027', accent: '#f7d13b' },\n" +
+            "    { id: 'bilgewater', name: 'Bilgewater Harbor', isNew: true, sub: 'Harbor slate & hull copper', bg: '#0a1014', barBg: 'linear-gradient(125deg, #2d1912 0%, #0a1014 58%, #10242c 100%)', surface: '#19242a', border: '#2c3d44', accent: '#e87045' },\n" +
+            "    { id: 'ixtal', name: 'Ixtal Arcology', isNew: true, sub: 'Rainforest canopy & jade', bg: '#07120d', barBg: 'linear-gradient(125deg, #07120d 45%, #123624 100%)', surface: '#152d21', border: '#274938', accent: '#38dc84' },\n" +
+            "    { id: 'bandle', name: 'Bandle City', isNew: true, sub: 'Fey twilight & Bandle gold', bg: '#110a15', barBg: 'linear-gradient(125deg, #2b1429 0%, #110a15 55%, #232a12 100%)', surface: '#251a2e', border: '#3e2d4d', accent: '#bfe543' },\n" +
+            "    { id: 'runeterra', name: 'Runeterra', isNew: true, sub: 'Ancient slate & World Rune', bg: '#0b0d14', barBg: 'linear-gradient(180deg, #1b1e3d 0%, #0b0d14 100%)', surface: '#1b1f2c', border: '#2e3348', accent: '#8787f7' }\n" +
             "  ];\n" +
             "  const HOVER_ROLES = ['TOP', 'JGL', 'MID', 'ADC', 'SUP'];\n" +
             "  const ICONS = {\n" +
@@ -1372,7 +1430,7 @@ internal static class BlitzBlockUi
             "      const isEffOverride = regionActive && t.id === effId && !sel;\n" +
             "      const rightBadge = sel ? '<span class=\"bb-theme-check\">\u2713</span>' : (isEffOverride ? '<span class=\"bb-pop-badge\">Auto</span>' : (t.isNew ? '<span class=\"bb-new-tag\">New</span>' : ''));\n" +
             "      return '<button type=\"button\" class=\"bb-theme-card ' + (sel || isEffOverride ? 'selected' : '') + '\" data-bb-theme=\"' + t.id + '\">' +\n" +
-            "        '<div class=\"bb-theme-bar\" style=\"background:' + t.bg + '\">' +\n" +
+            "        '<div class=\"bb-theme-bar\" style=\"background:' + (t.barBg || t.bg) + '\">' +\n" +
             "          '<span class=\"bb-theme-dot\" style=\"background:' + t.surface + '\"></span>' +\n" +
             "          '<span class=\"bb-theme-dot\" style=\"background:' + t.border + '\"></span>' +\n" +
             "          '<span class=\"bb-theme-pill\" style=\"background:' + t.accent + '\"></span>' +\n" +

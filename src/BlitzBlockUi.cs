@@ -238,15 +238,16 @@ internal static class BlitzBlockUi
             "}\n" +
             ".bb-popover.open { display: block; }\n" +
             ".bb-popover * { box-sizing: border-box; }\n" +
-            "#bb-dashboard-pop { width: 310px; padding: 0; overflow: hidden; }\n" +
-            ".bb-pop-scroll { padding: 14px; max-height: calc(100vh - 70px); overflow-y: auto; }\n" +
+            "#bb-dashboard-pop { width: 320px; padding: 0; overflow: hidden; font-variant-numeric: tabular-nums; }\n" +
+            "#bb-dashboard-pop.open { display: flex; flex-direction: column; }\n" +
+            ".bb-pop-scroll { padding: 12px 14px; max-height: calc(100vh - 110px); overflow-y: auto; flex: 1 1 auto; }\n" +
             ".bb-pop-scroll::-webkit-scrollbar, #bb-theme-pop::-webkit-scrollbar, .bb-hover-list::-webkit-scrollbar { width: 6px; }\n" +
             ".bb-pop-scroll::-webkit-scrollbar-track, #bb-theme-pop::-webkit-scrollbar-track, .bb-hover-list::-webkit-scrollbar-track { background: transparent; }\n" +
             ".bb-pop-scroll::-webkit-scrollbar-thumb, #bb-theme-pop::-webkit-scrollbar-thumb, .bb-hover-list::-webkit-scrollbar-thumb { background: hsla(var(--shade4-hsl, 258deg 22% 32%) / 0.9); border-radius: 999px; }\n" +
             ".bb-pop-scroll::-webkit-scrollbar-thumb:hover, #bb-theme-pop::-webkit-scrollbar-thumb:hover, .bb-hover-list::-webkit-scrollbar-thumb:hover { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.85); }\n" +
             ".bb-pop-scroll::-webkit-scrollbar-button, #bb-theme-pop::-webkit-scrollbar-button, .bb-hover-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }\n" +
             "#bb-theme-pop { width: 356px; max-height: calc(100vh - 70px); overflow-y: auto; }\n" +
-            ".bb-ver-pill:focus-visible, .bb-theme-trigger:focus-visible, .bb-link-btn:focus-visible, .bb-theme-card:focus-visible, .bb-icon-btn:focus-visible, .bb-seg button:focus-visible, .bb-hover-role:focus-visible, .bb-hover-item:focus-visible, .bb-hover-search:focus-visible, .bb-cs-pill:focus-visible, .bb-hue-slider:focus-visible, .bb-sat-slider:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
+            ".bb-ver-pill:focus-visible, .bb-theme-trigger:focus-visible, .bb-link-btn:focus-visible, .bb-theme-card:focus-visible, .bb-icon-btn:focus-visible, .bb-seg button:focus-visible, .bb-tabs button:focus-visible, .bb-mode-seg button:focus-visible, .bb-mini-tile:focus-visible, .bb-role-chip:focus-visible, .bb-hover-role:focus-visible, .bb-hover-item:focus-visible, .bb-hover-search:focus-visible, .bb-cs-pill:focus-visible, .bb-hue-slider:focus-visible, .bb-sat-slider:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
             ".bb-ico { width: 13px; height: 13px; display: inline-block; vertical-align: middle; flex-shrink: 0; }\n" +
             ".bb-icon-btn {\n" +
             "  display: inline-flex; align-items: center; justify-content: center; gap: 3px;\n" +
@@ -297,34 +298,66 @@ internal static class BlitzBlockUi
             ".bb-fill.good { background: #4ade80; }\n" +
             ".bb-fill.bad { background: #fb7185; }\n" +
             ".bb-good { color: #4ade80; } .bb-bad { color: #fb7185; } .bb-warn { color: #f59e0b; } .bb-sky { color: #38bdf8; }\n" +
-            ".bb-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }\n" +
-            ".bb-pop-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }\n" +
+            ".bb-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }\n" +
+            ".bb-pop-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }\n" +
             ".bb-pop-badge {\n" +
             "  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;\n" +
             "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16);\n" +
-            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); white-space: nowrap;\n" +
             "}\n" +
             ".bb-pop-muted { font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
-            ".bb-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }\n" +
-            ".bb-stat-box {\n" +
-            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            ".bb-pop-counters { margin: -5px 0 9px; font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-pop-counters .bb-count-accent { color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-pop-counters strong { font-weight: 700; color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-mode-seg {\n" +
+            "  display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; flex-shrink: 0;\n" +
+            "  background: hsla(var(--shade8-hsl, 256deg 38% 9%) / 1);\n" +
             "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
-            "  border-radius: 8px; padding: 8px 10px;\n" +
             "}\n" +
-            ".bb-stat-num { font-size: 16px; font-weight: 700; color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
-            ".bb-stat-lbl { font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-mode-seg button {\n" +
+            "  border: 0; background: transparent; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
+            "  padding: 2px 7px; border-radius: 4px; font: 600 10.5px/1.3 \"Segoe UI\", sans-serif;\n" +
+            "  cursor: pointer; white-space: nowrap; transition: background 110ms ease, color 110ms ease;\n" +
+            "}\n" +
+            ".bb-mode-seg button:hover { color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-mode-seg button.active {\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.18);\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "}\n" +
+            ".bb-tabs {\n" +
+            "  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 2px;\n" +
+            "  border-radius: 8px; margin-bottom: 10px;\n" +
+            "  background: hsla(var(--shade8-hsl, 256deg 38% 9%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "}\n" +
+            ".bb-tabs button {\n" +
+            "  border: 0; background: transparent; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
+            "  padding: 5px 6px; border-radius: 6px; font: 600 11px/1.2 \"Segoe UI\", sans-serif;\n" +
+            "  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;\n" +
+            "  gap: 5px; white-space: nowrap; transition: background 120ms ease, color 120ms ease;\n" +
+            "}\n" +
+            ".bb-tabs button:hover { color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-tabs button.active {\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.18);\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "}\n" +
+            ".bb-tab-dot { width: 5px; height: 5px; border-radius: 50%; flex: 0 0 5px; background: #4ade80; }\n" +
+            ".bb-tab-dot.off { background: hsla(var(--shade3-hsl, 260deg 14% 48%) / 1); }\n" +
             ".bb-toggle-row {\n" +
             "  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n" +
             "  padding: 8px 0; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
             "}\n" +
+            ".bb-toggle-row.first-clean { border-top: 0; padding-top: 4px; }\n" +
             ".bb-toggle-row small { display: block; font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-row-main { min-width: 0; flex: 1; }\n" +
+            ".bb-row-right { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }\n" +
             ".bb-switch {\n" +
             "  width: 34px; height: 19px; border-radius: 999px; flex-shrink: 0; position: relative; cursor: pointer;\n" +
             "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
             "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); padding: 0;\n" +
             "}\n" +
             ".bb-switch:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
-            ".bb-switch[disabled] { cursor: default; }\n" +
+            ".bb-switch[disabled] { cursor: default; opacity: 0.45; }\n" +
             ".bb-switch::after {\n" +
             "  content: \"\"; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;\n" +
             "  background: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); transition: transform 140ms ease, background 140ms ease;\n" +
@@ -334,13 +367,58 @@ internal static class BlitzBlockUi
             "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
             "}\n" +
             ".bb-switch.on::after { transform: translateX(15px); background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
-            ".bb-extras-block { transition: opacity 150ms ease; }\n" +
-            ".bb-extras-block.bb-extras-off { opacity: 0.42; pointer-events: none; filter: grayscale(0.45); }\n" +
-            ".bb-adonly-row {\n" +
-            "  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n" +
-            "  margin-top: 8px; padding-top: 10px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            ".bb-card-group {\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  border-radius: 9px; padding: 4px 10px;\n" +
             "}\n" +
-            ".bb-adonly-row small { display: block; font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-card-group .bb-toggle-row:first-child { border-top: 0; }\n" +
+            ".bb-extras-off { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }\n" +
+            ".bb-info-note {\n" +
+            "  display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; margin: 8px 0 2px;\n" +
+            "  border-radius: 8px; background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1); font-size: 11px;\n" +
+            "}\n" +
+            ".bb-info-ico { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 8px; }\n" +
+            ".bb-mini-tile {\n" +
+            "  display: flex; align-items: center; justify-content: space-between; gap: 6px;\n" +
+            "  padding: 7px 8px; border-radius: 8px; cursor: pointer; text-align: left;\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1); font: 600 11px/1.2 \"Segoe UI\", sans-serif;\n" +
+            "  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;\n" +
+            "}\n" +
+            ".bb-mini-tile:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.65); color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-mini-tile.on {\n" +
+            "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.65);\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.12);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "}\n" +
+            ".bb-mini-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; background: hsla(var(--shade3-hsl, 260deg 14% 48%) / 1); }\n" +
+            ".bb-mini-tile.on .bb-mini-dot { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-role-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 0 8px; }\n" +
+            ".bb-role-chip {\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
+            "  border-radius: 5px; padding: 2px 6px; font: 700 10px/1.3 \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;\n" +
+            "}\n" +
+            ".bb-role-chip:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.7); color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-role-chip.set {\n" +
+            "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.5);\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.14);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "}\n" +
+            ".bb-role-chip span { color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); margin-left: 3px; font-weight: 600; }\n" +
+            ".bb-pinned-foot {\n" +
+            "  padding: 9px 14px; background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 0.72);\n" +
+            "  border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;\n" +
+            "}\n" +
+            ".bb-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }\n" +
             /* Small confirmation dialog for enabling Ad-blocking only */
             "#bb-adonly-modal {\n" +
             "  position: fixed; inset: 0; z-index: 2147483647; display: none; align-items: center; justify-content: center;\n" +
@@ -369,10 +447,12 @@ internal static class BlitzBlockUi
             "  display: flex; align-items: center; justify-content: space-between; font-size: 11px;\n" +
             "}\n" +
             ".bb-link-btn {\n" +
-            "  background: none; border: 0; padding: 0; cursor: pointer;\n" +
+            "  background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;\n" +
             "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); font: 600 11px \"Segoe UI\", sans-serif;\n" +
             "}\n" +
             ".bb-link-btn:hover { text-decoration: underline; }\n" +
+            ".bb-link-btn.muted { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-link-btn.muted:hover { color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
             /* Update status card (check for updates / update now) */
             ".bb-upd-card {\n" +
             "  display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 10px; border-radius: 10px;\n" +
@@ -402,6 +482,7 @@ internal static class BlitzBlockUi
             ".bb-upd-btn:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
             ".bb-upd-btn:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
             ".bb-upd-btn.primary { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); color: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); font-weight: 700; }\n" +
+            ".bb-upd-btn.sm { padding: 3px 8px; font-size: 10.5px; border-radius: 6px; }\n" +
             ".bb-upd-btn.active { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16); border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.85); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
             ".bb-upd-btn.primary:hover { filter: brightness(1.1); }\n" +
             ".bb-upd-btn[disabled] { cursor: default; opacity: 0.7; }\n" +
@@ -479,13 +560,14 @@ internal static class BlitzBlockUi
             ".bb-theme-sub { font-size: 9.5px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n" +
             ".bb-theme-check { color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); font-weight: 700; font-size: 12px; }\n" +
             ".bb-new-tag { font-size: 8.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; text-transform: uppercase; }\n" +
-            /* 3A: LCU section inside BB Popover */
-            ".bb-lcu-head {\n" +
-            "  margin-top: 6px; padding-top: 8px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            /* Section heads inside BB Popover */
+            ".bb-sec-head {\n" +
+            "  margin-top: 8px; padding: 8px 0 4px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
             "  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n" +
             "  font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;\n" +
             "  color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1);\n" +
             "}\n" +
+            ".bb-sec-head.first { margin-top: 0; padding-top: 2px; border-top: 0; }\n" +
             ".bb-lcu-phase { text-transform: none; letter-spacing: 0; font-size: 11px; color: #4ade80; }\n" +
             ".bb-lcu-phase.off { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
             /* 2D: Default site 1-click split button + caret menu */
@@ -584,12 +666,7 @@ internal static class BlitzBlockUi
             ".bb-p-chip.bad { background: rgba(248,113,113,0.16); color: #f87171; }\n" +
             ".bb-p-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 2px; }\n" +
             ".bb-p-bar > div { height: 100%; border-radius: 999px; }\n" +
-            /* D2-D: Auto-Hover summary + In-Popover Sheet Dialog (DESIGN.md Popover Dialog) */
-            ".bb-hover-summary {\n" +
-            "  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n" +
-            "  padding: 0 0 8px; font-size: 11px;\n" +
-            "}\n" +
-            ".bb-hover-summary .bb-pop-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n" +
+            /* Auto-Hover In-Popover Sheet Dialog (DESIGN.md Popover Dialog) */
             ".bb-pop-scrim {\n" +
             "  position: absolute; inset: 0; border-radius: 12px; z-index: 20;\n" +
             "  background: hsla(var(--shade9-hsl, 256deg 40% 7%) / 0.78);\n" +
@@ -753,7 +830,7 @@ internal static class BlitzBlockUi
             "  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);\n" +
             "}\n" +
             ".bb-cs-pill:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9); }\n" +
-            "@media (prefers-reduced-motion: reduce) { .bb-pop-scrim { animation: none; } .bb-seg button, .bb-theme-card { transition: none; } }\n" +
+            "@media (prefers-reduced-motion: reduce) { .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
             BlitzBlockEncountersUi.Css() +
             BlitzBlockInsightsUi.Css();
     }
@@ -833,7 +910,8 @@ internal static class BlitzBlockUi
             "    x: '<svg class=\"bb-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>',\n" +
             "    pin: '<svg class=\"bb-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h1V3H7v2h1a1 1 0 0 1 1 1z\"/></svg>',\n" +
             "    chevDown: '<svg class=\"bb-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6 9 12 15 18 9\"/></svg>',\n" +
-            "    chevUp: '<svg class=\"bb-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"18 15 12 9 6 15\"/></svg>'\n" +
+            "    chevUp: '<svg class=\"bb-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"18 15 12 9 6 15\"/></svg>',\n" +
+            "    info: '<svg class=\"bb-info-ico\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 7.2v3.6M8 4.9v.2\"/></svg>'\n" +
             "  };\n" +
             "  let state = INITIAL;\n" +
             "  const esc = (s) => String(s || '').replace(/[&<>\"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;' }[c]));\n" +
@@ -845,7 +923,7 @@ internal static class BlitzBlockUi
             "    { id: 'lolalytics', label: 'XDX.GG', build: (reg, name, tag) => 'https://xdx.gg/' + encodeURIComponent(name + '-' + tag) + '/' },\n" +
             "    { id: 'deeplol', label: 'Deeplol', build: (reg, name, tag) => 'https://www.deeplol.gg/summoner/' + encodeURIComponent(reg) + '/' + encodeURIComponent(name + '-' + tag) }\n" +
             "  ];\n" +
-            "  let healthOpen = false, liveDismissed = false, lolScanTimer = null;\n" +
+            "  let healthOpen = false, liveDismissed = false, lolScanTimer = null, dashTab = 'core';\n" +
             "  let hoverSheetOpen = false, hoverDraft = {}, hoverRole = 'MID', hoverQuery = '', champRoster = [], rosterRequested = false;\n" +
             "  let accentDraft = null;\n" +
             "  let csScope = 'direct', csWhisperCollapsed = false, csEnteredPhase = false;\n" +
@@ -966,7 +1044,7 @@ internal static class BlitzBlockUi
             "  const closeAdOnlyConfirm = (restoreFocus) => {\n" +
             "    const m = document.getElementById('bb-adonly-modal');\n" +
             "    if (m) m.classList.remove('open');\n" +
-            "    if (restoreFocus) { const sw = document.getElementById('bb-sw-adonly'); if (sw) sw.focus(); }\n" +
+            "    if (restoreFocus) { const btn = document.getElementById('bb-mode-adonly') || document.getElementById('bb-mode-full'); if (btn) btn.focus(); }\n" +
             "  };\n" +
             "  const setAdOnlyMode = (on) => {\n" +
             "    state.adOnly = !!on;\n" +
@@ -1002,7 +1080,7 @@ internal static class BlitzBlockUi
             "        '</div>';\n" +
             "      m.onclick = (ev) => { if (ev.target === m) closeAdOnlyConfirm(true); };\n" +
             "      m.querySelector('#bb-adonly-cancel').onclick = () => closeAdOnlyConfirm(true);\n" +
-            "      m.querySelector('#bb-adonly-confirm').onclick = () => { closeAdOnlyConfirm(false); setAdOnlyMode(true); const sw = document.getElementById('bb-sw-adonly'); if (sw) sw.focus(); };\n" +
+            "      m.querySelector('#bb-adonly-confirm').onclick = () => { closeAdOnlyConfirm(false); setAdOnlyMode(true); const btn = document.getElementById('bb-mode-adonly'); if (btn) btn.focus(); };\n" +
             "      document.body.append(m);\n" +
             "    }\n" +
             "    m.classList.add('open');\n" +
@@ -1016,10 +1094,12 @@ internal static class BlitzBlockUi
             "    if (pop) {\n" +
             "      const sc = pop.querySelector('.bb-pop-scroll');\n" +
             "      if (sc) sc.inert = false;\n" +
+            "      const ft = pop.querySelector('.bb-pinned-foot');\n" +
+            "      if (ft) ft.inert = false;\n" +
             "      const sh = pop.querySelector('#bb-hover-sheet');\n" +
             "      if (sh) sh.remove();\n" +
             "    }\n" +
-            "    if (restoreFocus) { const b = document.getElementById('bb-hover-config-btn'); if (b) b.focus(); }\n" +
+            "    if (restoreFocus) { const b = document.querySelector('#bb-dashboard-pop [data-hover-chip=\"' + hoverRole + '\"]') || document.getElementById('bb-sw-lcu-autohover'); if (b) b.focus(); }\n" +
             "  };\n" +
             "  const renderHoverList = () => {\n" +
             "    const listEl = document.getElementById('bb-hover-list');\n" +
@@ -1081,6 +1161,8 @@ internal static class BlitzBlockUi
             "    if (!pop || !hoverSheetOpen) return;\n" +
             "    const sc = pop.querySelector('.bb-pop-scroll');\n" +
             "    if (sc) sc.inert = true;\n" +
+            "    const ft = pop.querySelector('.bb-pinned-foot');\n" +
+            "    if (ft) ft.inert = true;\n" +
             "    let scrim = pop.querySelector('#bb-hover-sheet');\n" +
             "    if (!scrim) {\n" +
             "      scrim = document.createElement('div');\n" +
@@ -1143,16 +1225,18 @@ internal static class BlitzBlockUi
             "      sendAction('setLcuHoverChamps', JSON.stringify(clean));\n" +
             "      hoverSheetOpen = false;\n" +
             "      renderDashboard();\n" +
-            "      const cfgBtn = document.getElementById('bb-hover-config-btn');\n" +
-            "      if (cfgBtn) cfgBtn.focus();\n" +
+            "      const chipBtn = document.querySelector('#bb-dashboard-pop [data-hover-chip=\"' + hoverRole + '\"]') || document.getElementById('bb-sw-lcu-autohover');\n" +
+            "      if (chipBtn) chipBtn.focus();\n" +
             "    };\n" +
             "    renderHoverList();\n" +
             "    if (focusSearch && inp) inp.focus();\n" +
             "  };\n" +
-            "  const openHoverSheet = () => {\n" +
+            "  const openHoverSheet = (initialRole) => {\n" +
             "    if (state.adOnly) return;\n" +
             "    hoverDraft = Object.assign({}, state.lcuHoverChamps || {});\n" +
-            "    hoverRole = (state.league && HOVER_ROLES.includes(state.league.csMyRole)) ? state.league.csMyRole : 'MID';\n" +
+            "    hoverRole = (initialRole && HOVER_ROLES.includes(initialRole))\n" +
+            "      ? initialRole\n" +
+            "      : ((state.league && HOVER_ROLES.includes(state.league.csMyRole)) ? state.league.csMyRole : 'MID');\n" +
             "    hoverQuery = '';\n" +
             "    hoverSheetOpen = true;\n" +
             "    if (!rosterRequested || champRoster.length === 0) { rosterRequested = true; sendAction('getChampRoster', ''); }\n" +
@@ -1174,106 +1258,147 @@ internal static class BlitzBlockUi
             "    const prevScroll = pop.querySelector('.bb-pop-scroll');\n" +
             "    const prevScrollTop = prevScroll ? prevScroll.scrollTop : 0;\n" +
             "    const lcu = state.league || {};\n" +
+            "    const u = state.update || {};\n" +
             "    const adOnly = !!state.adOnly;\n" +
             "    const disAttr = adOnly ? ' disabled tabindex=\"-1\"' : '';\n" +
             "    const blitzVer = readBlitzVersion();\n" +
             "    const metaVer = (blitzVer ? 'Blitz ' + blitzVer + ' \u00B7 ' : '') + 'filters v' + state.filterVersion;\n" +
+            "    const lcuConnected = !adOnly && !!lcu.lcuConnected;\n" +
             "    const lcuPhaseText = adOnly ? '\u25CB Paused' : (lcu.lcuConnected ? '\u25CF ' + esc(lcu.lcuPhase || 'Connected') : '\u25CB Disconnected');\n" +
+            "    const updActionable = u.status === 'available' || u.status === 'updating' || u.status === 'error' || u.status === 'failed';\n" +
             "    const hMap = state.lcuHoverChamps || {};\n" +
-            "    const setRoles = HOVER_ROLES.filter(r => hMap[r]);\n" +
-            "    const hoverSummary = setRoles.length > 0\n" +
-            "      ? setRoles.length + (setRoles.length === 1 ? ' role set \u00B7 ' : ' roles set \u00B7 ') + esc(setRoles[0]) + ': <strong style=\"color:hsla(var(--shade0-hsl,264deg 40% 96%)/1)\">' + esc(hMap[setRoles[0]]) + '</strong>'\n" +
-            "      : 'No role champions configured';\n" +
+            "    const blockedNum = state.paused ? 0 : (state.blockedCount || 0);\n" +
+            "    const hiddenNum = countHiddenPromos();\n" +
+            "    if (dashTab !== 'core' && dashTab !== 'league' && dashTab !== 'system') dashTab = 'core';\n" +
+            "    const swRow = (id, label, helper, on, isFirst, disabled, ariaLbl) => {\n" +
+            "      return '<div class=\"bb-toggle-row' + (isFirst ? ' first-clean' : '') + '\">' +\n" +
+            "        '<div class=\"bb-row-main\"><div>' + label + '</div>' + (helper ? '<small>' + helper + '</small>' : '') + '</div>' +\n" +
+            "        '<button type=\"button\" class=\"bb-switch' + (on ? ' on' : '') + '\" id=\"' + id + '\" role=\"switch\" aria-checked=\"' + (on ? 'true' : 'false') + '\" aria-label=\"' + ariaLbl + '\"' + (disabled ? disAttr : '') + '></button>' +\n" +
+            "      '</div>';\n" +
+            "    };\n" +
+            "    const infoNoteHtml = (msg) =>\n" +
+            "      '<div class=\"bb-info-note\">' + ICONS.info +\n" +
+            "        '<div><div>' + msg + '</div>' +\n" +
+            "        '<div style=\"margin-top:6px\"><button type=\"button\" class=\"bb-link-btn\" id=\"bb-restore-extras\">Restore all extras</button></div></div>' +\n" +
+            "      '</div>';\n" +
+            "    let tabBody = '';\n" +
+            "    if (dashTab === 'core') {\n" +
+            "      tabBody = swRow('bb-sw-filter', 'Ad &amp; promo filter', state.paused ? 'Paused for this session' : 'Network + CSS rules active', !state.paused, true, false, 'Toggle filter') +\n" +
+            "        (adOnly\n" +
+            "          ? infoNoteHtml('<strong>Ad-blocking only is on.</strong> Themes, LCU automation, HUD, and Encounters are paused \u2014 your saved settings are kept.')\n" +
+            "          : '<div class=\"bb-sec-head\"><span>Audio &amp; Window</span></div>' +\n" +
+            "            swRow('bb-sw-mute', 'Mute Blitz audio', '', !!state.muted, true, true, 'Toggle mute') +\n" +
+            "            swRow('bb-sw-lcu-focus', 'Auto-focus on Champ Select', '', !!state.lcuAutoFocus, false, true, 'Toggle auto-focus') +\n" +
+            "            swRow('bb-sw-lcu-min', 'Minimize during game', '', !!state.lcuMinimizeInGame, false, true, 'Toggle minimize in game'));\n" +
+            "    } else if (dashTab === 'league') {\n" +
+            "      if (adOnly) {\n" +
+            "        tabBody = infoNoteHtml('<strong>League automation paused</strong> in Ad-blocking only mode.');\n" +
+            "      } else {\n" +
+            "        const tile = (id, label, on, tip) =>\n" +
+            "          '<button type=\"button\" class=\"bb-mini-tile' + (on ? ' on' : '') + '\" id=\"' + id + '\" role=\"switch\" aria-checked=\"' + (on ? 'true' : 'false') + '\" title=\"' + esc(tip) + '\">' +\n" +
+            "            '<span>' + label + '</span><span class=\"bb-mini-dot\" aria-hidden=\"true\"></span>' +\n" +
+            "          '</button>';\n" +
+            "        const roleChips = HOVER_ROLES.map(r => {\n" +
+            "          const c = hMap[r] || '';\n" +
+            "          return '<button type=\"button\" class=\"bb-role-chip' + (c ? ' set' : '') + '\" data-hover-chip=\"' + r + '\" title=\"Configure ' + r + ' auto-hover champion\">' +\n" +
+            "            r + (c ? '<span>' + esc(c) + '</span>' : '') +\n" +
+            "          '</button>';\n" +
+            "        }).join('');\n" +
+            "        tabBody =\n" +
+            "          '<div class=\"bb-sec-head first\"><span>Queue &amp; Draft (LCU)</span><span class=\"bb-lcu-phase' + (lcuConnected ? '' : ' off') + '\">' + lcuPhaseText + '</span></div>' +\n" +
+            "          '<div class=\"bb-mini-grid\">' +\n" +
+            "            tile('bb-sw-lcu-accept', 'Auto-accept', !!state.lcuAutoAccept, 'Clicks Ready Check via local LCU') +\n" +
+            "            tile('bb-sw-lcu-requeue', 'Auto-requeue', !!state.lcuAutoRequeue, 'One-shot Play Again + queue search when party leader') +\n" +
+            "            tile('bb-sw-lcu-automute', 'Auto-mute', !!state.lcuAutoMuteInGame, 'Mute Blitz audio while League is in progress') +\n" +
+            "          '</div>' +\n" +
+            "          swRow('bb-sw-lcu-autohover', 'Auto-hover preferred champ', '', !!state.lcuAutoHover, false, true, 'Toggle auto-hover preferred champ') +\n" +
+            "          '<div class=\"bb-role-chips\">' + roleChips + '</div>' +\n" +
+            "          '<div class=\"bb-sec-head\"><span>In-Game &amp; Post-Game</span></div>' +\n" +
+            "          swRow('bb-sw-live-hud', 'Live mini-HUD', '', !!state.liveHudEnabled, true, true, 'Toggle live mini-HUD') +\n" +
+            "          swRow('bb-sw-live-pg', 'Auto post-game debrief', '', !!state.liveAutoPostGame, false, true, 'Toggle auto post-game');\n" +
+            "      }\n" +
+            "    } else {\n" +
+            "      tabBody =\n" +
+            "        '<div class=\"bb-sec-head first\"><span>Customization</span></div>' +\n" +
+            "        '<div class=\"bb-card-group' + (adOnly ? ' bb-extras-off' : '') + '\"' + (adOnly ? ' aria-disabled=\"true\"' : '') + '>' +\n" +
+            "          '<div class=\"bb-toggle-row first-clean\">' +\n" +
+            "            '<div class=\"bb-row-main\"><div>custom.css</div><small>Watched \u00B7 reloads on save</small></div>' +\n" +
+            "            '<div class=\"bb-row-right\">' +\n" +
+            "              '<button type=\"button\" class=\"bb-upd-btn sm\" id=\"bb-open-css\"' + disAttr + '>Open</button>' +\n" +
+            "              '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-reload-css\"' + disAttr + '>Reload</button>' +\n" +
+            "            '</div>' +\n" +
+            "          '</div>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-sec-head\"><span>Build Info</span></div>' +\n" +
+            "        '<div class=\"bb-card-group\">' +\n" +
+            "          '<div class=\"bb-foot-row\" style=\"padding:5px 0\">' +\n" +
+            "            '<span class=\"bb-pop-muted\">BlitzBlock v' + esc(state.version) + '</span>' +\n" +
+            "            '<span class=\"bb-pop-muted\">' + esc(metaVer) + '</span>' +\n" +
+            "          '</div>' +\n" +
+            "        '</div>';\n" +
+            "    }\n" +
+            "    const footUpdBtn = u.status === 'checking'\n" +
+            "      ? '<button type=\"button\" class=\"bb-link-btn muted\" id=\"bb-upd-btn\" disabled><span class=\"bb-upd-spin\"></span>Checking\u2026</button>'\n" +
+            "      : (u.status === 'current'\n" +
+            "          ? '<button type=\"button\" class=\"bb-link-btn muted\" id=\"bb-upd-btn\">Up to date \u00B7 Check</button>'\n" +
+            "          : '<button type=\"button\" class=\"bb-link-btn muted\" id=\"bb-upd-btn\">Check for updates</button>');\n" +
+            "    const pinnedFoot = updActionable\n" +
+            "      ? ''\n" +
+            "      : '<div class=\"bb-pinned-foot\"><span class=\"bb-pop-muted\">' + esc(metaVer) + '</span>' + footUpdBtn + '</div>';\n" +
             "    pop.innerHTML =\n" +
             "      '<div class=\"bb-pop-scroll\">' +\n" +
-            "      '<div class=\"bb-pop-head\">' +\n" +
-            "        '<span class=\"bb-pop-title\">BlitzBlock <span class=\"bb-pop-badge\">v' + esc(state.version) + '</span></span>' +\n" +
-            "        '<span class=\"bb-pop-muted\">' + esc(metaVer) + '</span>' +\n" +
+            "        '<div class=\"bb-pop-head\">' +\n" +
+            "          '<span class=\"bb-pop-title\">BlitzBlock <span class=\"bb-pop-badge\">v' + esc(state.version) + '</span></span>' +\n" +
+            "          '<div class=\"bb-mode-seg\" role=\"group\" aria-label=\"Mode\">' +\n" +
+            "            '<button type=\"button\" id=\"bb-mode-full\" class=\"' + (!adOnly ? 'active' : '') + '\" aria-pressed=\"' + (!adOnly ? 'true' : 'false') + '\">Full</button>' +\n" +
+            "            '<button type=\"button\" id=\"bb-mode-adonly\" class=\"' + (adOnly ? 'active' : '') + '\" aria-pressed=\"' + (adOnly ? 'true' : 'false') + '\">Ads only</button>' +\n" +
+            "          '</div>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-pop-counters\"><strong class=\"bb-count-accent\">' + blockedNum + '</strong> requests blocked \u00B7 <strong>' + hiddenNum + '</strong> promos hidden \u00B7 filters v' + state.filterVersion + '</div>' +\n" +
+            "        (updActionable ? updateCard() : '') +\n" +
+            "        '<div class=\"bb-tabs\" role=\"tablist\" aria-label=\"Settings sections\">' +\n" +
+            "          '<button type=\"button\" role=\"tab\" data-bb-tab=\"core\" class=\"' + (dashTab === 'core' ? 'active' : '') + '\" aria-selected=\"' + (dashTab === 'core' ? 'true' : 'false') + '\">Core</button>' +\n" +
+            "          '<button type=\"button\" role=\"tab\" data-bb-tab=\"league\" class=\"' + (dashTab === 'league' ? 'active' : '') + '\" aria-selected=\"' + (dashTab === 'league' ? 'true' : 'false') + '\"><span class=\"bb-tab-dot' + (lcuConnected ? '' : ' off') + '\" aria-hidden=\"true\"></span>League</button>' +\n" +
+            "          '<button type=\"button\" role=\"tab\" data-bb-tab=\"system\" class=\"' + (dashTab === 'system' ? 'active' : '') + '\" aria-selected=\"' + (dashTab === 'system' ? 'true' : 'false') + '\">System</button>' +\n" +
+            "        '</div>' +\n" +
+            "        tabBody +\n" +
             "      '</div>' +\n" +
-            "      updateCard() +\n" +
-            "      '<div class=\"bb-stat-grid\">' +\n" +
-            "        '<div class=\"bb-stat-box\"><div class=\"bb-stat-num\">' + state.blockedCount + '</div><div class=\"bb-stat-lbl\">Requests blocked</div></div>' +\n" +
-            "        '<div class=\"bb-stat-box\"><div class=\"bb-stat-num\">' + countHiddenPromos() + '</div><div class=\"bb-stat-lbl\">Promos hidden</div></div>' +\n" +
-            "      '</div>' +\n" +
-            "      '<div class=\"bb-toggle-row\">' +\n" +
-            "        '<div><div>Ad &amp; promo filter</div><small>' + (state.paused ? 'Paused for this session' : 'Network + CSS rules') + '</small></div>' +\n" +
-            "        '<button type=\"button\" class=\"bb-switch ' + (!state.paused ? 'on' : '') + '\" id=\"bb-sw-filter\" role=\"switch\" aria-checked=\"' + (!state.paused ? 'true' : 'false') + '\" aria-label=\"Toggle filter\"></button>' +\n" +
-            "      '</div>' +\n" +
-            "      '<div class=\"bb-extras-block' + (adOnly ? ' bb-extras-off' : '') + '\"' + (adOnly ? ' aria-disabled=\"true\"' : '') + '>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Mute Blitz audio</div><small>Silences stray video ads</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.muted ? 'on' : '') + '\" id=\"bb-sw-mute\" role=\"switch\" aria-checked=\"' + (state.muted ? 'true' : 'false') + '\" aria-label=\"Toggle mute\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-lcu-head\">' +\n" +
-            "          '<span>League Client (LCU)</span>' +\n" +
-            "          '<span class=\"bb-lcu-phase ' + (!adOnly && lcu.lcuConnected ? '' : 'off') + '\">' + lcuPhaseText + '</span>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto-focus on Champ Select</div><small>Brings BlitzBlock up &amp; post-game</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoFocus ? 'on' : '') + '\" id=\"bb-sw-lcu-focus\" role=\"switch\" aria-checked=\"' + (state.lcuAutoFocus ? 'true' : 'false') + '\" aria-label=\"Toggle auto-focus\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Minimize during active game</div><small>Saves GPU/RAM while in match</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuMinimizeInGame ? 'on' : '') + '\" id=\"bb-sw-lcu-min\" role=\"switch\" aria-checked=\"' + (state.lcuMinimizeInGame ? 'true' : 'false') + '\" aria-label=\"Toggle minimize in game\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto-accept queue</div><small>Clicks Ready Check via local LCU</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoAccept ? 'on' : '') + '\" id=\"bb-sw-lcu-accept\" role=\"switch\" aria-checked=\"' + (state.lcuAutoAccept ? 'true' : 'false') + '\" aria-label=\"Toggle auto-accept\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto-mute in-game</div><small>Mute Blitz audio while League is in progress</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoMuteInGame ? 'on' : '') + '\" id=\"bb-sw-lcu-automute\" role=\"switch\" aria-checked=\"' + (state.lcuAutoMuteInGame ? 'true' : 'false') + '\" aria-label=\"Toggle auto-mute in-game\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto-hover preferred champ</div><small>Declares role pick in Champ Select</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoHover ? 'on' : '') + '\" id=\"bb-sw-lcu-autohover\" role=\"switch\" aria-checked=\"' + (state.lcuAutoHover ? 'true' : 'false') + '\" aria-label=\"Toggle auto-hover preferred champ\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-hover-summary\">' +\n" +
-            "          '<span class=\"bb-pop-muted\">' + hoverSummary + '</span>' +\n" +
-            "          '<button type=\"button\" class=\"bb-upd-btn' + (state.lcuAutoHover ? ' active' : '') + '\" id=\"bb-hover-config-btn\" style=\"padding:3px 8px\"' + disAttr + '>Configure</button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto-requeue after game</div><small>One-shot Play Again + queue search when party leader</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.lcuAutoRequeue ? 'on' : '') + '\" id=\"bb-sw-lcu-requeue\" role=\"switch\" aria-checked=\"' + (state.lcuAutoRequeue ? 'true' : 'false') + '\" aria-label=\"Toggle auto-requeue after game\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Live mini-HUD (2999)</div><small>CS/min, gold &amp; objective timers</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.liveHudEnabled ? 'on' : '') + '\" id=\"bb-sw-live-hud\" role=\"switch\" aria-checked=\"' + (state.liveHudEnabled ? 'true' : 'false') + '\" aria-label=\"Toggle live mini-HUD\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-toggle-row\">' +\n" +
-            "          '<div><div>Auto post-game debrief</div><small>Focus Blitz &amp; show match levers</small></div>' +\n" +
-            "          '<button type=\"button\" class=\"bb-switch ' + (state.liveAutoPostGame ? 'on' : '') + '\" id=\"bb-sw-live-pg\" role=\"switch\" aria-checked=\"' + (state.liveAutoPostGame ? 'true' : 'false') + '\" aria-label=\"Toggle auto post-game\"' + disAttr + '></button>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div class=\"bb-pop-foot\">' +\n" +
-            "          '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-open-css\"' + disAttr + '>custom.css \u00B7 auto-reload</button>' +\n" +
-            "          '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-reload-css\"' + disAttr + '>Reload CSS</button>' +\n" +
-            "        '</div>' +\n" +
-            "      '</div>' +\n" +
-            "      '<div class=\"bb-adonly-row\">' +\n" +
-            "        '<div><div>Ad-blocking only</div><small>' + (adOnly ? 'Extras paused \u00B7 saved settings kept' : 'Turn off themes, LCU, HUD &amp; Encounters') + '</small></div>' +\n" +
-            "        '<button type=\"button\" class=\"bb-switch ' + (adOnly ? 'on' : '') + '\" id=\"bb-sw-adonly\" role=\"switch\" aria-checked=\"' + (adOnly ? 'true' : 'false') + '\" aria-label=\"Ad-blocking only\"></button>' +\n" +
-            "      '</div>' +\n" +
-            "      '</div>';\n" +
+            "      pinnedFoot;\n" +
             "    const newScroll = pop.querySelector('.bb-pop-scroll');\n" +
             "    if (newScroll && prevScrollTop > 0) newScroll.scrollTop = prevScrollTop;\n" +
-            "    pop.querySelector('#bb-sw-filter').onclick = () => { state.paused = !state.paused; applyStyles(); renderAll(); sendAction('setPaused', state.paused); };\n" +
-            "    pop.querySelector('#bb-sw-mute').onclick = () => { if (state.adOnly) return; state.muted = !state.muted; applyMute(); renderAll(); sendAction('setMuted', state.muted); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-focus').onclick = () => { if (state.adOnly) return; state.lcuAutoFocus = !state.lcuAutoFocus; renderAll(); sendAction('setLcuAutoFocus', state.lcuAutoFocus); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-min').onclick = () => { if (state.adOnly) return; state.lcuMinimizeInGame = !state.lcuMinimizeInGame; renderAll(); sendAction('setLcuMinimizeInGame', state.lcuMinimizeInGame); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-accept').onclick = () => { if (state.adOnly) return; state.lcuAutoAccept = !state.lcuAutoAccept; renderAll(); sendAction('setLcuAutoAccept', state.lcuAutoAccept); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-automute').onclick = () => { if (state.adOnly) return; state.lcuAutoMuteInGame = !state.lcuAutoMuteInGame; applyMute(); renderAll(); sendAction('setLcuAutoMuteInGame', state.lcuAutoMuteInGame); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-autohover').onclick = () => { if (state.adOnly) return; state.lcuAutoHover = !state.lcuAutoHover; renderAll(); sendAction('setLcuAutoHover', state.lcuAutoHover); };\n" +
-            "    pop.querySelector('#bb-hover-config-btn').onclick = (ev) => { ev.stopPropagation(); openHoverSheet(); };\n" +
-            "    pop.querySelector('#bb-sw-lcu-requeue').onclick = () => { if (state.adOnly) return; state.lcuAutoRequeue = !state.lcuAutoRequeue; renderAll(); sendAction('setLcuAutoRequeue', state.lcuAutoRequeue); };\n" +
-            "    pop.querySelector('#bb-sw-live-hud').onclick = () => { if (state.adOnly) return; state.liveHudEnabled = !state.liveHudEnabled; renderAll(); sendAction('setLiveHudEnabled', state.liveHudEnabled); };\n" +
-            "    pop.querySelector('#bb-sw-live-pg').onclick = () => { if (state.adOnly) return; state.liveAutoPostGame = !state.liveAutoPostGame; renderAll(); sendAction('setLiveAutoPostGame', state.liveAutoPostGame); };\n" +
-            "    pop.querySelector('#bb-reload-css').onclick = () => { if (state.adOnly) return; sendAction('reloadCustomCss', ''); };\n" +
-            "    pop.querySelector('#bb-open-css').onclick = () => { if (state.adOnly) return; sendAction('openCustomCss', ''); };\n" +
-            "    pop.querySelector('#bb-sw-adonly').onclick = () => { if (state.adOnly) setAdOnlyMode(false); else openAdOnlyConfirm(); };\n" +
+            "    const tabBtns = Array.from(pop.querySelectorAll('[data-bb-tab]'));\n" +
+            "    tabBtns.forEach((tb, idx) => {\n" +
+            "      tb.onclick = () => { dashTab = tb.dataset.bbTab; renderDashboard(); };\n" +
+            "      tb.onkeydown = (ev) => {\n" +
+            "        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;\n" +
+            "        ev.preventDefault();\n" +
+            "        const next = tabBtns[(idx + (ev.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];\n" +
+            "        if (next) { dashTab = next.dataset.bbTab; renderDashboard(); const f = pop.querySelector('[data-bb-tab=\"' + dashTab + '\"]'); if (f) f.focus(); }\n" +
+            "      };\n" +
+            "    });\n" +
+            "    const onClick = (id, fn) => { const el = pop.querySelector('#' + id); if (el) el.onclick = fn; };\n" +
+            "    onClick('bb-mode-full', () => { if (state.adOnly) setAdOnlyMode(false); });\n" +
+            "    onClick('bb-mode-adonly', () => { if (!state.adOnly) openAdOnlyConfirm(); });\n" +
+            "    onClick('bb-restore-extras', () => { if (state.adOnly) setAdOnlyMode(false); });\n" +
+            "    onClick('bb-sw-filter', () => { state.paused = !state.paused; applyStyles(); renderAll(); sendAction('setPaused', state.paused); });\n" +
+            "    onClick('bb-sw-mute', () => { if (state.adOnly) return; state.muted = !state.muted; applyMute(); renderAll(); sendAction('setMuted', state.muted); });\n" +
+            "    onClick('bb-sw-lcu-focus', () => { if (state.adOnly) return; state.lcuAutoFocus = !state.lcuAutoFocus; renderAll(); sendAction('setLcuAutoFocus', state.lcuAutoFocus); });\n" +
+            "    onClick('bb-sw-lcu-min', () => { if (state.adOnly) return; state.lcuMinimizeInGame = !state.lcuMinimizeInGame; renderAll(); sendAction('setLcuMinimizeInGame', state.lcuMinimizeInGame); });\n" +
+            "    onClick('bb-sw-lcu-accept', () => { if (state.adOnly) return; state.lcuAutoAccept = !state.lcuAutoAccept; renderAll(); sendAction('setLcuAutoAccept', state.lcuAutoAccept); });\n" +
+            "    onClick('bb-sw-lcu-automute', () => { if (state.adOnly) return; state.lcuAutoMuteInGame = !state.lcuAutoMuteInGame; applyMute(); renderAll(); sendAction('setLcuAutoMuteInGame', state.lcuAutoMuteInGame); });\n" +
+            "    onClick('bb-sw-lcu-autohover', () => { if (state.adOnly) return; state.lcuAutoHover = !state.lcuAutoHover; renderAll(); sendAction('setLcuAutoHover', state.lcuAutoHover); });\n" +
+            "    pop.querySelectorAll('[data-hover-chip]').forEach(b => {\n" +
+            "      b.onclick = (ev) => { ev.stopPropagation(); openHoverSheet(b.dataset.hoverChip); };\n" +
+            "    });\n" +
+            "    onClick('bb-sw-lcu-requeue', () => { if (state.adOnly) return; state.lcuAutoRequeue = !state.lcuAutoRequeue; renderAll(); sendAction('setLcuAutoRequeue', state.lcuAutoRequeue); });\n" +
+            "    onClick('bb-sw-live-hud', () => { if (state.adOnly) return; state.liveHudEnabled = !state.liveHudEnabled; renderAll(); sendAction('setLiveHudEnabled', state.liveHudEnabled); });\n" +
+            "    onClick('bb-sw-live-pg', () => { if (state.adOnly) return; state.liveAutoPostGame = !state.liveAutoPostGame; renderAll(); sendAction('setLiveAutoPostGame', state.liveAutoPostGame); });\n" +
+            "    onClick('bb-reload-css', () => { if (state.adOnly) return; sendAction('reloadCustomCss', ''); });\n" +
+            "    onClick('bb-open-css', () => { if (state.adOnly) return; sendAction('openCustomCss', ''); });\n" +
             "    const ub = pop.querySelector('#bb-upd-btn');\n" +
             "    if (ub) ub.onclick = () => {\n" +
-            "      const u = state.update || {};\n" +
-            "      if (u.status === 'available') { state.update = { status: 'updating', version: u.version }; renderAll(); sendAction('applyUpdate', ''); }\n" +
+            "      const curU = state.update || {};\n" +
+            "      if (curU.status === 'available') { state.update = { status: 'updating', version: curU.version }; renderAll(); sendAction('applyUpdate', ''); }\n" +
             "      else { state.update = { status: 'checking' }; renderAll(); sendAction('checkUpdate', ''); }\n" +
             "    };\n" +
             "  };\n" +

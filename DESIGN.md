@@ -65,8 +65,8 @@ components:
     backgroundColor: "{colors.night-plum}"
     textColor: "{colors.moonlit-ink}"
     rounded: "{rounded.xl}"
-    padding: "14px"
-    width: "310px"
+    padding: "12px 14px"
+    width: "320px"
   version-pill:
     backgroundColor: "hsl(266deg 100% 79% / 0.14)"
     textColor: "{colors.royal-lilac}"
@@ -134,7 +134,7 @@ The token values below are the BlitzBlock purple theme (the default). Every comp
 
 **Key Characteristics:**
 - Theme-driven: all neutrals and the accent come from Blitz's CSS vars with the purple values as fallbacks.
-- Dense Operate-mode UI: 11-13px Segoe UI, 8px row padding, 310px popover.
+- Dense Operate-mode UI: 11-13px Segoe UI, 8px row padding, 320px popover.
 - Tonal layering + hairline `shade5` borders; one strong drop shadow per floating layer.
 - Single accent; fixed semantic status colours.
 
@@ -185,7 +185,7 @@ One saturated lilac over a ramp of near-black violet neutrals; status colours si
 
 ## Layout
 
-Floating overlays positioned with `position: fixed` next to their anchor (8px below, flipped above when it would overflow, clamped 10px from the edges). Popover widths are fixed (dashboard 310px, themes 356px, health 470px) with `max-width: calc(100vw - 20px)`. Content stacks vertically: head row (title + meta, space-between), optional card, a 2-column stat grid (8px gap), then full-width toggle rows separated by top hairlines (8px vertical padding), then a footer row of link buttons. Spacing steps are 4/6/8/10/14px.
+Floating overlays positioned with `position: fixed` next to their anchor (8px below, flipped above when it would overflow, clamped 10px from the edges). Popover widths are fixed (dashboard 320px, themes 356px, health 470px) with `max-width: calc(100vw - 20px)`. The settings popover stacks: head row (title + version badge left, `Full` / `Ads only` mode switch right), header-folded counters line (`blocked · promos · filters`), conditional update card when an update is available/installing/errored, a 3-way segmented tab bar (`Core` / `League` / `System`), tab content (toggle rows, 2-column quick tiles, inline `TOP–SUP` role chips, or inset cards), and a pinned quiet footer for version meta + manual update check when idle/current. Spacing steps are 4/6/8/10/14px.
 
 ## Elevation & Depth
 
@@ -208,7 +208,11 @@ Soft, small radii scaled to element size: 5-6px for split buttons and the versio
 - **Pill tag:** a mode flag inside the pill after the version: 9px/800 uppercase, 0.04em tracking, lilac 0.2 fill, lilac text, 4px radius, 1px 4px padding. Used for "Ads only". Decorative to screen readers; the pill's accessible name carries the state.
 
 ### Popover
-- `shade6` at 0.98, 12px radius, 14px padding, hairline border, popover shadow. Opens on click, closes on outside click or Escape. Head row: title with lilac version badge, shade2 meta on the right.
+- `shade6` at 0.98, 12px radius, 12px 14px scroll-body padding, hairline border, popover shadow. Opens on click, closes on outside click or Escape. Settings popover (`320px`) uses a head row (title + lilac version badge left, `Full` / `Ads only` segmented mode switch right), header-folded tabular counters, a 3-way segmented tab bar (`Core` / `League` / `System`), and a pinned `shade7` footer for idle/up-to-date update checks (promoting to the top update card only when actionable).
+
+### Quick tiles & inline role chips
+- **Quick tiles (League tab):** 2-column `shade7` buttons (`8px` radius, `7px 8px` padding, hairline border, 7px indicator dot right) for simple binary LCU toggles (`Auto-accept`, `Auto-requeue`, `Auto-mute`). Active = lilac 0.12 fill + lilac 0.65 border + lilac dot.
+- **Role chips (Auto-Hover):** 5 compact buttons (`TOP`, `JGL`, `MID`, `ADC`, `SUP`; `5px` radius, `2px 6px` padding, 10px/700) directly under Auto-Hover. Configured roles highlight in lilac 0.14 fill with the champion name; clicking any chip opens the in-popover Auto-Hover sheet directly on that role.
 
 ### Popover dialog
 - A confirm step that lives inside the popover, never a page-level modal. A `shade9` 0.72 scrim covers the popover (12px radius) and the dialog is pinned to its bottom edge (10px inset), next to the footer control that opened it. Dialog: `shade6`, 10px radius, 12px padding, 1px lilac 0.6 border, small-float shadow. Title 13px/700, a lead line in shade2, a dotted list (5px shade2 dots, 11.5px items, shade2 detail after a middot), a "Still on:" line with the label in live green, then Cancel (secondary) and a named primary action, right-aligned. Fades in over 140ms (none under reduced motion).

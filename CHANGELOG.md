@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.1] - 2026-12-08
+
+### Changed
+
+- **Streamlined BB settings popover:** Reorganized the settings popover (`320px`) into three segmented tabs (**Core**, **League**, and **System**) with a header `Full` / `Ads only` mode switch and header-folded request/promo counters to eliminate scrolling.
+- **Smart update banner & pinned footer:** Tucked idle and up-to-date update checks into a quiet pinned footer bar, surfacing the full top update banner only when an update is available, installing, or failed.
+- **Compact League quick tiles & inline Auto-Hover role chips:** Replaced verbose LCU rows with a 2-column quick-toggle grid (`Auto-accept`, `Auto-requeue`, `Auto-mute`), clickable inline `TOP`–`SUP` role chips under Auto-Hover that jump directly to that role in the champion sheet, and cleaner labels without `(2999)` port jargon.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.10.0] - 2026-12-08
 
 ### Added

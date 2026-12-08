@@ -13,6 +13,30 @@
 
 Verified on Blitz 3.0.35.452 for Windows x64.
 
+## [1.10.3] - 2026-12-08
+
+### Added
+
+- **Animated 1s theme fade transitions:** Switching themes (including Dynamic Region Auto-Theme changes) now smoothly crossfades colours, borders, icons, and shadows over `1s`, interruptible on rapid switches and skipped when `prefers-reduced-motion` is enabled.
+
+### Changed
+
+- **Champ Select hover region matching:** Dynamic Region Auto-Theme now tracks active champion hovers during your pick turn (as well as declared pick intent, locked picks, and swaps) with faster Champ Select polling (`500ms`), so themes fade live as you hover champions.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
+## [1.10.2] - 2026-12-08
+
+### Removed
+
+- **Accent Studio:** Removed the custom accent hue and saturation sliders (and the Region wins / Keep accent priority switch) from the Theme Picker, leaving just the built-in themes and the **Auto-match champion region** toggle.
+
+### Changed
+
+- **Roomier Theme Picker grid:** Expanded the built-in themes list height now that Accent Studio is gone, so more themes are visible without scrolling.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.10.1] - 2026-12-08
 
 ### Changed

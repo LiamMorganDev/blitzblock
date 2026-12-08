@@ -1477,7 +1477,7 @@ internal static class BlitzBlockInsightsUi
             "        '</div>' +\n" +
             "        '<div class=\"bb-sc-canvas-wrap\"><canvas id=\"bb-sc-canvas\" width=\"1200\" height=\"675\" aria-label=\"Season Card Preview\"></canvas></div>' +\n" +
             "        '<div class=\"bb-sc-foot\">' +\n" +
-            "          '<span class=\"bb-sc-status\" id=\"bb-sc-status\" aria-live=\"polite\">Matches active BlitzBlock theme &amp; accent \u00B7 100% local</span>' +\n" +
+            "          '<span class=\"bb-sc-status\" id=\"bb-sc-status\" aria-live=\"polite\">Matches active BlitzBlock theme \u00B7 100% local</span>' +\n" +
             "          '<div class=\"bb-enc-grp\">' +\n" +
             "            '<button type=\"button\" class=\"bb-btn-sec\" id=\"bb-sc-copy\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>Copy PNG</button>' +\n" +
             "            '<button type=\"button\" class=\"bb-btn-pri\" id=\"bb-sc-download\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>Download PNG</button>' +\n" +

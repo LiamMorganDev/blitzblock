@@ -225,31 +225,20 @@ if (-not $allowUrl.Invoke($null, [object[]]@('https://www.op.gg/summoners/euw/Fa
 if ($allowUrl.Invoke($null, [object[]]@('https://evil.example/phish'))) { throw 'Disallowed external host was accepted.' }
 if ($allowUrl.Invoke($null, [object[]]@('http://op.gg/x'))) { throw 'Non-HTTPS external URL was accepted.' }
 
-# New settings round-trip (Parse/ToJson), Clone deep-copy, and normalization clamping.
+# New settings round-trip (Parse/ToJson) and Clone deep-copy.
 $parseSettings = $settingsType.GetMethod('Parse', $flags)
 $toJsonSettings = $settingsType.GetMethod('ToJson', $inst)
 $cloneSettings = $settingsType.GetMethod('Clone', $inst)
-$normHue = $settingsType.GetMethod('NormalizeHue', $flags)
-$normSat = $settingsType.GetMethod('NormalizeSat', $flags)
-
-if ($normHue.Invoke($null, [object[]]@(-42)) -ne -1) { throw 'NormalizeHue did not clamp negative hue to -1.' }
-if ($normHue.Invoke($null, [object[]]@(0)) -ne 0) { throw 'NormalizeHue rejected 0.' }
-if ($normHue.Invoke($null, [object[]]@(359)) -ne 359) { throw 'NormalizeHue rejected 359.' }
-if ($normHue.Invoke($null, [object[]]@(500)) -ne 359) { throw 'NormalizeHue did not clamp >359 to 359.' }
-if ($normSat.Invoke($null, [object[]]@(10)) -ne 25) { throw 'NormalizeSat did not clamp <25 to 25.' }
-if ($normSat.Invoke($null, [object[]]@(140)) -ne 100) { throw 'NormalizeSat did not clamp >100 to 100.' }
 
 $defaultsNew = $parseSettings.Invoke($null, [object[]]@('{}'))
 if ($settingsType.GetProperty('LcuAutoMuteInGame', $inst).GetValue($defaultsNew)) { throw 'LcuAutoMuteInGame should default to false.' }
 if ($settingsType.GetProperty('LcuAutoHover', $inst).GetValue($defaultsNew)) { throw 'LcuAutoHover should default to false.' }
 if ($settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($defaultsNew)) { throw 'LcuAutoRequeue should default to false.' }
-if ($settingsType.GetProperty('CustomAccentHue', $inst).GetValue($defaultsNew) -ne -1) { throw 'CustomAccentHue should default to -1.' }
-if ($settingsType.GetProperty('CustomAccentSat', $inst).GetValue($defaultsNew) -ne 100) { throw 'CustomAccentSat should default to 100.' }
 if ($settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($defaultsNew)) { throw 'AutoRegionTheme should default to false.' }
-if (-not $settingsType.GetProperty('RegionThemeWinsAccent', $inst).GetValue($defaultsNew)) { throw 'RegionThemeWinsAccent should default to true.' }
 if ($settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($defaultsNew).Count -ne 0) { throw 'LcuHoverChamps should default to empty.' }
 
 $longName = 'A' * 60
+# Also verify legacy customAccentHue/Sat and regionThemeWinsAccent keys are ignored cleanly.
 $rawNewJson = '{"lcuAutoMuteInGame":true,"lcuAutoHover":true,"lcuAutoRequeue":true,"customAccentHue":420,"customAccentSat":10,"autoRegionTheme":true,"regionThemeWinsAccent":false,"lcuHoverChamps":{"top":"Garen","jungle":"Lee Sin","middle":"Ahri<script>","bottom":"Kai''Sa","utility":"' + $longName + '","invalid":"Teemo"}}'
 $parsedNew = $parseSettings.Invoke($null, [object[]]@([string]$rawNewJson))
 $roundTripJson = [string]$toJsonSettings.Invoke($parsedNew, @())
@@ -258,10 +247,7 @@ $reParsed = $parseSettings.Invoke($null, [object[]]@([string]$roundTripJson))
 if (-not $settingsType.GetProperty('LcuAutoMuteInGame', $inst).GetValue($reParsed)) { throw 'LcuAutoMuteInGame did not round-trip.' }
 if (-not $settingsType.GetProperty('LcuAutoHover', $inst).GetValue($reParsed)) { throw 'LcuAutoHover did not round-trip.' }
 if (-not $settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($reParsed)) { throw 'LcuAutoRequeue did not round-trip.' }
-if ($settingsType.GetProperty('CustomAccentHue', $inst).GetValue($reParsed) -ne 359) { throw 'CustomAccentHue did not clamp and round-trip.' }
-if ($settingsType.GetProperty('CustomAccentSat', $inst).GetValue($reParsed) -ne 25) { throw 'CustomAccentSat did not clamp and round-trip.' }
 if (-not $settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($reParsed)) { throw 'AutoRegionTheme did not round-trip.' }
-if ($settingsType.GetProperty('RegionThemeWinsAccent', $inst).GetValue($reParsed)) { throw 'RegionThemeWinsAccent=false did not round-trip.' }
 $hoverMap = $settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($reParsed)
 if ($hoverMap['TOP'] -ne 'Garen' -or $hoverMap['JGL'] -ne 'Lee Sin' -or $hoverMap['ADC'] -ne "Kai'Sa" -or $hoverMap['MID'] -ne 'Ahriscript' -or $hoverMap['SUP'].Length -ne 40 -or $hoverMap.ContainsKey('invalid') -or $hoverMap.Count -ne 5) {
     throw 'LcuHoverChamps normalization/round-trip failed.'
@@ -425,33 +411,41 @@ try {
     if (Test-Path -LiteralPath $pngRoot) { Remove-Item -LiteralPath $pngRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
-# BuildStateJson precedence: autoRegionTheme + regionThemeWinsAccent (true vs false) + customAccentHue + adOnly.
+# BuildStateJson precedence: autoRegionTheme + adOnly.
 $stateMethod2 = $uiType.GetMethods($flags) | Where-Object { $_.Name -eq 'BuildStateJson' -and $_.GetParameters().Count -eq 8 }
 $leagueRegion = New-Object 'System.Collections.Generic.Dictionary[string,object]'
 $leagueRegion['activeRegionTheme'] = 'hextech'
 
-$cfgPrec = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":true,"adOnly":false}'))
-$stWin = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgPrec, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
-if ($stWin.effectiveTheme -ne 'hextech' -or -not $stWin.themeCss -or $stWin.accentCss -ne '') {
-    throw 'BuildStateJson should let region theme win accent when autoRegionTheme=true and regionThemeWinsAccent=true.'
+$cfgOn = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":true,"adOnly":false}'))
+$stOn = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgOn, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
+if ($stOn.effectiveTheme -ne 'hextech' -or -not $stOn.themeCss) {
+    throw 'BuildStateJson should use region theme when autoRegionTheme=true.'
 }
 
-$cfgPin = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":false,"adOnly":false}'))
-$stPin = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgPin, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
-if ($stPin.effectiveTheme -ne 'hextech' -or -not $stPin.themeCss -or $stPin.accentCss -notlike '*210deg 80%*') {
-    throw 'BuildStateJson should keep custom accent pinned when regionThemeWinsAccent=false.'
-}
-
-$cfgOff = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":false,"regionThemeWinsAccent":true,"adOnly":false}'))
+$cfgOff = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":false,"adOnly":false}'))
 $stOff = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgOff, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
-if ($stOff.effectiveTheme -ne 'blitzblock' -or $stOff.accentCss -notlike '*210deg 80%*') {
-    throw 'BuildStateJson should use base theme + custom accent when autoRegionTheme=false.'
+if ($stOff.effectiveTheme -ne 'blitzblock' -or -not $stOff.themeCss) {
+    throw 'BuildStateJson should use base theme when autoRegionTheme=false.'
 }
 
-$cfgAd = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":false,"adOnly":true}'))
+$cfgAd = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":true,"adOnly":true}'))
 $stAd = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgAd, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
-if ($stAd.effectiveTheme -ne 'blitzblock' -or $stAd.themeCss -ne '' -or $stAd.accentCss -ne '') {
-    throw 'BuildStateJson should suppress region theme and custom accent when adOnly=true.'
+if ($stAd.effectiveTheme -ne 'blitzblock' -or $stAd.themeCss -ne '') {
+    throw 'BuildStateJson should suppress region theme when adOnly=true.'
+}
+
+# ResolveChampSelectChampId: active pick hover > locked/traded myTeam champ > completed pick action > declared intent.
+$resolveCsChamp = $leagueType.GetMethod('ResolveChampSelectChampId', $flags)
+if ($resolveCsChamp.Invoke($null, [object[]]@(122, 0, 0, 103)) -ne 122) { throw 'Active pick hover should override stale pick intent.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(122, 0, 0, 0)) -ne 122) { throw 'Active pick hover should resolve without prior intent.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 99, 122, 103)) -ne 99) { throw 'Locked/traded myTeam champ should win once pick action is completed.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 122, 103)) -ne 122) { throw 'Completed pick action should act as fallback when myTeam.championId lags.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 103)) -ne 103) { throw 'Declared pick intent should resolve during planning/waiting.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 0)) -ne 0) { throw 'Empty champ select state should resolve to 0.' }
+
+$uiCss = [string]$uiType.GetMethod('BrandingAndUiCss', $flags).Invoke($null, @())
+if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*html.bb-theme-fading*' -or $uiCss -notlike '*transition-duration: 1s*') {
+    throw 'BrandingAndUiCss missing reduced-motion-guarded 1s theme fade transition rule.'
 }
 
 'Launch cleanup checks passed.'

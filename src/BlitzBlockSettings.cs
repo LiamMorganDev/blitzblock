@@ -47,10 +47,7 @@ internal sealed class BlitzBlockSettings
     internal bool LcuAutoHover { get; set; }
     internal Dictionary<string, string> LcuHoverChamps { get; set; }
     internal bool LcuAutoRequeue { get; set; }
-    internal int CustomAccentHue { get; set; }
-    internal int CustomAccentSat { get; set; }
     internal bool AutoRegionTheme { get; set; }
-    internal bool RegionThemeWinsAccent { get; set; }
 
     internal BlitzBlockSettings()
     {
@@ -68,10 +65,7 @@ internal sealed class BlitzBlockSettings
         LcuAutoHover = false;
         LcuHoverChamps = new Dictionary<string, string>(StringComparer.Ordinal);
         LcuAutoRequeue = false;
-        CustomAccentHue = -1;
-        CustomAccentSat = 100;
         AutoRegionTheme = false;
-        RegionThemeWinsAccent = true;
     }
 
     internal static string NormalizeTheme(string theme)
@@ -86,20 +80,6 @@ internal sealed class BlitzBlockSettings
         if (String.IsNullOrWhiteSpace(site)) return DefaultExternalSite;
         string trimmed = site.Trim().ToLowerInvariant();
         return ValidSites.Contains(trimmed) ? trimmed : DefaultExternalSite;
-    }
-
-    internal static int NormalizeHue(int hue)
-    {
-        if (hue < 0) return -1;
-        if (hue > 359) return 359;
-        return hue;
-    }
-
-    internal static int NormalizeSat(int sat)
-    {
-        if (sat < 25) return 25;
-        if (sat > 100) return 100;
-        return sat;
     }
 
     internal static string NormalizeHoverChampName(string raw)
@@ -156,10 +136,7 @@ internal sealed class BlitzBlockSettings
             LcuAutoHover = LcuAutoHover,
             LcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
             LcuAutoRequeue = LcuAutoRequeue,
-            CustomAccentHue = NormalizeHue(CustomAccentHue),
-            CustomAccentSat = NormalizeSat(CustomAccentSat),
-            AutoRegionTheme = AutoRegionTheme,
-            RegionThemeWinsAccent = RegionThemeWinsAccent
+            AutoRegionTheme = AutoRegionTheme
         };
     }
 
@@ -201,10 +178,7 @@ internal sealed class BlitzBlockSettings
             LcuAutoHover = raw.lcuAutoHover.HasValue ? raw.lcuAutoHover.Value : false,
             LcuHoverChamps = NormalizeHoverChamps(raw.lcuHoverChamps),
             LcuAutoRequeue = raw.lcuAutoRequeue.HasValue ? raw.lcuAutoRequeue.Value : false,
-            CustomAccentHue = raw.customAccentHue.HasValue ? NormalizeHue(raw.customAccentHue.Value) : -1,
-            CustomAccentSat = raw.customAccentSat.HasValue ? NormalizeSat(raw.customAccentSat.Value) : 100,
-            AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false,
-            RegionThemeWinsAccent = raw.regionThemeWinsAccent.HasValue ? raw.regionThemeWinsAccent.Value : true
+            AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false
         };
     }
 
@@ -226,10 +200,7 @@ internal sealed class BlitzBlockSettings
             lcuAutoHover = LcuAutoHover,
             lcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
             lcuAutoRequeue = LcuAutoRequeue,
-            customAccentHue = NormalizeHue(CustomAccentHue),
-            customAccentSat = NormalizeSat(CustomAccentSat),
-            autoRegionTheme = AutoRegionTheme,
-            regionThemeWinsAccent = RegionThemeWinsAccent
+            autoRegionTheme = AutoRegionTheme
         };
         return new JavaScriptSerializer().Serialize(payload);
     }
@@ -294,9 +265,6 @@ internal sealed class BlitzBlockSettings
         public bool? lcuAutoHover { get; set; }
         public Dictionary<string, string> lcuHoverChamps { get; set; }
         public bool? lcuAutoRequeue { get; set; }
-        public int? customAccentHue { get; set; }
-        public int? customAccentSat { get; set; }
         public bool? autoRegionTheme { get; set; }
-        public bool? regionThemeWinsAccent { get; set; }
     }
 }

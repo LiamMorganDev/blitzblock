@@ -153,26 +153,6 @@ internal static class BlitzBlockUi
         return sb.ToString();
     }
 
-    internal static string AccentCss(int hue, int sat)
-    {
-        int h = BlitzBlockSettings.NormalizeHue(hue);
-        if (h < 0) return "";
-        int s = BlitzBlockSettings.NormalizeSat(sat);
-        string p = h + "deg " + s + "% 74%";
-        string ph = h + "deg " + s + "% 82%";
-        var sb = new System.Text.StringBuilder();
-        sb.Append(":root, body, body[class*=\"theme-\"] {\n");
-        sb.Append("  --primary-hsl: ").Append(p).Append(" !important;\n");
-        sb.Append("  --primary-hsl-hover: ").Append(ph).Append(" !important;\n");
-        sb.Append("  --primary: hsl(").Append(p).Append(") !important;\n");
-        sb.Append("  --primary-hover: hsl(").Append(ph).Append(") !important;\n");
-        sb.Append("  --primary-15: hsla(").Append(p).Append(" / 0.15) !important;\n");
-        sb.Append("  --primary-25: hsla(").Append(p).Append(" / 0.25) !important;\n");
-        sb.Append("  --primary-50: hsla(").Append(p).Append(" / 0.50) !important;\n");
-        sb.Append("}\n");
-        return sb.ToString();
-    }
-
     internal static string BrandingAndUiCss()
     {
         return
@@ -299,7 +279,7 @@ internal static class BlitzBlockUi
             ".bb-pop-scroll::-webkit-scrollbar-thumb:hover, #bb-theme-pop::-webkit-scrollbar-thumb:hover, .bb-hover-list::-webkit-scrollbar-thumb:hover { background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.85); }\n" +
             ".bb-pop-scroll::-webkit-scrollbar-button, #bb-theme-pop::-webkit-scrollbar-button, .bb-hover-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }\n" +
             "#bb-theme-pop { width: 356px; max-height: calc(100vh - 70px); overflow-y: auto; }\n" +
-            ".bb-ver-pill:focus-visible, .bb-theme-trigger:focus-visible, .bb-link-btn:focus-visible, .bb-theme-card:focus-visible, .bb-icon-btn:focus-visible, .bb-seg button:focus-visible, .bb-tabs button:focus-visible, .bb-mode-seg button:focus-visible, .bb-mini-tile:focus-visible, .bb-role-chip:focus-visible, .bb-hover-role:focus-visible, .bb-hover-item:focus-visible, .bb-hover-search:focus-visible, .bb-cs-pill:focus-visible, .bb-hue-slider:focus-visible, .bb-sat-slider:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
+            ".bb-ver-pill:focus-visible, .bb-theme-trigger:focus-visible, .bb-link-btn:focus-visible, .bb-theme-card:focus-visible, .bb-icon-btn:focus-visible, .bb-seg button:focus-visible, .bb-tabs button:focus-visible, .bb-mode-seg button:focus-visible, .bb-mini-tile:focus-visible, .bb-role-chip:focus-visible, .bb-hover-role:focus-visible, .bb-hover-item:focus-visible, .bb-hover-search:focus-visible, .bb-cs-pill:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
             ".bb-ico { width: 13px; height: 13px; display: inline-block; vertical-align: middle; flex-shrink: 0; }\n" +
             ".bb-icon-btn {\n" +
             "  display: inline-flex; align-items: center; justify-content: center; gap: 3px;\n" +
@@ -543,42 +523,15 @@ internal static class BlitzBlockUi
             "@keyframes bb-upd-spin { to { transform: rotate(360deg); } }\n" +
             "@keyframes bb-upd-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }\n" +
             "@media (prefers-reduced-motion: reduce) { .bb-upd-spin { animation: none; } .bb-upd-bar i { animation: none; width: 100%; } }\n" +
-            /* Theme Picker 1A: 2-Column Visual Mini-Cards + Region Auto-Theme (D8-A) + Accent Studio (D7-D) */
+            /* Theme Picker 1A: 2-Column Visual Mini-Cards + Region Auto-Theme (D8-A) */
             ".bb-region-card { margin-bottom: 9px; }\n" +
             ".bb-region-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n" +
             ".bb-region-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; flex-wrap: wrap; }\n" +
             ".bb-region-sub { font-size: 10.5px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); margin-top: 1px; }\n" +
-            ".bb-accent-studio { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }\n" +
-            ".bb-accent-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }\n" +
-            ".bb-accent-head-r { display: inline-flex; align-items: center; gap: 7px; }\n" +
-            ".bb-accent-preview-pill { pointer-events: none !important; font-size: 10px !important; padding: 1px 6px !important; margin-left: 0 !important; }\n" +
-            ".bb-slider-lbl { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }\n" +
-            ".bb-hue-slider {\n" +
-            "  -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; cursor: pointer;\n" +
-            "  background: linear-gradient(90deg, hsl(0 90% 66%), hsl(45 90% 62%), hsl(90 80% 56%), hsl(150 75% 52%), hsl(195 90% 58%), hsl(240 90% 72%), hsl(280 95% 74%), hsl(330 90% 68%), hsl(360 90% 66%));\n" +
-            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
-            "}\n" +
-            ".bb-hue-slider::-webkit-slider-thumb {\n" +
-            "  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;\n" +
-            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
-            "  border: 2px solid hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
-            "  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);\n" +
-            "}\n" +
-            ".bb-sat-slider {\n" +
-            "  -webkit-appearance: none; appearance: none; width: 100%; height: 7px; border-radius: 999px; cursor: pointer;\n" +
-            "  background: linear-gradient(90deg, hsla(var(--shade3-hsl, 260deg 14% 48%) / 1), hsla(var(--primary-hsl, 266deg 100% 79%) / 1));\n" +
-            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
-            "}\n" +
-            ".bb-sat-slider::-webkit-slider-thumb {\n" +
-            "  -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;\n" +
-            "  background: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
-            "  border: 2px solid hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
-            "  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);\n" +
-            "}\n" +
             ".bb-link-btn[disabled] { opacity: 0.4; cursor: default; text-decoration: none; }\n" +
             ".bb-theme-grid {\n" +
             "  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;\n" +
-            "  max-height: 256px; overflow-y: auto; padding-right: 6px;\n" +
+            "  max-height: 360px; overflow-y: auto; padding-right: 6px;\n" +
             "}\n" +
             ".bb-theme-grid::-webkit-scrollbar { width: 6px; }\n" +
             ".bb-theme-grid::-webkit-scrollbar-track { background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 0.5); border-radius: 999px; }\n" +
@@ -882,6 +835,14 @@ internal static class BlitzBlockUi
             "  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);\n" +
             "}\n" +
             ".bb-cs-pill:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9); }\n" +
+            "@media (prefers-reduced-motion: no-preference) {\n" +
+            "  html.bb-theme-fading, html.bb-theme-fading *, html.bb-theme-fading *::before, html.bb-theme-fading *::after {\n" +
+            "    transition-property: background-color, color, border-color, outline-color, text-decoration-color, fill, stroke, stop-color, box-shadow !important;\n" +
+            "    transition-duration: 1s !important;\n" +
+            "    transition-timing-function: ease-in-out !important;\n" +
+            "    transition-delay: 0s !important;\n" +
+            "  }\n" +
+            "}\n" +
             "@media (prefers-reduced-motion: reduce) { .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
             BlitzBlockEncountersUi.Css() +
             BlitzBlockInsightsUi.Css();
@@ -911,14 +872,8 @@ internal static class BlitzBlockUi
         map["lcuAutoHover"] = settings != null && settings.LcuAutoHover;
         map["lcuHoverChamps"] = (settings != null && settings.LcuHoverChamps != null) ? settings.LcuHoverChamps : new Dictionary<string, string>();
         map["lcuAutoRequeue"] = settings != null && settings.LcuAutoRequeue;
-        int customAccentHue = settings == null ? -1 : BlitzBlockSettings.NormalizeHue(settings.CustomAccentHue);
-        int customAccentSat = settings == null ? 100 : BlitzBlockSettings.NormalizeSat(settings.CustomAccentSat);
         bool autoRegionTheme = settings != null && settings.AutoRegionTheme;
-        bool regionThemeWinsAccent = settings == null || settings.RegionThemeWinsAccent;
-        map["customAccentHue"] = customAccentHue;
-        map["customAccentSat"] = customAccentSat;
         map["autoRegionTheme"] = autoRegionTheme;
-        map["regionThemeWinsAccent"] = regionThemeWinsAccent;
         string activeRegionTheme = "";
         object rtObj;
         if (league != null && league.TryGetValue("activeRegionTheme", out rtObj) && rtObj != null)
@@ -931,8 +886,6 @@ internal static class BlitzBlockUi
         map["update"] = update ?? new Dictionary<string, object>();
         map["filterCss"] = filterCss ?? "";
         map["themeCss"] = adOnly ? "" : ThemeCss(effectiveTheme);
-        bool suppressAccent = adOnly || (autoRegionTheme && !String.IsNullOrEmpty(activeRegionTheme) && regionThemeWinsAccent);
-        map["accentCss"] = suppressAccent ? "" : AccentCss(customAccentHue, customAccentSat);
         map["customCss"] = adOnly ? "" : (customCss ?? "");
         return new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Serialize(map);
     }
@@ -946,22 +899,22 @@ internal static class BlitzBlockUi
             "  const INITIAL = " + initialStateJson + ";\n" +
             "  if (window.__blitzBlockSync) { window.__blitzBlockSync(INITIAL); return; }\n" +
             "  const THEMES = [\n" +
-            "    { id: 'blitz', name: 'Default Blitz', sub: 'Original Blitz dark', bg: '#0f1117', surface: '#1b1f2b', border: '#282d3b', accent: '#f5003d', hue: 345, sat: 100 },\n" +
-            "    { id: 'blitzblock', name: 'BlitzBlock', tag: 'Default', sub: 'Deep royal purple', bg: '#120e1e', surface: '#1f1833', border: '#32284d', accent: '#c296ff', hue: 266, sat: 100 },\n" +
-            "    { id: 'dracula', name: 'Ionia Blossom', sub: 'Sakura twilight & spirit pink', bg: '#180b17', barBg: 'linear-gradient(125deg, #180b17 55%, #3d1c35 100%)', surface: '#321b2e', border: '#4d2d47', accent: '#f88cb3', hue: 338, sat: 88 },\n" +
-            "    { id: 'emerald', name: 'Shadow Isles', sub: 'Black Mist & spectral teal', bg: '#080f12', barBg: 'linear-gradient(180deg, #080f12 45%, #123331 100%)', surface: '#17262b', border: '#263b40', accent: '#28e2c6', hue: 171, sat: 76 },\n" +
-            "    { id: 'oled', name: 'The Void', sub: 'True #000 abyss & Void violet', bg: '#000000', barBg: 'linear-gradient(125deg, #000000 68%, #281034 100%)', surface: '#170f1a', border: '#34203c', accent: '#e36af6', hue: 292, sat: 88 },\n" +
-            "    { id: 'hextech', name: 'Piltover Hextech', sub: 'Hextech navy, brass & gold', bg: '#030c16', barBg: 'linear-gradient(125deg, #061b26 0%, #030c16 62%, #292011 100%)', surface: '#0e2234', border: '#584728', accent: '#d5aa4d', hue: 41, sat: 62 },\n" +
-            "    { id: 'zaun', name: 'Zaun Chemtech', isNew: true, sub: 'Undercity soot & chem-green', bg: '#0a0f0e', barBg: 'linear-gradient(125deg, #122714 0%, #0a0f0e 65%, #1e1326 100%)', surface: '#19241f', border: '#2c3f35', accent: '#60ea3e', hue: 108, sat: 80 },\n" +
-            "    { id: 'nord', name: 'Freljord Frost', sub: 'Glacial navy & True Ice', bg: '#09111a', barBg: 'linear-gradient(180deg, #143248 0%, #09111a 100%)', surface: '#182635', border: '#274053', accent: '#68d2f8', hue: 196, sat: 91 },\n" +
-            "    { id: 'crimson', name: 'Noxus Crimson', sub: 'Bastion iron & blood crimson', bg: '#0f0b0a', barBg: 'linear-gradient(125deg, #2d1211 0%, #0f0b0a 72%)', surface: '#261e1c', border: '#42312e', accent: '#ee574f', hue: 3, sat: 82 },\n" +
-            "    { id: 'amber', name: 'Targon Sunset', sub: 'Lunari cosmos & Solari amber', bg: '#0b0916', barBg: 'linear-gradient(125deg, #331f10 0%, #14122b 62%, #221536 100%)', surface: '#1a1830', border: '#2f2c4e', accent: '#fba441', hue: 32, sat: 96 },\n" +
-            "    { id: 'mocha', name: 'Demacia Twilight', sub: 'Royal sapphire & petricite', bg: '#090d1b', barBg: 'linear-gradient(125deg, #282419 0%, #0d162c 60%, #15294c 100%)', surface: '#161f36', border: '#524932', accent: '#649af7', hue: 218, sat: 90 },\n" +
-            "    { id: 'shurima', name: 'Shurima Sun Disc', isNew: true, sub: 'Sandstone dusk & Sun Disc gold', bg: '#120c07', barBg: 'linear-gradient(125deg, #36280f 0%, #120c07 70%)', surface: '#2d2115', border: '#534027', accent: '#f7d13b', hue: 48, sat: 92 },\n" +
-            "    { id: 'bilgewater', name: 'Bilgewater Harbor', isNew: true, sub: 'Harbor slate & hull copper', bg: '#0a1014', barBg: 'linear-gradient(125deg, #2d1912 0%, #0a1014 58%, #10242c 100%)', surface: '#19242a', border: '#2c3d44', accent: '#e87045', hue: 16, sat: 78 },\n" +
-            "    { id: 'ixtal', name: 'Ixtal Arcology', isNew: true, sub: 'Rainforest canopy & jade', bg: '#07120d', barBg: 'linear-gradient(125deg, #07120d 45%, #123624 100%)', surface: '#152d21', border: '#274938', accent: '#38dc84', hue: 148, sat: 70 },\n" +
-            "    { id: 'bandle', name: 'Bandle City', isNew: true, sub: 'Fey twilight & Bandle gold', bg: '#110a15', barBg: 'linear-gradient(125deg, #2b1429 0%, #110a15 55%, #232a12 100%)', surface: '#251a2e', border: '#3e2d4d', accent: '#bfe543', hue: 74, sat: 76 },\n" +
-            "    { id: 'runeterra', name: 'Runeterra', isNew: true, sub: 'Ancient slate & World Rune', bg: '#0b0d14', barBg: 'linear-gradient(180deg, #1b1e3d 0%, #0b0d14 100%)', surface: '#1b1f2c', border: '#2e3348', accent: '#8787f7', hue: 240, sat: 88 }\n" +
+            "    { id: 'blitz', name: 'Default Blitz', sub: 'Original Blitz dark', bg: '#0f1117', surface: '#1b1f2b', border: '#282d3b', accent: '#f5003d' },\n" +
+            "    { id: 'blitzblock', name: 'BlitzBlock', tag: 'Default', sub: 'Deep royal purple', bg: '#120e1e', surface: '#1f1833', border: '#32284d', accent: '#c296ff' },\n" +
+            "    { id: 'dracula', name: 'Ionia Blossom', sub: 'Sakura twilight & spirit pink', bg: '#180b17', barBg: 'linear-gradient(125deg, #180b17 55%, #3d1c35 100%)', surface: '#321b2e', border: '#4d2d47', accent: '#f88cb3' },\n" +
+            "    { id: 'emerald', name: 'Shadow Isles', sub: 'Black Mist & spectral teal', bg: '#080f12', barBg: 'linear-gradient(180deg, #080f12 45%, #123331 100%)', surface: '#17262b', border: '#263b40', accent: '#28e2c6' },\n" +
+            "    { id: 'oled', name: 'The Void', sub: 'True #000 abyss & Void violet', bg: '#000000', barBg: 'linear-gradient(125deg, #000000 68%, #281034 100%)', surface: '#170f1a', border: '#34203c', accent: '#e36af6' },\n" +
+            "    { id: 'hextech', name: 'Piltover Hextech', sub: 'Hextech navy, brass & gold', bg: '#030c16', barBg: 'linear-gradient(125deg, #061b26 0%, #030c16 62%, #292011 100%)', surface: '#0e2234', border: '#584728', accent: '#d5aa4d' },\n" +
+            "    { id: 'zaun', name: 'Zaun Chemtech', isNew: true, sub: 'Undercity soot & chem-green', bg: '#0a0f0e', barBg: 'linear-gradient(125deg, #122714 0%, #0a0f0e 65%, #1e1326 100%)', surface: '#19241f', border: '#2c3f35', accent: '#60ea3e' },\n" +
+            "    { id: 'nord', name: 'Freljord Frost', sub: 'Glacial navy & True Ice', bg: '#09111a', barBg: 'linear-gradient(180deg, #143248 0%, #09111a 100%)', surface: '#182635', border: '#274053', accent: '#68d2f8' },\n" +
+            "    { id: 'crimson', name: 'Noxus Crimson', sub: 'Bastion iron & blood crimson', bg: '#0f0b0a', barBg: 'linear-gradient(125deg, #2d1211 0%, #0f0b0a 72%)', surface: '#261e1c', border: '#42312e', accent: '#ee574f' },\n" +
+            "    { id: 'amber', name: 'Targon Sunset', sub: 'Lunari cosmos & Solari amber', bg: '#0b0916', barBg: 'linear-gradient(125deg, #331f10 0%, #14122b 62%, #221536 100%)', surface: '#1a1830', border: '#2f2c4e', accent: '#fba441' },\n" +
+            "    { id: 'mocha', name: 'Demacia Twilight', sub: 'Royal sapphire & petricite', bg: '#090d1b', barBg: 'linear-gradient(125deg, #282419 0%, #0d162c 60%, #15294c 100%)', surface: '#161f36', border: '#524932', accent: '#649af7' },\n" +
+            "    { id: 'shurima', name: 'Shurima Sun Disc', isNew: true, sub: 'Sandstone dusk & Sun Disc gold', bg: '#120c07', barBg: 'linear-gradient(125deg, #36280f 0%, #120c07 70%)', surface: '#2d2115', border: '#534027', accent: '#f7d13b' },\n" +
+            "    { id: 'bilgewater', name: 'Bilgewater Harbor', isNew: true, sub: 'Harbor slate & hull copper', bg: '#0a1014', barBg: 'linear-gradient(125deg, #2d1912 0%, #0a1014 58%, #10242c 100%)', surface: '#19242a', border: '#2c3d44', accent: '#e87045' },\n" +
+            "    { id: 'ixtal', name: 'Ixtal Arcology', isNew: true, sub: 'Rainforest canopy & jade', bg: '#07120d', barBg: 'linear-gradient(125deg, #07120d 45%, #123624 100%)', surface: '#152d21', border: '#274938', accent: '#38dc84' },\n" +
+            "    { id: 'bandle', name: 'Bandle City', isNew: true, sub: 'Fey twilight & Bandle gold', bg: '#110a15', barBg: 'linear-gradient(125deg, #2b1429 0%, #110a15 55%, #232a12 100%)', surface: '#251a2e', border: '#3e2d4d', accent: '#bfe543' },\n" +
+            "    { id: 'runeterra', name: 'Runeterra', isNew: true, sub: 'Ancient slate & World Rune', bg: '#0b0d14', barBg: 'linear-gradient(180deg, #1b1e3d 0%, #0b0d14 100%)', surface: '#1b1f2c', border: '#2e3348', accent: '#8787f7' }\n" +
             "  ];\n" +
             "  const HOVER_ROLES = ['TOP', 'JGL', 'MID', 'ADC', 'SUP'];\n" +
             "  const ICONS = {\n" +
@@ -983,7 +936,6 @@ internal static class BlitzBlockUi
             "  ];\n" +
             "  let healthOpen = false, liveDismissed = false, lolScanTimer = null, dashTab = 'core';\n" +
             "  let hoverSheetOpen = false, hoverDraft = {}, hoverRole = 'MID', hoverQuery = '', champRoster = [], rosterRequested = false;\n" +
-            "  let accentDraft = null;\n" +
             "  let csScope = 'direct', csWhisperCollapsed = false, csEnteredPhase = false;\n" +
             "  let lastPostGameSeq = 0, prevAutoRequeue = false, pgOpen = false, pgPinned = false, pgHovered = false, pgFocused = false, pgDismissedInit = false, pgRemainingMs = 18000, pgTimerId = null, pgLastTick = 0, pgRenderedSig = '';\n" +
             "  const sendAction = (action, value) => {\n" +
@@ -997,43 +949,34 @@ internal static class BlitzBlockUi
             "    if (el.textContent !== text) el.textContent = text;\n" +
             "    if (!el.isConnected && document.head) document.head.append(el);\n" +
             "  };\n" +
-            "  const buildAccentCss = (hue, sat) => {\n" +
-            "    const h = Number(hue);\n" +
-            "    if (!Number.isFinite(h) || h < 0) return '';\n" +
-            "    const ch = Math.max(0, Math.min(359, Math.round(h)));\n" +
-            "    const cs = Math.max(25, Math.min(100, Math.round(Number(sat) || 100)));\n" +
-            "    const p = ch + 'deg ' + cs + '% 74%';\n" +
-            "    const ph = ch + 'deg ' + cs + '% 82%';\n" +
-            "    return ':root, body, body[class*=\"theme-\"] {\\n' +\n" +
-            "      '  --primary-hsl: ' + p + ' !important;\\n' +\n" +
-            "      '  --primary-hsl-hover: ' + ph + ' !important;\\n' +\n" +
-            "      '  --primary: hsl(' + p + ') !important;\\n' +\n" +
-            "      '  --primary-hover: hsl(' + ph + ') !important;\\n' +\n" +
-            "      '  --primary-15: hsla(' + p + ' / 0.15) !important;\\n' +\n" +
-            "      '  --primary-25: hsla(' + p + ' / 0.25) !important;\\n' +\n" +
-            "      '  --primary-50: hsla(' + p + ' / 0.50) !important;\\n' +\n" +
-            "      '}\\n';\n" +
-            "  };\n" +
             "  const isRegionThemeActive = () => {\n" +
             "    const l = state.league || {};\n" +
             "    return !state.adOnly && !!state.autoRegionTheme && !!l.activeRegionTheme;\n" +
             "  };\n" +
-            "  const isAccentSuppressed = () => {\n" +
-            "    return !!state.adOnly || (isRegionThemeActive() && state.regionThemeWinsAccent !== false);\n" +
-            "  };\n" +
-            "  const computeEffectiveAccentCss = () => {\n" +
-            "    if (isAccentSuppressed()) return '';\n" +
-            "    if (accentDraft) return buildAccentCss(accentDraft.hue, accentDraft.sat);\n" +
-            "    const h = typeof state.customAccentHue === 'number' ? state.customAccentHue : -1;\n" +
-            "    if (h >= 0) return buildAccentCss(h, typeof state.customAccentSat === 'number' ? state.customAccentSat : 100);\n" +
-            "    return state.accentCss || '';\n" +
+            "  let themeAppliedOnce = false, lastThemeCss = '', themeFadeTimer = null;\n" +
+            "  const prefersReducedMotion = () => !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);\n" +
+            "  const startThemeFade = () => {\n" +
+            "    const rootEl = document.documentElement;\n" +
+            "    if (!rootEl || !rootEl.classList || prefersReducedMotion()) return;\n" +
+            "    if (!rootEl.classList.contains('bb-theme-fading')) {\n" +
+            "      rootEl.classList.add('bb-theme-fading');\n" +
+            "      void rootEl.offsetHeight;\n" +
+            "    }\n" +
+            "    if (themeFadeTimer) clearTimeout(themeFadeTimer);\n" +
+            "    themeFadeTimer = setTimeout(() => {\n" +
+            "      rootEl.classList.remove('bb-theme-fading');\n" +
+            "      themeFadeTimer = null;\n" +
+            "    }, 1050);\n" +
             "  };\n" +
             "  const applyStyles = () => {\n" +
             "    if (!document.head) return;\n" +
             "    setStyle('blitz-local-promo-filter', state.paused ? '' : (state.filterCss || ''));\n" +
             "    setStyle('blitzblock-ui-style', " + uiCssJson + ");\n" +
-            "    setStyle('blitzblock-theme-style', state.adOnly ? '' : (state.themeCss || ''));\n" +
-            "    setStyle('blitzblock-accent-style', state.adOnly ? '' : computeEffectiveAccentCss());\n" +
+            "    const nextThemeCss = state.adOnly ? '' : (state.themeCss || '');\n" +
+            "    if (themeAppliedOnce && nextThemeCss !== lastThemeCss) startThemeFade();\n" +
+            "    setStyle('blitzblock-theme-style', nextThemeCss);\n" +
+            "    lastThemeCss = nextThemeCss;\n" +
+            "    themeAppliedOnce = true;\n" +
             "    setStyle('blitzblock-custom-style', state.adOnly ? '' : (state.customCss || ''));\n" +
             "    if (document.body) document.body.classList.toggle('bb-ad-only', !!state.adOnly);\n" +
             "    if (document.title !== 'BlitzBlock') document.title = 'BlitzBlock';\n" +
@@ -1107,7 +1050,7 @@ internal static class BlitzBlockUi
             "  const setAdOnlyMode = (on) => {\n" +
             "    state.adOnly = !!on;\n" +
             "    if (state.adOnly) {\n" +
-            "      hoverSheetOpen = false; accentDraft = null; pgOpen = false; stopPgTimer();\n" +
+            "      hoverSheetOpen = false; pgOpen = false; stopPgTimer();\n" +
             "      const tp = document.getElementById('bb-theme-pop'); if (tp) tp.classList.remove('open');\n" +
             "      const em = document.getElementById('bb-ext-menu'); if (em) em.classList.remove('open');\n" +
             "      const igp = document.getElementById('bb-ig-enc-pop'); if (igp) igp.classList.remove('open');\n" +
@@ -1466,13 +1409,7 @@ internal static class BlitzBlockUi
             "    const l = state.league || {};\n" +
             "    const effId = state.effectiveTheme || (isRegionThemeActive() ? l.activeRegionTheme : state.theme) || state.theme;\n" +
             "    const active = THEMES.find(t => t.id === effId) || THEMES[1];\n" +
-            "    let acc = active.accent;\n" +
-            "    if (!isAccentSuppressed()) {\n" +
-            "      const h = accentDraft ? accentDraft.hue : (typeof state.customAccentHue === 'number' ? state.customAccentHue : -1);\n" +
-            "      const s = accentDraft ? accentDraft.sat : (typeof state.customAccentSat === 'number' ? state.customAccentSat : 100);\n" +
-            "      if (h >= 0) acc = 'hsl(' + h + 'deg ' + s + '% 74%)';\n" +
-            "    }\n" +
-            "    dot.style.background = 'conic-gradient(' + acc + ' 0 180deg, ' + active.surface + ' 180deg 360deg)';\n" +
+            "    dot.style.background = 'conic-gradient(' + active.accent + ' 0 180deg, ' + active.surface + ' 180deg 360deg)';\n" +
             "  };\n" +
             "  const renderThemePop = () => {\n" +
             "    let pop = document.getElementById('bb-theme-pop');\n" +
@@ -1480,22 +1417,14 @@ internal static class BlitzBlockUi
             "      pop = document.createElement('div'); pop.id = 'bb-theme-pop'; pop.className = 'bb-popover';\n" +
             "      document.body.append(pop);\n" +
             "    }\n" +
-            "    if (!pop || accentDraft) return;\n" +
+            "    if (!pop) return;\n" +
             "    const l = state.league || {};\n" +
             "    const regionOn = !!state.autoRegionTheme;\n" +
             "    const regionActive = isRegionThemeActive();\n" +
-            "    const regionWins = state.regionThemeWinsAccent !== false;\n" +
             "    const effId = state.effectiveTheme || (regionActive ? l.activeRegionTheme : state.theme) || state.theme;\n" +
-            "    const effTheme = THEMES.find(t => t.id === effId) || THEMES[1];\n" +
-            "    const hasCustom = typeof state.customAccentHue === 'number' && state.customAccentHue >= 0;\n" +
-            "    const curHue = hasCustom ? state.customAccentHue : effTheme.hue;\n" +
-            "    const curSat = hasCustom ? (typeof state.customAccentSat === 'number' ? state.customAccentSat : 100) : Math.max(25, effTheme.sat);\n" +
-            "    const suppressed = isAccentSuppressed();\n" +
-            "    const pillHsl = hasCustom ? (curHue + 'deg ' + curSat + '% 74%') : '';\n" +
-            "    const pillStyle = pillHsl ? ('color:hsl(' + pillHsl + ') !important;background:hsla(' + pillHsl + ' / 0.14) !important;border-color:hsla(' + pillHsl + ' / 0.38) !important;') : '';\n" +
             "    const regionSub = regionOn && l.activeRegionLabel\n" +
             "      ? (l.activeChamp ? esc(l.activeChamp) + ' \u2192 ' + esc(l.activeRegionLabel) : 'Active: ' + esc(l.activeRegionLabel))\n" +
-            "      : 'Switches theme in-game by champion lore';\n" +
+            "      : 'Switches theme on champ hover & in-game';\n" +
             "    const cards = THEMES.map(t => {\n" +
             "      const sel = t.id === state.theme;\n" +
             "      const isEffOverride = regionActive && t.id === effId && !sel;\n" +
@@ -1523,30 +1452,8 @@ internal static class BlitzBlockUi
             "          '</div>' +\n" +
             "          '<button type=\"button\" class=\"bb-switch ' + (regionOn ? 'on' : '') + '\" id=\"bb-sw-auto-region\" role=\"switch\" aria-checked=\"' + (regionOn ? 'true' : 'false') + '\" aria-label=\"Auto-match champion region\"></button>' +\n" +
             "        '</div>' +\n" +
-            "        (regionOn ? '<div class=\"bb-seg\" style=\"margin-top:7px\" role=\"group\" aria-label=\"Accent priority when region theme is active\">' +\n" +
-            "          '<button type=\"button\" class=\"' + (regionWins ? 'active' : '') + '\" data-reg-wins=\"true\">Region wins</button>' +\n" +
-            "          '<button type=\"button\" class=\"' + (!regionWins ? 'active' : '') + '\" data-reg-wins=\"false\">Keep accent</button>' +\n" +
-            "        '</div>' : '') +\n" +
             "      '</div>' +\n" +
             "      '<div class=\"bb-theme-grid\">' + cards + '</div>' +\n" +
-            "      '<div class=\"bb-inset bb-accent-studio\">' +\n" +
-            "        '<div class=\"bb-accent-head\">' +\n" +
-            "          '<strong style=\"font-size:11.5px\">Accent Studio</strong>' +\n" +
-            "          '<div class=\"bb-accent-head-r\">' +\n" +
-            "            '<span class=\"bb-ver-pill bb-accent-preview-pill\" id=\"bb-accent-preview-pill\" style=\"' + pillStyle + '\" aria-hidden=\"true\"><span class=\"bb-ver-dot\"></span>BB v' + esc(state.version) + '</span>' +\n" +
-            "            '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-accent-reset\"' + (!hasCustom ? ' disabled' : '') + '>Reset</button>' +\n" +
-            "          '</div>' +\n" +
-            "        '</div>' +\n" +
-            "        '<div>' +\n" +
-            "          '<div class=\"bb-slider-lbl\"><span class=\"bb-pop-muted\">Hue</span><span id=\"bb-accent-hue-val\">' + curHue + '\u00B0' + (!hasCustom ? ' \u00B7 theme' : '') + '</span></div>' +\n" +
-            "          '<input type=\"range\" class=\"bb-hue-slider\" id=\"bb-accent-hue\" min=\"0\" max=\"359\" value=\"' + curHue + '\" aria-label=\"Custom accent hue\" />' +\n" +
-            "        '</div>' +\n" +
-            "        '<div>' +\n" +
-            "          '<div class=\"bb-slider-lbl\"><span class=\"bb-pop-muted\">Saturation</span><span id=\"bb-accent-sat-val\">' + curSat + '%</span></div>' +\n" +
-            "          '<input type=\"range\" class=\"bb-sat-slider\" id=\"bb-accent-sat\" min=\"25\" max=\"100\" value=\"' + curSat + '\" style=\"background:linear-gradient(90deg, hsl(' + curHue + 'deg 25% 58%), hsl(' + curHue + 'deg 100% 74%))\" aria-label=\"Custom accent saturation\" />' +\n" +
-            "        '</div>' +\n" +
-            "        (suppressed && hasCustom ? '<div class=\"bb-pop-muted\" style=\"font-size:10px\">Paused while active region theme wins</div>' : '') +\n" +
-            "      '</div>' +\n" +
             "      '<div class=\"bb-pop-foot\">' +\n" +
             "        '<span class=\"bb-pop-muted\">custom.css \u00B7 watched</span>' +\n" +
             "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-edit-css\">Edit custom.css</button>' +\n" +
@@ -1556,67 +1463,10 @@ internal static class BlitzBlockUi
             "      applyStyles(); updateSwatchDot(); renderThemePop();\n" +
             "      sendAction('setAutoRegionTheme', state.autoRegionTheme);\n" +
             "    };\n" +
-            "    pop.querySelectorAll('[data-reg-wins]').forEach(btn => {\n" +
-            "      btn.onclick = () => {\n" +
-            "        state.regionThemeWinsAccent = btn.dataset.regWins === 'true';\n" +
-            "        applyStyles(); updateSwatchDot(); renderThemePop();\n" +
-            "        sendAction('setRegionThemeWinsAccent', state.regionThemeWinsAccent);\n" +
-            "      };\n" +
-            "    });\n" +
             "    pop.querySelectorAll('[data-bb-theme]').forEach(btn => {\n" +
             "      btn.onclick = () => { state.theme = btn.dataset.bbTheme; renderAll(); sendAction('setTheme', state.theme); };\n" +
             "    });\n" +
-            "    const hueEl = pop.querySelector('#bb-accent-hue');\n" +
-            "    const satEl = pop.querySelector('#bb-accent-sat');\n" +
-            "    const hueValEl = pop.querySelector('#bb-accent-hue-val');\n" +
-            "    const satValEl = pop.querySelector('#bb-accent-sat-val');\n" +
-            "    const prevPill = pop.querySelector('#bb-accent-preview-pill');\n" +
-            "    const resetBtn = pop.querySelector('#bb-accent-reset');\n" +
-            "    const previewAccent = () => {\n" +
-            "      const h = Math.max(0, Math.min(359, parseInt(hueEl.value, 10) || 0));\n" +
-            "      const s = Math.max(25, Math.min(100, parseInt(satEl.value, 10) || 100));\n" +
-            "      accentDraft = { hue: h, sat: s };\n" +
-            "      if (hueValEl) hueValEl.textContent = h + '\u00B0';\n" +
-            "      if (satValEl) satValEl.textContent = s + '%';\n" +
-            "      if (satEl) satEl.style.background = 'linear-gradient(90deg, hsl(' + h + 'deg 25% 58%), hsl(' + h + 'deg 100% 74%))';\n" +
-            "      if (prevPill) {\n" +
-            "        const p = h + 'deg ' + s + '% 74%';\n" +
-            "        prevPill.style.setProperty('color', 'hsl(' + p + ')', 'important');\n" +
-            "        prevPill.style.setProperty('background', 'hsla(' + p + ' / 0.14)', 'important');\n" +
-            "        prevPill.style.setProperty('border-color', 'hsla(' + p + ' / 0.38)', 'important');\n" +
-            "      }\n" +
-            "      if (resetBtn) resetBtn.disabled = false;\n" +
-            "      setStyle('blitzblock-accent-style', state.adOnly ? '' : computeEffectiveAccentCss());\n" +
-            "      updateSwatchDot();\n" +
-            "    };\n" +
-            "    const commitAccent = () => {\n" +
-            "      const h = Math.max(0, Math.min(359, parseInt(hueEl.value, 10) || 0));\n" +
-            "      const s = Math.max(25, Math.min(100, parseInt(satEl.value, 10) || 100));\n" +
-            "      accentDraft = null;\n" +
-            "      state.customAccentHue = h;\n" +
-            "      state.customAccentSat = s;\n" +
-            "      applyStyles();\n" +
-            "      updateSwatchDot();\n" +
-            "      sendAction('setCustomAccent', JSON.stringify({ hue: h, sat: s }));\n" +
-            "    };\n" +
-            "    if (hueEl) { hueEl.oninput = previewAccent; hueEl.onchange = commitAccent; }\n" +
-            "    if (satEl) { satEl.oninput = previewAccent; satEl.onchange = commitAccent; }\n" +
-            "    if (resetBtn) resetBtn.onclick = () => {\n" +
-            "      accentDraft = null;\n" +
-            "      state.customAccentHue = -1;\n" +
-            "      state.customAccentSat = 100;\n" +
-            "      applyStyles();\n" +
-            "      updateSwatchDot();\n" +
-            "      renderThemePop();\n" +
-            "      sendAction('setCustomAccent', 'reset');\n" +
-            "    };\n" +
             "    pop.querySelector('#bb-edit-css').onclick = () => sendAction('openCustomCss', '');\n" +
-            "  };\n" +
-            "  const clearAccentDraft = () => {\n" +
-            "    if (!accentDraft) return;\n" +
-            "    accentDraft = null;\n" +
-            "    applyStyles();\n" +
-            "    updateSwatchDot();\n" +
             "  };\n" +
             "  const ensureControls = () => {\n" +
             "    const ver = document.querySelector('.app-version');\n" +
@@ -1627,7 +1477,7 @@ internal static class BlitzBlockUi
             "        pill.innerHTML = '<span class=\"bb-ver-dot\"></span><span class=\"bb-ver-txt\"></span><span class=\"bb-ver-tag\">ADS ONLY</span>';\n" +
             "        pill.onclick = (e) => {\n" +
             "          e.stopPropagation();\n" +
-            "          const tp = document.getElementById('bb-theme-pop'); if (tp && tp.classList.contains('open')) { tp.classList.remove('open'); clearAccentDraft(); }\n" +
+            "          const tp = document.getElementById('bb-theme-pop'); if (tp && tp.classList.contains('open')) tp.classList.remove('open');\n" +
             "          hoverSheetOpen = false;\n" +
             "          renderDashboard();\n" +
             "          const dp = document.getElementById('bb-dashboard-pop');\n" +
@@ -1646,7 +1496,6 @@ internal static class BlitzBlockUi
             "    if (state.adOnly) {\n" +
             "      const exBtn = document.getElementById('bb-theme-trigger'); if (exBtn) exBtn.remove();\n" +
             "      const tp = document.getElementById('bb-theme-pop'); if (tp) tp.classList.remove('open');\n" +
-            "      clearAccentDraft();\n" +
             "      return;\n" +
             "    }\n" +
             "    const changelog = document.querySelector('.app-actions button.changelog-button');\n" +
@@ -1660,7 +1509,6 @@ internal static class BlitzBlockUi
             "        btn.onclick = (e) => {\n" +
             "          e.stopPropagation();\n" +
             "          const dp = document.getElementById('bb-dashboard-pop'); if (dp) { hoverSheetOpen = false; dp.classList.remove('open'); }\n" +
-            "          clearAccentDraft();\n" +
             "          renderThemePop();\n" +
             "          const tp = document.getElementById('bb-theme-pop');\n" +
             "          if (tp) { tp.classList.toggle('open'); if (tp.classList.contains('open')) positionPopover(tp, btn); }\n" +
@@ -2272,7 +2120,7 @@ internal static class BlitzBlockUi
             "    const dp = document.getElementById('bb-dashboard-pop');\n" +
             "    if (dp && dp.classList.contains('open') && !hoverSheetOpen) renderDashboard();\n" +
             "    const tp = document.getElementById('bb-theme-pop');\n" +
-            "    if (tp && tp.classList.contains('open') && !accentDraft) renderThemePop();\n" +
+            "    if (tp && tp.classList.contains('open')) renderThemePop();\n" +
             "  };\n" +
             "  document.addEventListener('click', (e) => {\n" +
             "    const dlg = document.getElementById('bb-adonly-modal');\n" +
@@ -2287,7 +2135,7 @@ internal static class BlitzBlockUi
             "    const em = document.getElementById('bb-ext-menu');\n" +
             "    const igp = document.getElementById('bb-ig-enc-pop');\n" +
             "    if (dp && dp.classList.contains('open') && !dp.contains(e.target) && !e.target.closest('#bb-ver-pill')) { hoverSheetOpen = false; dp.classList.remove('open'); }\n" +
-            "    if (tp && tp.classList.contains('open') && !tp.contains(e.target) && !e.target.closest('#bb-theme-trigger')) { tp.classList.remove('open'); clearAccentDraft(); }\n" +
+            "    if (tp && tp.classList.contains('open') && !tp.contains(e.target) && !e.target.closest('#bb-theme-trigger')) tp.classList.remove('open');\n" +
             "    if (em && em.classList.contains('open') && !em.contains(e.target) && !e.target.closest('.bb-ext-caret')) em.classList.remove('open');\n" +
             "    if (igp && igp.classList.contains('open') && !igp.contains(e.target) && !e.target.closest('.bb-ig-enc')) igp.classList.remove('open');\n" +
             "    const hw = document.getElementById('bb-health-wrap');\n" +
@@ -2300,7 +2148,7 @@ internal static class BlitzBlockUi
             "    if (hoverSheetOpen) { e.stopPropagation(); closeHoverSheet(true); return; }\n" +
             "    let closedAny = false;\n" +
             "    const dp = document.getElementById('bb-dashboard-pop'); if (dp && dp.classList.contains('open')) { dp.classList.remove('open'); closedAny = true; }\n" +
-            "    const tp = document.getElementById('bb-theme-pop'); if (tp && tp.classList.contains('open')) { tp.classList.remove('open'); clearAccentDraft(); closedAny = true; }\n" +
+            "    const tp = document.getElementById('bb-theme-pop'); if (tp && tp.classList.contains('open')) { tp.classList.remove('open'); closedAny = true; }\n" +
             "    const em = document.getElementById('bb-ext-menu'); if (em && em.classList.contains('open')) { em.classList.remove('open'); closedAny = true; }\n" +
             "    const igp = document.getElementById('bb-ig-enc-pop'); if (igp && igp.classList.contains('open')) { igp.classList.remove('open'); closedAny = true; }\n" +
             "    if (healthOpen) { healthOpen = false; updateLobbyHealth(); closedAny = true; }\n" +

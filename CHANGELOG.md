@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.2] - 2026-12-08
+
+### Removed
+
+- **Accent Studio:** Removed the custom accent hue and saturation sliders (and the Region wins / Keep accent priority switch) from the Theme Picker, leaving just the built-in themes and the **Auto-match champion region** toggle.
+
+### Changed
+
+- **Roomier Theme Picker grid:** Expanded the built-in themes list height now that Accent Studio is gone, so more themes are visible without scrolling.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.10.1] - 2026-12-08
 
 ### Changed

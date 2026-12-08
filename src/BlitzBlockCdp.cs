@@ -292,8 +292,8 @@ internal sealed class BlitzBlockCdp : IDisposable
             || action == "setDefaultSite" || action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
             || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame"
             || action == "setLcuAutoMuteInGame" || action == "setLcuAutoHover" || action == "setLcuHoverChamps"
-            || action == "setLcuAutoRequeue" || action == "cancelAutoRequeue" || action == "setCustomAccent"
-            || action == "setAutoRegionTheme" || action == "setRegionThemeWinsAccent"
+            || action == "setLcuAutoRequeue" || action == "cancelAutoRequeue"
+            || action == "setAutoRegionTheme"
             || action == "getChampRoster" || action == "saveSeasonCardPng")) return;
 
         if (action == "setTheme")
@@ -369,7 +369,7 @@ internal sealed class BlitzBlockCdp : IDisposable
         else if (action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
             || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame"
             || action == "setLcuAutoMuteInGame" || action == "setLcuAutoHover" || action == "setLcuAutoRequeue"
-            || action == "setAutoRegionTheme" || action == "setRegionThemeWinsAccent")
+            || action == "setAutoRegionTheme")
         {
             bool flag = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
             lock (stateLock)
@@ -383,7 +383,6 @@ internal sealed class BlitzBlockCdp : IDisposable
                 else if (action == "setLcuAutoHover") settings.LcuAutoHover = flag;
                 else if (action == "setLcuAutoRequeue") settings.LcuAutoRequeue = flag;
                 else if (action == "setAutoRegionTheme") settings.AutoRegionTheme = flag;
-                else if (action == "setRegionThemeWinsAccent") settings.RegionThemeWinsAccent = flag;
                 settings.Save(root);
             }
             BroadcastState(true);
@@ -413,50 +412,6 @@ internal sealed class BlitzBlockCdp : IDisposable
         {
             if (league != null) league.CancelAutoRequeue();
             BroadcastState(false);
-        }
-        else if (action == "setCustomAccent")
-        {
-            try
-            {
-                string trimmed = value.Trim();
-                int newHue = -2;
-                int newSat = -2;
-                if (String.Equals(trimmed, "reset", StringComparison.OrdinalIgnoreCase) || trimmed == "-1")
-                {
-                    newHue = -1;
-                    newSat = 100;
-                }
-                else if (trimmed.StartsWith("{"))
-                {
-                    var obj = NewSerializer().DeserializeObject(trimmed) as Dictionary<string, object>;
-                    if (obj != null)
-                    {
-                        object hv, sv;
-                        if (obj.TryGetValue("hue", out hv) && hv != null)
-                            newHue = BlitzBlockSettings.NormalizeHue(Convert.ToInt32(hv));
-                        if (obj.TryGetValue("sat", out sv) && sv != null)
-                            newSat = BlitzBlockSettings.NormalizeSat(Convert.ToInt32(sv));
-                    }
-                }
-                else
-                {
-                    int parsedHue;
-                    if (Int32.TryParse(trimmed, out parsedHue))
-                        newHue = BlitzBlockSettings.NormalizeHue(parsedHue);
-                }
-
-                if (newHue != -2 || newSat != -2)
-                {
-                    lock (stateLock)
-                    {
-                        if (newHue != -2) settings.CustomAccentHue = newHue;
-                        if (newSat != -2) settings.CustomAccentSat = newSat;
-                        settings.Save(root);
-                    }
-                    BroadcastState(true);
-                }
-            }
-            catch (Exception error) { WriteTrace("setCustomAccent failed: " + error.Message); }
         }
         else if (action == "checkUpdate")
         {

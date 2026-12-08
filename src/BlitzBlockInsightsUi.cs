@@ -82,7 +82,54 @@ internal static class BlitzBlockInsightsUi
             ".bb-ins-ping-row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 52px; gap: 8px; align-items: center; padding: 5px 0; }\n" +
             ".bb-ins-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
             ".bb-ins-foot-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.7); font-size: 11px; }\n" +
-            "@media (prefers-reduced-motion: reduce) { .bb-ins-subnav button { transition: none !important; } }\n";
+            ".bb-ins-radar-wrap { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 2px 0 4px; }\n" +
+            ".bb-ins-radar-svg { width: 100%; max-width: 360px; height: auto; display: block; overflow: visible; }\n" +
+            ".bb-ins-rspoke { stroke: hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.55); stroke-width: 1; transition: stroke 140ms ease, stroke-width 140ms ease; }\n" +
+            ".bb-ins-rspoke.active { stroke: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.72); stroke-width: 1.5; }\n" +
+            ".bb-ins-rnode { cursor: pointer; outline: none; }\n" +
+            ".bb-ins-rnode-halo { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.24); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.6); transition: opacity 140ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }\n" +
+            ".bb-ins-rnode.active .bb-ins-rnode-halo, .bb-ins-rnode:focus-visible .bb-ins-rnode-halo { opacity: 1; transform: scale(1); }\n" +
+            ".bb-ins-rnode-dot { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); stroke: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); stroke-width: 2; transition: fill 140ms ease, stroke 140ms ease; }\n" +
+            ".bb-ins-rnode.na .bb-ins-rnode-dot { fill: hsla(var(--shade2-hsl, 260deg 16% 62%) / 0.85); }\n" +
+            ".bb-ins-rnode:focus-visible .bb-ins-rnode-dot { stroke: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); stroke-width: 2.5; }\n" +
+            ".bb-ins-rlabel { cursor: pointer; outline: none; }\n" +
+            ".bb-ins-rlabel:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 3px; }\n" +
+            ".bb-ins-rlabel-name { font: 700 9.5px \"Segoe UI\", Inter, system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; fill: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); transition: fill 140ms ease; }\n" +
+            ".bb-ins-rlabel-num { font: 800 13.5px \"Segoe UI\", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); transition: fill 140ms ease; }\n" +
+            ".bb-ins-rlabel-num.hi { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-ins-rlabel-num.na { fill: hsla(var(--shade2-hsl, 260deg 16% 62%) / 0.85); font-size: 11.5px; font-weight: 700; }\n" +
+            ".bb-ins-rlabel-den { font: 600 9.5px \"Segoe UI\", Inter, system-ui, sans-serif; fill: hsla(var(--shade2-hsl, 260deg 16% 62%) / 0.72); }\n" +
+            ".bb-ins-rlabel.active .bb-ins-rlabel-name, .bb-ins-rlabel:focus-visible .bb-ins-rlabel-name { fill: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-ins-rlabel.active .bb-ins-rlabel-num, .bb-ins-rlabel:focus-visible .bb-ins-rlabel-num { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            "#bb-ins-rpop {\n" +
+            "  position: fixed; z-index: 2147483640; width: 244px; max-width: calc(100vw - 20px); pointer-events: none;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.99); backdrop-filter: blur(8px);\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.36);\n" +
+            "  border-radius: 10px; padding: 10px 12px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  font: 12px/1.4 \"Segoe UI\", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;\n" +
+            "  opacity: 0; visibility: hidden; transform: translateY(4px);\n" +
+            "  transition: opacity 130ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), visibility 130ms ease;\n" +
+            "}\n" +
+            "#bb-ins-rpop.open { opacity: 1; visibility: visible; transform: translateY(0); }\n" +
+            ".bb-ins-rpop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n" +
+            ".bb-ins-rpop-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; min-width: 0; }\n" +
+            ".bb-ins-rpop-tier { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 999px; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16); color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-ins-rpop-tier.good { background: rgba(74, 222, 128, 0.16); color: #4ade80; }\n" +
+            ".bb-ins-rpop-tier.mid { background: hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.85); color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1); }\n" +
+            ".bb-ins-rpop-tier.low { background: rgba(251, 113, 133, 0.16); color: #fb7185; }\n" +
+            ".bb-ins-rpop-score { font-size: 15px; font-weight: 800; color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); white-space: nowrap; }\n" +
+            ".bb-ins-rpop-score span { font-size: 10px; font-weight: 600; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 0.85); }\n" +
+            ".bb-ins-rpop-bar { height: 3px; width: 100%; border-radius: 999px; background: hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.85); overflow: hidden; margin: 7px 0 8px; }\n" +
+            ".bb-ins-rpop-bar > i { display: block; height: 100%; border-radius: 999px; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-ins-rpop-rows { display: flex; flex-direction: column; }\n" +
+            ".bb-ins-rpop-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.55); font-size: 11px; }\n" +
+            ".bb-ins-rpop-row:first-child { border-top: 0; padding-top: 0; }\n" +
+            ".bb-ins-rpop-k { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-ins-rpop-v { font-weight: 700; color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); text-align: right; }\n" +
+            ".bb-ins-rpop-sub { font-weight: 500; font-size: 10px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); margin-left: 4px; }\n" +
+            ".bb-ins-rpop-note { margin-top: 7px; padding-top: 6px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.65); font-size: 10.5px; color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 0.92); line-height: 1.35; }\n" +
+            "@media (prefers-reduced-motion: reduce) { .bb-ins-subnav button, .bb-ins-rspoke, .bb-ins-rnode-halo, .bb-ins-rnode-dot, .bb-ins-rlabel-name, .bb-ins-rlabel-num, #bb-ins-rpop { transition: none !important; } }\n";
     }
 
     internal static string Script()
@@ -196,7 +243,7 @@ internal static class BlitzBlockInsightsUi
             "      cw: { sum: 0, wSum: 0, lSum: 0, best: 0 },\n" +
             "      wk: { sum: 0, wSum: 0, lSum: 0, best: 0 },\n" +
             "      sc: { sum: 0, wSum: 0, lSum: 0, best: 0 },\n" +
-            "      vs: { sum: 0 }, srCw: 0, srWk: 0, srVs: 0, dSum: 0, kpSum: 0, ok: 0, hp1: 0,\n" +
+            "      vs: { sum: 0 }, srCw: 0, srWk: 0, srVs: 0, dSum: 0, dWSum: 0, dLSum: 0, kSum: 0, aSum: 0, zeroD: 0, kpSum: 0, ok: 0, hp1: 0,\n" +
             "      pm: 0, po: 0, pa: 0, pd: 0, pp: 0\n" +
             "    };\n" +
             "    for (const m of list) {\n" +
@@ -208,7 +255,10 @@ internal static class BlitzBlockInsightsUi
             "      durSum += dm;\n" +
             "      const di = dm < 20 ? 0 : (dm < 30 ? 1 : (dm < 40 ? 2 : 3));\n" +
             "      durs[di].g++; if (w) durs[di].w++;\n" +
-            "      tel.dSum += Number(m.de || 0); tel.kpSum += Number(m.kp || 0);\n" +
+            "      const mDe = Number(m.de || 0);\n" +
+            "      tel.dSum += mDe; tel.kSum += Number(m.k || 0); tel.aSum += Number(m.a || 0); tel.kpSum += Number(m.kp || 0);\n" +
+            "      if (w) tel.dWSum += mDe; else tel.dLSum += mDe;\n" +
+            "      if (mDe === 0) tel.zeroD++;\n" +
             "      insN++;\n" +
             "      if (isSr) { srN++; tel.srCw += Number(m.cw || 0); tel.srWk += Number(m.wk || 0); tel.srVs += Number(m.vs || 0); }\n" +
             "      if (w) insWins++; else insLosses++;\n" +
@@ -233,28 +283,125 @@ internal static class BlitzBlockInsightsUi
             "    }\n" +
             "    return { total, wins, allCount: all.length, insN, insWins, insLosses, srN, avgDur: total ? durSum / total : 0, durs, objs, teamFf, enemyFf, comebacks, tel, queues, roles, champs };\n" +
             "  };\n" +
+            "  let insPopPinned = -1, insPopBound = false;\n" +
+            "  const insGetRadarPop = () => {\n" +
+            "    let el = document.getElementById('bb-ins-rpop');\n" +
+            "    if (!el) {\n" +
+            "      el = document.createElement('div');\n" +
+            "      el.id = 'bb-ins-rpop';\n" +
+            "      el.setAttribute('role', 'tooltip');\n" +
+            "      document.body.appendChild(el);\n" +
+            "    }\n" +
+            "    return el;\n" +
+            "  };\n" +
+            "  const insHideRadarPop = () => {\n" +
+            "    insPopPinned = -1;\n" +
+            "    const el = document.getElementById('bb-ins-rpop');\n" +
+            "    if (el) el.classList.remove('open');\n" +
+            "    document.querySelectorAll('#bb-ins-panel [data-radar-i].active, #bb-ins-panel [data-radar-spoke].active').forEach(n => n.classList.remove('active'));\n" +
+            "  };\n" +
             "  const insRadarSvg = (scores) => {\n" +
-            "    const cx = 120, cy = 100, rMax = 72;\n" +
+            "    const cx = 180, cy = 126, rMax = 74;\n" +
             "    const pt = (i, pct) => {\n" +
             "      const a = (-Math.PI / 2) + (i * Math.PI / 3);\n" +
             "      const r = (Math.max(12, Math.min(100, pct)) / 100) * rMax;\n" +
             "      return [Math.round((cx + Math.cos(a) * r) * 10) / 10, Math.round((cy + Math.sin(a) * r) * 10) / 10];\n" +
             "    };\n" +
             "    const ring = (p) => [0,1,2,3,4,5].map(i => pt(i, p).join(',')).join(' ');\n" +
-            "    const poly = scores.map((s, i) => pt(i, s.val).join(',')).join(' ');\n" +
+            "    const pts = scores.map((s, i) => pt(i, s.val));\n" +
+            "    const poly = pts.map(p => p.join(',')).join(' ');\n" +
+            "    const spokes = [0,1,2,3,4,5].map(i => {\n" +
+            "      const o = pt(i, 100);\n" +
+            "      return '<line class=\"bb-ins-rspoke\" data-radar-spoke=\"' + i + '\" x1=\"' + cx + '\" y1=\"' + cy + '\" x2=\"' + o[0] + '\" y2=\"' + o[1] + '\"/>';\n" +
+            "    }).join('');\n" +
             "    const anchors = [\n" +
-            "      { x: 120, y: 15, a: 'middle' }, { x: 196, y: 62, a: 'start' }, { x: 196, y: 144, a: 'start' },\n" +
-            "      { x: 120, y: 192, a: 'middle' }, { x: 44, y: 144, a: 'end' }, { x: 44, y: 62, a: 'end' }\n" +
+            "      { x: 180, y: 18, a: 'middle' }, { x: 262, y: 80, a: 'start' }, { x: 262, y: 162, a: 'start' },\n" +
+            "      { x: 180, y: 222, a: 'middle' }, { x: 98, y: 162, a: 'end' }, { x: 98, y: 80, a: 'end' }\n" +
             "    ];\n" +
-            "    const labels = scores.map((s, i) => '<text x=\"' + anchors[i].x + '\" y=\"' + anchors[i].y + '\" text-anchor=\"' + anchors[i].a + '\" fill=\"hsla(var(--shade1-hsl, 260deg 20% 74%) / 1)\" font-size=\"10\" font-weight=\"700\">' + esc(s.label) + ' ' + (s.na ? 'N/A' : Math.round(s.val)) + '</text>').join('');\n" +
-            "    return '<svg viewBox=\"0 0 240 202\" width=\"240\" height=\"192\" role=\"img\" aria-label=\"Playstyle radar chart\">' +\n" +
-            "      '<polygon points=\"' + ring(100) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 1)\" stroke-width=\"1\"/>' +\n" +
-            "      '<polygon points=\"' + ring(66) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.7)\" stroke-width=\"1\"/>' +\n" +
-            "      '<polygon points=\"' + ring(33) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.45)\" stroke-width=\"1\"/>' +\n" +
-            "      '<polygon points=\"' + poly + '\" fill=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 0.22)\" stroke=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 1)\" stroke-width=\"2\"/>' +\n" +
-            "      labels + '</svg>';\n" +
+            "    const labels = scores.map((s, i) => {\n" +
+            "      const an = anchors[i];\n" +
+            "      const v = Math.round(s.val);\n" +
+            "      const numCls = s.na ? 'na' : (v >= 80 ? 'hi' : '');\n" +
+            "      const scoreTxt = s.na ? 'N/A' : (v + '<tspan class=\"bb-ins-rlabel-den\">/100</tspan>');\n" +
+            "      const aria = esc(s.label + ': ' + (s.na ? 'N/A' : (v + ' out of 100')) + '. Focus or hover for details.');\n" +
+            "      return '<g class=\"bb-ins-rlabel\" data-radar-i=\"' + i + '\" tabindex=\"0\" role=\"button\" aria-label=\"' + aria + '\">' +\n" +
+            "        '<text x=\"' + an.x + '\" y=\"' + an.y + '\" text-anchor=\"' + an.a + '\" class=\"bb-ins-rlabel-name\">' + esc(s.label) + '</text>' +\n" +
+            "        '<text x=\"' + an.x + '\" y=\"' + (an.y + 16) + '\" text-anchor=\"' + an.a + '\" class=\"bb-ins-rlabel-num ' + numCls + '\">' + scoreTxt + '</text>' +\n" +
+            "      '</g>';\n" +
+            "    }).join('');\n" +
+            "    const nodes = scores.map((s, i) => {\n" +
+            "      const p = pts[i], v = Math.round(s.val);\n" +
+            "      const aria = esc(s.label + ' datapoint: ' + (s.na ? 'N/A' : (v + ' out of 100')));\n" +
+            "      return '<g class=\"bb-ins-rnode' + (s.na ? ' na' : '') + '\" data-radar-i=\"' + i + '\" tabindex=\"0\" role=\"button\" aria-label=\"' + aria + '\">' +\n" +
+            "        '<circle class=\"bb-ins-rnode-halo\" cx=\"' + p[0] + '\" cy=\"' + p[1] + '\" r=\"10\"/>' +\n" +
+            "        '<circle class=\"bb-ins-rnode-dot\" cx=\"' + p[0] + '\" cy=\"' + p[1] + '\" r=\"4.2\"/>' +\n" +
+            "        '<circle cx=\"' + p[0] + '\" cy=\"' + p[1] + '\" r=\"16\" fill=\"transparent\"/>' +\n" +
+            "      '</g>';\n" +
+            "    }).join('');\n" +
+            "    return '<div class=\"bb-ins-radar-wrap\"><svg class=\"bb-ins-radar-svg\" viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Playstyle radar chart\">' +\n" +
+            "      '<polygon points=\"' + ring(100) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.95)\" stroke-width=\"1\"/>' +\n" +
+            "      '<polygon points=\"' + ring(66) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.6)\" stroke-width=\"1\"/>' +\n" +
+            "      '<polygon points=\"' + ring(33) + '\" fill=\"none\" stroke=\"hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.35)\" stroke-width=\"1\"/>' +\n" +
+            "      spokes +\n" +
+            "      '<polygon points=\"' + poly + '\" fill=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 0.2)\" stroke=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 1)\" stroke-width=\"2\" stroke-linejoin=\"round\"/>' +\n" +
+            "      nodes + labels + '</svg></div>';\n" +
+            "  };\n" +
+            "  const insBindRadarPopover = (panel, scores) => {\n" +
+            "    if (!panel || !scores || !scores.length) return;\n" +
+            "    const pop = insGetRadarPop();\n" +
+            "    const setActive = (idx) => {\n" +
+            "      panel.querySelectorAll('[data-radar-i], [data-radar-spoke]').forEach(el => {\n" +
+            "        const n = Number(el.getAttribute('data-radar-i') ?? el.getAttribute('data-radar-spoke'));\n" +
+            "        el.classList.toggle('active', n === idx);\n" +
+            "      });\n" +
+            "    };\n" +
+            "    const show = (idx) => {\n" +
+            "      const s = scores[idx]; if (!s) return;\n" +
+            "      setActive(idx);\n" +
+            "      const v = Math.round(s.val);\n" +
+            "      const rowsHtml = (s.rows || []).map(r => '<div class=\"bb-ins-rpop-row\"><span class=\"bb-ins-rpop-k\">' + esc(r.k) + '</span><span class=\"bb-ins-rpop-v\">' + esc(r.v) + (r.sub ? '<span class=\"bb-ins-rpop-sub\">' + esc(r.sub) + '</span>' : '') + '</span></div>').join('');\n" +
+            "      pop.innerHTML =\n" +
+            "        '<div class=\"bb-ins-rpop-head\"><div class=\"bb-ins-rpop-title\"><span>' + esc(s.label) + '</span><span class=\"bb-ins-rpop-tier ' + (s.tierCls || '') + '\">' + esc(s.tier || '') + '</span></div>' +\n" +
+            "        '<div class=\"bb-ins-rpop-score\">' + (s.na ? 'N/A' : (v + '<span>/100</span>')) + '</div></div>' +\n" +
+            "        '<div class=\"bb-ins-rpop-bar\"><i style=\"width:' + (s.na ? 0 : Math.max(4, Math.min(100, v))) + '%\"></i></div>' +\n" +
+            "        '<div class=\"bb-ins-rpop-rows\">' + rowsHtml + '</div>' +\n" +
+            "        (s.note ? '<div class=\"bb-ins-rpop-note\">' + esc(s.note) + '</div>' : '');\n" +
+            "      const anchor = panel.querySelector('.bb-ins-rnode[data-radar-i=\"' + idx + '\"] .bb-ins-rnode-dot') || panel.querySelector('[data-radar-i=\"' + idx + '\"]');\n" +
+            "      if (anchor) {\n" +
+            "        const r = anchor.getBoundingClientRect();\n" +
+            "        const pw = pop.offsetWidth || 244, ph = pop.offsetHeight || 150;\n" +
+            "        let left = r.left + r.width / 2 - pw / 2;\n" +
+            "        left = Math.max(10, Math.min(window.innerWidth - pw - 10, left));\n" +
+            "        let top = r.top - ph - 12;\n" +
+            "        if (top < 10) top = Math.min(window.innerHeight - ph - 10, r.bottom + 12);\n" +
+            "        pop.style.left = Math.round(left) + 'px';\n" +
+            "        pop.style.top = Math.round(top) + 'px';\n" +
+            "      }\n" +
+            "      pop.classList.add('open');\n" +
+            "    };\n" +
+            "    const hideIfUnpinned = () => {\n" +
+            "      if (insPopPinned >= 0) { show(insPopPinned); return; }\n" +
+            "      setActive(-1);\n" +
+            "      pop.classList.remove('open');\n" +
+            "    };\n" +
+            "    panel.querySelectorAll('[data-radar-i]').forEach(el => {\n" +
+            "      const idx = Number(el.getAttribute('data-radar-i'));\n" +
+            "      el.addEventListener('mouseenter', () => show(idx));\n" +
+            "      el.addEventListener('mouseleave', hideIfUnpinned);\n" +
+            "      el.addEventListener('focus', () => show(idx));\n" +
+            "      el.addEventListener('blur', hideIfUnpinned);\n" +
+            "      el.addEventListener('click', (e) => { e.stopPropagation(); if (insPopPinned === idx) { insHideRadarPop(); } else { insPopPinned = idx; show(idx); } });\n" +
+            "      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (insPopPinned === idx) insHideRadarPop(); else { insPopPinned = idx; show(idx); } } });\n" +
+            "    });\n" +
+            "    if (!insPopBound) {\n" +
+            "      insPopBound = true;\n" +
+            "      document.addEventListener('click', (e) => { if (insPopPinned >= 0 && !e.target.closest('[data-radar-i]')) insHideRadarPop(); });\n" +
+            "      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') insHideRadarPop(); });\n" +
+            "      window.addEventListener('scroll', () => { if (insPopPinned < 0) { const p = document.getElementById('bb-ins-rpop'); if (p) p.classList.remove('open'); } }, true);\n" +
+            "    }\n" +
             "  };\n" +
             "  const renderInsightsPanel = (prof) => {\n" +
+            "    insHideRadarPop();\n" +
             "    const nav = document.querySelector('nav.page-tabs');\n" +
             "    if (!nav || !nav.parentElement) return;\n" +
             "    let panel = document.getElementById('bb-ins-panel');\n" +
@@ -309,7 +456,7 @@ internal static class BlitzBlockInsightsUi
             "        '<div class=\"bb-enc-grp\">' + qBtns + '</div>' +\n" +
             "        '<div class=\"bb-enc-grp\">' + sBtns + '<span class=\"bb-enc-sep\"></span>' + wBtns + '<select class=\"bb-enc-select\" id=\"bb-ins-role\" aria-label=\"Filter role\">' + roleOpts + '</select><select class=\"bb-enc-select\" id=\"bb-ins-champ\" aria-label=\"Filter champion\">' + champOpts + '</select></div>' +\n" +
             "      '</div>';\n" +
-            "    let bodyHtml = '';\n" +
+            "    let bodyHtml = '', activeRadarScores = null;\n" +
             "    if (!agg.total) {\n" +
             "      bodyHtml = '<div class=\"bb-ins-card bb-enc-muted\" style=\"padding:26px;text-align:center\">' + (b.scanning ? 'Loading Match-V5 telemetry\u2026' : 'No non-remake matches match these filters. Try widening Queue, Side, Role, or Champion.') + '</div>';\n" +
             "    } else if (insUi.sub === 'win') {\n" +
@@ -337,14 +484,72 @@ internal static class BlitzBlockInsightsUi
             "      const hasSr = agg.srN > 0;\n" +
             "      const objRate = hasSr ? ((agg.objs.ft.g + agg.objs.bar.g + agg.objs.grb.g) / (agg.srN * 1.8)) * 100 : 50;\n" +
             "      const visScore = hasSr ? ((agg.tel.srCw / agg.srN) * 14 + (agg.tel.srWk / agg.srN) * 8 + (agg.tel.srVs / agg.srN) * 0.5) : 50;\n" +
+            "      const rTier = (v, na) => na ? { tier: 'N/A', tierCls: 'mid' } : (v >= 85 ? { tier: 'Dominant', tierCls: 'good' } : (v >= 65 ? { tier: 'Strong', tierCls: '' } : (v >= 45 ? { tier: 'Balanced', tierCls: 'mid' } : { tier: 'Low', tierCls: 'low' })));\n" +
+            "      const aggV = Math.min(100, Math.round(avgSk * 35 + avgKp * 0.45));\n" +
+            "      const mechV = Math.min(100, Math.round(avgSd * 2.6 + avgSk * 12));\n" +
+            "      const objV = Math.min(100, Math.round(objRate));\n" +
+            "      const survV = Math.max(15, Math.min(100, Math.round(100 - avgDeaths * 8.5)));\n" +
+            "      const visV = Math.min(100, Math.round(visScore));\n" +
+            "      const dmgV = Math.min(100, Math.round(avgTdp * 3.1));\n" +
+            "      const avgKda = ((agg.tel.kSum + agg.tel.aSum) / Math.max(1, agg.tel.dSum)).toFixed(2);\n" +
+            "      const deathDiff = (agg.insWins && agg.insLosses) ? ((agg.tel.dLSum / agg.insLosses) - (agg.tel.dWSum / agg.insWins)) : 0;\n" +
             "      const radarScores = [\n" +
-            "        { label: 'Aggression', val: Math.min(100, Math.round(avgSk * 35 + avgKp * 0.45)) },\n" +
-            "        { label: 'Mechanics', val: Math.min(100, Math.round(avgSd * 2.6 + avgSk * 12)) },\n" +
-            "        { label: 'Objectives', val: Math.min(100, Math.round(objRate)), na: !hasSr },\n" +
-            "        { label: 'Survival', val: Math.max(15, Math.min(100, Math.round(100 - avgDeaths * 8.5))) },\n" +
-            "        { label: 'Vision', val: Math.min(100, Math.round(visScore)), na: !hasSr },\n" +
-            "        { label: 'Dmg Share', val: Math.min(100, Math.round(avgTdp * 3.1)) }\n" +
+            "        Object.assign({ label: 'Aggression', val: aggV }, rTier(aggV, false), {\n" +
+            "          rows: [\n" +
+            "            { k: 'Solo Kills', v: avgSk.toFixed(1) + '/g', sub: 'Best ' + agg.tel.sk.best },\n" +
+            "            { k: 'Kill Participation', v: Math.round(avgKp) + '%', sub: 'avg' },\n" +
+            "            { k: 'Outnumbered Kills', v: agg.tel.ok + ' total', sub: (agg.tel.ok / nTel).toFixed(1) + '/g' }\n" +
+            "          ],\n" +
+            "          note: 'Solo kills: ' + fmtWl(agg.tel.sk.wSum, agg.insWins) + '/g in wins vs ' + fmtWl(agg.tel.sk.lSum, agg.insLosses) + '/g in losses.'\n" +
+            "        }),\n" +
+            "        Object.assign({ label: 'Mechanics', val: mechV }, rTier(mechV, false), {\n" +
+            "          rows: [\n" +
+            "            { k: 'Skillshots Dodged', v: avgSd.toFixed(1) + '/g', sub: 'Best ' + agg.tel.sd.best },\n" +
+            "            { k: 'Solo Kills', v: avgSk.toFixed(1) + '/g', sub: 'W ' + fmtWl(agg.tel.sk.wSum, agg.insWins) },\n" +
+            "            { k: 'Summoner Casts', v: avgSc.toFixed(1) + '/g', sub: 'Best ' + agg.tel.sc.best }\n" +
+            "          ],\n" +
+            "          note: 'Dodged ' + fmtWl(agg.tel.sd.wSum, agg.insWins) + '/g in wins vs ' + fmtWl(agg.tel.sd.lSum, agg.insLosses) + '/g in losses.'\n" +
+            "        }),\n" +
+            "        Object.assign({ label: 'Objectives', val: objV, na: !hasSr }, rTier(objV, !hasSr), hasSr ? {\n" +
+            "          rows: [\n" +
+            "            { k: 'First Tower', v: Math.round((agg.objs.ft.g / agg.srN) * 100) + '%', sub: agg.objs.ft.g ? (wrP(agg.objs.ft.w, agg.objs.ft.g) + '% WR') : '0g' },\n" +
+            "            { k: 'Baron Taken', v: Math.round((agg.objs.bar.g / agg.srN) * 100) + '%', sub: agg.objs.bar.g ? (wrP(agg.objs.bar.w, agg.objs.bar.g) + '% WR') : '0g' },\n" +
+            "            { k: 'Voidgrubs (4+)', v: Math.round((agg.objs.grb.g / agg.srN) * 100) + '%', sub: agg.objs.grb.g ? (wrP(agg.objs.grb.w, agg.objs.grb.g) + '% WR') : '0g' }\n" +
+            "          ],\n" +
+            "          note: 'Scored across ' + agg.srN + ' SR games (' + agg.objs.drg.g + ' Dragon Souls).'\n" +
+            "        } : {\n" +
+            "          rows: [{ k: 'Tracked Mode', v: 'SR Only', sub: agg.total + 'g' }],\n" +
+            "          note: 'Summoner\u2019s Rift objectives aren\u2019t tracked in ARAM or Arena.'\n" +
+            "        }),\n" +
+            "        Object.assign({ label: 'Survival', val: survV }, rTier(survV, false), {\n" +
+            "          rows: [\n" +
+            "            { k: 'Avg Deaths', v: avgDeaths.toFixed(1) + '/g', sub: 'W ' + fmtWl(agg.tel.dWSum, agg.insWins) + ' / L ' + fmtWl(agg.tel.dLSum, agg.insLosses) },\n" +
+            "            { k: 'Avg KDA', v: avgKda, sub: (agg.tel.kSum / nTot).toFixed(1) + '/' + avgDeaths.toFixed(1) + '/' + (agg.tel.aSum / nTot).toFixed(1) },\n" +
+            "            { k: '1-HP Escapes', v: agg.tel.hp1 + ' total', sub: agg.tel.zeroD + ' deathless' }\n" +
+            "          ],\n" +
+            "          note: deathDiff > 0.3 ? ('You average ' + deathDiff.toFixed(1) + ' fewer deaths in wins.') : 'Lower deaths per game raise your Survival score.'\n" +
+            "        }),\n" +
+            "        Object.assign({ label: 'Vision', val: visV, na: !hasSr }, rTier(visV, !hasSr), hasSr ? {\n" +
+            "          rows: [\n" +
+            "            { k: 'Vision Score', v: (agg.tel.srVs / agg.srN).toFixed(1) + '/g', sub: 'SR avg' },\n" +
+            "            { k: 'Control Wards', v: (agg.tel.srCw / agg.srN).toFixed(1) + '/g', sub: 'Best ' + agg.tel.cw.best },\n" +
+            "            { k: 'Wards Cleared', v: (agg.tel.srWk / agg.srN).toFixed(1) + '/g', sub: 'Best ' + agg.tel.wk.best }\n" +
+            "          ],\n" +
+            "          note: 'Control wards: ' + fmtWl(agg.tel.cw.wSum, agg.insWins) + '/g in wins vs ' + fmtWl(agg.tel.cw.lSum, agg.insLosses) + '/g in losses.'\n" +
+            "        } : {\n" +
+            "          rows: [{ k: 'Tracked Mode', v: 'SR Only', sub: agg.total + 'g' }],\n" +
+            "          note: 'Vision score and wards aren\u2019t tracked in ARAM or Arena.'\n" +
+            "        }),\n" +
+            "        Object.assign({ label: 'Dmg Share', val: dmgV }, rTier(dmgV, false), {\n" +
+            "          rows: [\n" +
+            "            { k: 'Team Dmg Share', v: avgTdp.toFixed(1) + '%', sub: 'avg' },\n" +
+            "            { k: 'Win vs Loss', v: fmtWl(agg.tel.tdp.wSum, agg.insWins, '%') + ' / ' + fmtWl(agg.tel.tdp.lSum, agg.insLosses, '%'), sub: 'W / L' },\n" +
+            "            { k: 'Peak Game', v: agg.tel.tdp.best.toFixed(0) + '%', sub: agg.tel.tdp.bestC || 'Best' }\n" +
+            "          ],\n" +
+            "          note: avgTdp >= 26 ? 'Primary carry output \u2014 consistently leading team damage.' : 'Share of total champion damage dealt by your team.'\n" +
+            "        })\n" +
             "      ];\n" +
+            "      activeRadarScores = radarScores;\n" +
             "      const pings = [\n" +
             "        { label: 'Enemy Missing (?)', sum: agg.tel.pm, col: '#f59e0b' },\n" +
             "        { label: 'On My Way', sum: agg.tel.po, col: '#38bdf8' },\n" +
@@ -386,12 +591,13 @@ internal static class BlitzBlockInsightsUi
             "    const cs = panel.querySelector('#bb-ins-champ'); if (cs) cs.onchange = (e) => { insUi.champ = e.target.value; renderInsightsPanel(prof); };\n" +
             "    const rb = panel.querySelector('#bb-ins-rescan'); if (rb) rb.onclick = () => insStartScan(prof, true);\n" +
             "    const of = panel.querySelector('#bb-ins-openfile'); if (of) of.onclick = () => sendAction('openInsightsFile', '');\n" +
+            "    if (activeRadarScores) insBindRadarPopover(panel, activeRadarScores);\n" +
             "  };\n" +
             "  const setInsightsActive = (active, prof) => {\n" +
             "    if (active && encUi.active) setEncountersActive(false, null);\n" +
             "    insUi.active = active;\n" +
             "    bbToggleProfileTab(active, 'bb-ins-tab-btn', 'bb-ins-panel');\n" +
-            "    if (!active) return;\n" +
+            "    if (!active) { insHideRadarPop(); return; }\n" +
             "    if (prof) {\n" +
             "      insUi.profileKey = prof.encKey;\n" +
             "      const b = insGetBucket(prof.encKey);\n" +

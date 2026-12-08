@@ -1489,39 +1489,38 @@ internal sealed class BlitzBlockLeague : IDisposable
             "lillia", "masteryi", "rakan", "sett", "shen", "syndra", "varus", "wukong", "xayah",
             "yasuo", "yone", "yunara", "zed");
         AddRegionChamps(themes, labels, "emerald", "Shadow Isles",
-            "elise", "evelynn", "fiddlesticks", "gwen", "hecarim", "kalista", "karthus", "maokai",
-            "nocturne", "shaco", "thresh", "vex", "viego", "yorick");
+            "elise", "gwen", "hecarim", "kalista", "karthus", "maokai", "thresh", "vex", "viego", "yorick");
         AddRegionChamps(themes, labels, "oled", "The Void",
             "belveth", "chogath", "kaisa", "kassadin", "khazix", "kogmaw", "malzahar", "reksai", "velkoz");
-        AddRegionChamps(themes, labels, "hextech", "Piltover & Zaun",
-            "blitzcrank", "caitlyn", "camille", "corki", "drmundo", "ekko", "ezreal", "heimerdinger",
-            "janna", "jayce", "jinx", "orianna", "renata", "seraphine", "singed", "twitch", "urgot",
-            "vi", "viktor", "warwick", "zac", "zeri", "ziggs");
+        AddRegionChamps(themes, labels, "hextech", "Piltover",
+            "caitlyn", "camille", "ezreal", "heimerdinger", "jayce", "orianna", "seraphine", "vi");
+        AddRegionChamps(themes, labels, "zaun", "Zaun",
+            "blitzcrank", "drmundo", "ekko", "janna", "jinx", "renata", "singed", "twitch", "urgot",
+            "viktor", "warwick", "zac", "zeri", "ziggs");
         AddRegionChamps(themes, labels, "nord", "Freljord",
             "anivia", "ashe", "aurora", "braum", "gnar", "gragas", "lissandra", "nunu", "olaf",
             "ornn", "sejuani", "trundle", "tryndamere", "udyr", "volibear");
         AddRegionChamps(themes, labels, "crimson", "Noxus",
-            "aatrox", "ambessa", "briar", "cassiopeia", "darius", "draven", "katarina", "kled",
-            "leblanc", "mel", "mordekaiser", "rell", "riven", "samira", "sion", "swain", "talon", "vladimir");
+            "ambessa", "briar", "cassiopeia", "darius", "draven", "katarina", "kled", "leblanc",
+            "mel", "mordekaiser", "rell", "riven", "samira", "sion", "swain", "talon", "vladimir");
         AddRegionChamps(themes, labels, "amber", "Targon",
-            "aphelios", "aurelionsol", "bard", "diana", "leona", "pantheon", "soraka", "taric", "zoe");
-        AddRegionChamps(themes, labels, "amber", "Shurima",
-            "akshan", "amumu", "azir", "ksante", "naafiri", "nasus", "rammus", "renekton", "sivir",
-            "skarner", "taliyah", "xerath", "zilean");
-        AddRegionChamps(themes, labels, "amber", "Ixtal",
-            "malphite", "milio", "neeko", "nidalee", "qiyana", "rengar", "zyra");
-        AddRegionChamps(themes, labels, "amber", "Runeterra",
-            "brand", "smolder");
+            "aphelios", "diana", "leona", "pantheon", "soraka", "taric", "zoe");
         AddRegionChamps(themes, labels, "mocha", "Demacia",
-            "fiora", "galio", "garen", "jarvaniv", "kayle", "lucian", "lux", "morgana", "poppy",
-            "quinn", "senna", "shyvana", "sona", "sylas", "vayne", "xinzhao");
-        AddRegionChamps(themes, labels, "mocha", "Bilgewater",
-            "fizz", "gangplank", "graves", "illaoi", "missfortune", "nautilus", "nilah", "pyke",
-            "tahmkench", "twistedfate");
-        AddRegionChamps(themes, labels, "mocha", "Bandle City",
-            "lulu", "rumble", "teemo", "tristana", "veigar", "yuumi");
-        AddRegionChamps(themes, labels, "mocha", "Runeterra",
-            "alistar", "annie", "jax", "kindred", "ryze");
+            "fiora", "galio", "garen", "jarvaniv", "kayle", "locke", "lux", "morgana", "poppy",
+            "quinn", "shyvana", "sona", "sylas", "vayne", "xinzhao");
+        AddRegionChamps(themes, labels, "shurima", "Shurima",
+            "akshan", "amumu", "azir", "ksante", "naafiri", "nasus", "rammus", "renekton", "sivir",
+            "taliyah", "xerath");
+        AddRegionChamps(themes, labels, "bilgewater", "Bilgewater",
+            "gangplank", "graves", "illaoi", "missfortune", "nautilus", "nilah", "pyke", "twistedfate");
+        AddRegionChamps(themes, labels, "ixtal", "Ixtal",
+            "malphite", "milio", "neeko", "nidalee", "qiyana", "rengar", "skarner", "zyra");
+        AddRegionChamps(themes, labels, "bandle", "Bandle City",
+            "corki", "lulu", "norra", "rumble", "teemo", "tristana", "veigar", "yuumi");
+        AddRegionChamps(themes, labels, "runeterra", "Runeterra",
+            "aatrox", "alistar", "annie", "aurelionsol", "bard", "brand", "evelynn", "fiddlesticks",
+            "fizz", "jax", "kindred", "lucian", "nami", "nocturne", "ryze", "senna", "shaco",
+            "smolder", "tahmkench", "zaahen", "zilean");
     }
 
     public void Dispose()

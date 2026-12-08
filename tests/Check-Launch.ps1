@@ -186,7 +186,7 @@ try {
 
 $themeCssMethod = $uiType.GetMethod('ThemeCss', $flags)
 if ($themeCssMethod.Invoke($null, [object[]]@('blitz')) -ne '') { throw 'Default Blitz theme should not override root variables.' }
-foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled', 'hextech', 'nord', 'crimson', 'amber', 'mocha') {
+foreach ($t in 'blitzblock', 'dracula', 'emerald', 'oled', 'hextech', 'zaun', 'nord', 'crimson', 'amber', 'mocha', 'shurima', 'bilgewater', 'ixtal', 'bandle', 'runeterra') {
     $tcss = $themeCssMethod.Invoke($null, [object[]]@([string]$t))
     if ($tcss -notlike '*--shade8-hsl*' -or $tcss -notlike '*--primary-hsl*') { throw "Theme $t missing HSL tokens." }
 }
@@ -357,22 +357,34 @@ if ($elderObj['livePitName'] -ne 'Baron' -or $elderObj['livePitIn'] -ne 90) {
     throw 'Baron respawn (+360s) timer mismatch.'
 }
 
-# Dynamic Runeterra region theme resolver across all 8 themes + aliases + unknown.
+# Dynamic Runeterra region theme resolver across all 14 regions + aliases + new champions + unknown.
 $resolveTheme = $leagueType.GetMethod('ResolveChampionRegionTheme', $flags)
 $resolveLabel = $leagueType.GetMethod('ResolveChampionRegionLabel', $flags)
 $regionCases = [ordered]@{
     'Ahri' = 'dracula'
     'Lee Sin' = 'dracula'
     'MonkeyKing' = 'dracula'
+    'Yunara' = 'dracula'
     'Thresh' = 'emerald'
     "Kai'Sa" = 'oled'
-    'Jinx' = 'hextech'
+    'Caitlyn' = 'hextech'
+    'Jinx' = 'zaun'
+    'Renata Glasc' = 'zaun'
     'Ashe' = 'nord'
+    'Nunu & Willump' = 'nord'
     'Darius' = 'crimson'
-    'Azir' = 'amber'
+    'Mel' = 'crimson'
     'Leona' = 'amber'
     'Garen' = 'mocha'
-    'Miss Fortune' = 'mocha'
+    'Locke' = 'mocha'
+    'Azir' = 'shurima'
+    'Miss Fortune' = 'bilgewater'
+    'Qiyana' = 'ixtal'
+    'Skarner' = 'ixtal'
+    'Teemo' = 'bandle'
+    'Ryze' = 'runeterra'
+    'Nami' = 'runeterra'
+    'Zaahen' = 'runeterra'
     'UnknownChampXYZ' = ''
     '' = ''
 }
@@ -380,7 +392,13 @@ foreach ($rc in $regionCases.GetEnumerator()) {
     $got = $resolveTheme.Invoke($null, [object[]]@([string]$rc.Key))
     if ($got -ne $rc.Value) { throw "ResolveChampionRegionTheme('$($rc.Key)') returned '$got', expected '$($rc.Value)'." }
 }
-if ($resolveLabel.Invoke($null, [object[]]@('Jinx')) -ne 'Piltover & Zaun') { throw 'ResolveChampionRegionLabel failed for Jinx.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Caitlyn')) -ne 'Piltover') { throw 'ResolveChampionRegionLabel failed for Caitlyn.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Jinx')) -ne 'Zaun') { throw 'ResolveChampionRegionLabel failed for Jinx.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Azir')) -ne 'Shurima') { throw 'ResolveChampionRegionLabel failed for Azir.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Miss Fortune')) -ne 'Bilgewater') { throw 'ResolveChampionRegionLabel failed for Miss Fortune.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Qiyana')) -ne 'Ixtal') { throw 'ResolveChampionRegionLabel failed for Qiyana.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Teemo')) -ne 'Bandle City') { throw 'ResolveChampionRegionLabel failed for Teemo.' }
+if ($resolveLabel.Invoke($null, [object[]]@('Ryze')) -ne 'Runeterra') { throw 'ResolveChampionRegionLabel failed for Ryze.' }
 if ($resolveLabel.Invoke($null, [object[]]@('UnknownChampXYZ')) -ne '') { throw 'ResolveChampionRegionLabel should return empty for unknown.' }
 
 # Season card PNG validation: accepts valid PNG header, rejects non-PNG bytes, bad schemes, and >4MB payloads.

@@ -15,7 +15,8 @@ internal sealed class BlitzBlockSettings
     private static readonly HashSet<string> ValidThemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "blitz", "blitzblock", "dracula", "emerald", "oled",
-        "hextech", "nord", "crimson", "amber", "mocha"
+        "hextech", "zaun", "nord", "crimson", "amber",
+        "mocha", "shurima", "bilgewater", "ixtal", "bandle", "runeterra"
     };
 
     private static readonly HashSet<string> ValidSites = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.11.0] - 2026-12-08
+
+### Added
+
+- **Dedicated themes for every Runeterra region (16 built-in total):** Added 6 new lore-matched themes — **Zaun Chemtech** (undercity soot & chem-green), **Shurima Sun Disc** (sandstone dusk & Sun Disc gold), **Bilgewater Harbor** (harbor slate & hull copper), **Ixtal Arcology** (rainforest canopy & jade), **Bandle City** (fey twilight & Bandle chartreuse-gold), and **Runeterra** (ancient slate & World Rune indigo) — so every official Runeterra region has its own distinct theme.
+- **Complete 173-champion roster mapping:** Updated Dynamic Region Auto-Theme to map every live League of Legends champion (including `Locke`, `Zaahen`, `Yunara`, `Nami`, `Mel`, `Ambessa`, `Aurora`, `Smolder`, and `Skarner` in Ixtal) 1-to-1 to its official Riot Universe region.
+
+### Changed
+
+- **Authentic Runeterra regional palettes & ambient lighting:** Redesigned all 8 existing region themes (**Ionia Blossom**, **Shadow Isles**, **The Void**, **Piltover Hextech**, **Freljord Frost**, **Noxus Crimson**, **Targon Sunset**, and **Demacia Twilight**) around Riot Universe / Legends of Runeterra art direction — including true abyssal Void violet-magenta on `#000000`, Piltover antique-brass trim & Minion Cream text, Noxus forged basalt-iron & true blood crimson, Lunari-indigo + Solari-amber Targon twilight, and Demacia royal sapphire & petricite trim — with subtle directional ambient lighting, matching selection highlights, and dual-tone mini-card previews.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.10.1] - 2026-12-08
 
 ### Changed

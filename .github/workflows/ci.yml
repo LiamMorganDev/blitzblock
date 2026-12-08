@@ -21,7 +21,7 @@ jobs:
       - name: Test
         shell: powershell
         run: |
-          foreach ($test in 'Check-Update', 'Check-SingleInstance', 'Check-Launch') {
+          foreach ($test in 'Check-Update', 'Check-History', 'Check-SingleInstance', 'Check-Launch') {
             powershell -NoProfile -File ".\tests\$test.ps1" -Setup '.\build\BlitzBlock Setup.exe'
             if ($LASTEXITCODE) { throw "$test failed" }
           }

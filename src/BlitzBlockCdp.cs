@@ -23,6 +23,7 @@ internal sealed class BlitzBlockCdp : IDisposable
     private readonly object stateLock = new object();
     private readonly Dictionary<int, Action<Dictionary<string, object>>> pending = new Dictionary<int, Action<Dictionary<string, object>>>();
     private readonly HashSet<string> pageSessions = new HashSet<string>();
+    private readonly Dictionary<string, string> sessionScriptIds = new Dictionary<string, string>();
     private readonly JavaScriptSerializer writeJson = NewSerializer();
     private readonly string traceFile;
     private readonly string version;
@@ -37,7 +38,7 @@ internal sealed class BlitzBlockCdp : IDisposable
     private int sequence;
     private int blockedCount;
     private int syncPending;
-    private bool disposed;
+    private volatile bool disposed;
     private readonly Dictionary<string, object> update = new Dictionary<string, object>();
     private Version updateVersion;
     private string updateUrl, updateDigest;
@@ -73,11 +74,6 @@ internal sealed class BlitzBlockCdp : IDisposable
         attach["waitForDebuggerOnStart"] = false;
         attach["flatten"] = true;
         Send("Target.setAutoAttach", attach, null, null);
-    }
-
-    internal static BlitzBlockCdp Start(string blitzExe, string version, bool autostart, BlitzBlockFilters filters)
-    {
-        return Start(blitzExe, version, autostart, filters, null, null);
     }
 
     internal static BlitzBlockCdp Start(string blitzExe, string version, bool autostart,
@@ -184,7 +180,6 @@ internal sealed class BlitzBlockCdp : IDisposable
         {
             if (updated.Version <= filters.Version) return;
             filters = updated;
-            installScript = BuildCurrentBootstrapLocked();
         }
         ApplyNetworkBlockAll();
         BroadcastState(true);
@@ -198,7 +193,6 @@ internal sealed class BlitzBlockCdp : IDisposable
         {
             if (latest == customCss) return;
             customCss = latest;
-            installScript = BuildCurrentBootstrapLocked();
         }
         BroadcastState(true);
     }
@@ -245,15 +239,48 @@ internal sealed class BlitzBlockCdp : IDisposable
         foreach (string sessionId in sessions)
         {
             if (updateNewDocument)
-            {
-                var addScript = new Dictionary<string, object>();
-                addScript["source"] = script;
-                Send("Page.addScriptToEvaluateOnNewDocument", addScript, sessionId, null);
-            }
+                RegisterNewDocumentScript(sessionId, script);
             var evalParams = new Dictionary<string, object>();
             evalParams["expression"] = syncJs;
             Send("Runtime.evaluate", evalParams, sessionId, null);
         }
+    }
+
+    private void RegisterNewDocumentScript(string sessionId, string script)
+    {
+        string previousId;
+        lock (stateLock)
+        {
+            if (sessionScriptIds.TryGetValue(sessionId, out previousId))
+                sessionScriptIds.Remove(sessionId);
+        }
+        if (!String.IsNullOrEmpty(previousId))
+        {
+            var removeParams = new Dictionary<string, object>();
+            removeParams["identifier"] = previousId;
+            Send("Page.removeScriptToEvaluateOnNewDocument", removeParams, sessionId, null);
+        }
+        var addScript = new Dictionary<string, object>();
+        addScript["source"] = script;
+        Send("Page.addScriptToEvaluateOnNewDocument", addScript, sessionId, delegate(Dictionary<string, object> response)
+        {
+            var result = GetMap(response, "result");
+            string id = GetString(result, "identifier");
+            if (String.IsNullOrEmpty(id)) return;
+            string stale = null;
+            lock (stateLock)
+            {
+                if (!pageSessions.Contains(sessionId)) return;
+                sessionScriptIds.TryGetValue(sessionId, out stale);
+                sessionScriptIds[sessionId] = id;
+            }
+            if (!String.IsNullOrEmpty(stale) && stale != id)
+            {
+                var removeParams = new Dictionary<string, object>();
+                removeParams["identifier"] = stale;
+                Send("Page.removeScriptToEvaluateOnNewDocument", removeParams, sessionId, null);
+            }
+        });
     }
 
     private void HandleBridgeAction(string rawPayload)
@@ -284,7 +311,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             {
                 settings.Theme = normalized;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -295,7 +321,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             {
                 settings.Paused = paused;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             ApplyNetworkBlockAll();
             BroadcastState(true);
@@ -307,7 +332,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             {
                 settings.AdOnly = on;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -318,7 +342,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             {
                 settings.Muted = muted;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -328,7 +351,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             lock (stateLock)
             {
                 customCss = latest;
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -349,7 +371,6 @@ internal sealed class BlitzBlockCdp : IDisposable
             {
                 settings.DefaultSite = site;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -365,7 +386,6 @@ internal sealed class BlitzBlockCdp : IDisposable
                 else if (action == "setLiveHudEnabled") settings.LiveHudEnabled = flag;
                 else if (action == "setLiveAutoPostGame") settings.LiveAutoPostGame = flag;
                 settings.Save(root);
-                installScript = BuildCurrentBootstrapLocked();
             }
             BroadcastState(true);
         }
@@ -661,7 +681,11 @@ internal sealed class BlitzBlockCdp : IDisposable
             string detached = GetString(parameters, "sessionId");
             if (!String.IsNullOrEmpty(detached))
             {
-                lock (stateLock) pageSessions.Remove(detached);
+                lock (stateLock)
+                {
+                    pageSessions.Remove(detached);
+                    sessionScriptIds.Remove(detached);
+                }
             }
         }
         else if (method == "Network.loadingFailed" && parameters != null)
@@ -716,9 +740,7 @@ internal sealed class BlitzBlockCdp : IDisposable
         var binding = new Dictionary<string, object>();
         binding["name"] = BridgeName;
         Send("Runtime.addBinding", binding, sessionId, null);
-        var addScript = new Dictionary<string, object>();
-        addScript["source"] = script;
-        Send("Page.addScriptToEvaluateOnNewDocument", addScript, sessionId, null);
+        RegisterNewDocumentScript(sessionId, script);
 
         if (!String.IsNullOrEmpty(traceFile))
             ScheduleTraceCheck(sessionId);

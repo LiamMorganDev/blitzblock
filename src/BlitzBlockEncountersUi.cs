@@ -221,6 +221,10 @@ internal static class BlitzBlockEncountersUi
             "    return Math.floor(s / (86400 * 7)) + 'w ago';\n" +
             "  };\n" +
             "  const encRawMatchCache = Object.create(null);\n" +
+            "  const encCacheRaw = (id, raw) => {\n" +
+            "    if (!encRawMatchCache[id]) { const ks = Object.keys(encRawMatchCache); if (ks.length >= 100) delete encRawMatchCache[ks[0]]; }\n" +
+            "    encRawMatchCache[id] = raw;\n" +
+            "  };\n" +
             "  const encStore = Object.create(null);\n" +
             "  const encUi = { active: false, profileKey: '', rel: 'all', queue: 'ALL', minGames: 2, search: '', sort: 'games', selectedId: '', lastPath: '' };\n" +
             "  if (typeof window.fetch === 'function' && !window.fetch.__bbEncWrapped) {\n" +
@@ -230,7 +234,7 @@ internal static class BlitzBlockEncountersUi
             "      const p = origFetch(input, init);\n" +
             "      const mm = url && url.match(/lol\\.v2\\.iesdev\\.com\\/lol\\/match\\/([^/?#]+)/i);\n" +
             "      if (mm) {\n" +
-            "        p.then(res => { if (res && res.ok) res.clone().json().then(j => { if (j && j.info) encRawMatchCache[mm[1]] = j; }).catch(() => {}); }).catch(() => {});\n" +
+            "        p.then(res => { if (res && res.ok) res.clone().json().then(j => { if (j && j.info) encCacheRaw(mm[1], j); }).catch(() => {}); }).catch(() => {});\n" +
             "      }\n" +
             "      return p;\n" +
             "    };\n" +
@@ -306,7 +310,7 @@ internal static class BlitzBlockEncountersUi
             "            let raw = encRawMatchCache[id];\n" +
             "            if (!raw) {\n" +
             "              const mr = await fetch('https://lol.v2.iesdev.com/lol/match/' + encodeURIComponent(id));\n" +
-            "              if (mr.ok) { raw = await mr.json(); encRawMatchCache[id] = raw; }\n" +
+            "              if (mr.ok) { raw = await mr.json(); encCacheRaw(id, raw); }\n" +
             "            }\n" +
             "            if (raw) {\n" +
             "              const rec = extractFn(id, raw, prof.name, prof.tag);\n" +
@@ -429,6 +433,7 @@ internal static class BlitzBlockEncountersUi
             "      if (encUi.sort === 'recent') return x.lastTs - a.lastTs;\n" +
             "      return x.total - a.total || x.wG - a.wG;\n" +
             "    });\n" +
+            "    b.badgeCount = filtered.length;\n" +
             "    const badge = document.getElementById('bb-enc-tab-count');\n" +
             "    if (badge) { badge.textContent = String(filtered.length); badge.style.display = 'inline-flex'; }\n" +
             "    const wrP = (w, g) => g ? Math.round((w / g) * 100) : 0;\n" +
@@ -593,7 +598,10 @@ internal static class BlitzBlockEncountersUi
             "    }\n" +
             "    const badge = document.getElementById('bb-enc-tab-count');\n" +
             "    const b = encStore[prof.encKey];\n" +
-            "    if (badge && b && Object.keys(b.matches).length > 0) badge.style.display = 'inline-flex';\n" +
+            "    if (badge) {\n" +
+            "      if (b && typeof b.badgeCount === 'number') { badge.textContent = String(b.badgeCount); badge.style.display = 'inline-flex'; }\n" +
+            "      else { badge.style.display = 'none'; }\n" +
+            "    }\n" +
             "    if (encUi.active && !document.getElementById('bb-enc-panel')) setEncountersActive(true, prof);\n" +
             "  };\n" +
             "  // --- In-Game / Match Player Card Encounter Badges + Stylized Popover ---\n" +
@@ -607,6 +615,7 @@ internal static class BlitzBlockEncountersUi
             "      const m = profs[key] || {};\n" +
             "      for (const id of Object.keys(m)) { if (!b.matches[id]) b.matches[id] = m[id]; }\n" +
             "      b.loadedLocal = true;\n" +
+            "      b.localReady = true;\n" +
             "      delete encIndexCache[key];\n" +
             "    }\n" +
             "    enhanceInGameEncounters();\n" +

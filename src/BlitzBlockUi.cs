@@ -499,19 +499,6 @@ internal static class BlitzBlockUi
     }
 
     internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
-        BlitzBlockSettings settings, string filterCss, string customCss)
-    {
-        return BuildStateJson(version, filterVersion, blockedCount, settings, filterCss, customCss, null);
-    }
-
-    internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
-        BlitzBlockSettings settings, string filterCss, string customCss,
-        Dictionary<string, object> league)
-    {
-        return BuildStateJson(version, filterVersion, blockedCount, settings, filterCss, customCss, league, null);
-    }
-
-    internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
         BlitzBlockSettings settings, string filterCss, string customCss,
         Dictionary<string, object> league, Dictionary<string, object> update)
     {
@@ -1232,7 +1219,9 @@ internal static class BlitzBlockUi
             "    if (!!state.adOnly !== prevAdOnly) runLolScanNow();\n" +
             "  };\n" +
             "  const restore = () => { applyStyles(); applyMute(); ensureControls(); scheduleLolScan(); };\n" +
-            "  new MutationObserver(restore).observe(document, { childList: true, subtree: true });\n" +
+            "  let restoreScheduled = false;\n" +
+            "  const scheduleRestore = () => { if (restoreScheduled) return; restoreScheduled = true; requestAnimationFrame(() => { restoreScheduled = false; restore(); }); };\n" +
+            "  new MutationObserver(scheduleRestore).observe(document, { childList: true, subtree: true });\n" +
             "  restore();\n" +
             "})()";
     }

@@ -120,25 +120,14 @@ internal sealed class BlitzBlockSettings
     internal void Save(string root)
     {
         if (String.IsNullOrEmpty(root)) return;
-        string destination = Path.Combine(root, FileName);
-        Directory.CreateDirectory(root);
-        string stage = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.WriteAllText(stage, ToJson(), Encoding.UTF8);
-            if (File.Exists(destination)) File.Replace(stage, destination, null);
-            else File.Move(stage, destination);
+            string json = ToJson();
+            BlitzLauncher.WriteAtomic(Path.Combine(root, FileName), stage => File.WriteAllText(stage, json, Encoding.UTF8));
         }
         catch (Exception error)
         {
             Trace.WriteLine("BlitzBlock settings save failed: " + error.Message);
-        }
-        finally
-        {
-            if (File.Exists(stage))
-            {
-                try { File.Delete(stage); } catch (IOException) {}
-            }
         }
     }
 

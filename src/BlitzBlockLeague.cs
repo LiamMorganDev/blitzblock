@@ -40,7 +40,8 @@ internal sealed class BlitzBlockLeague : IDisposable
     private int liveDeaths;
     private int liveAssists;
     private string liveChampion = "";
-    private long postGameTick;
+    private DateTime postGameUntilUtc;
+    private bool postGameShown;
 
     internal BlitzBlockLeague(Func<BlitzBlockSettings> getSettings, Action onChanged)
     {
@@ -66,7 +67,7 @@ internal sealed class BlitzBlockLeague : IDisposable
             map["liveDeaths"] = liveDeaths;
             map["liveAssists"] = liveAssists;
             map["liveChampion"] = liveChampion;
-            map["postGameRecent"] = postGameTick > 0 && (Environment.TickCount - postGameTick) < 12000;
+            map["postGameRecent"] = postGameUntilUtc > DateTime.UtcNow;
             return map;
         }
     }
@@ -112,11 +113,12 @@ internal sealed class BlitzBlockLeague : IDisposable
                     // Ad-blocking only: no LCU/Live Client traffic or window actions; clear shown state.
                     lock (snapLock)
                     {
-                        changed = lcuConnected || liveActive || lcuPhase != "Disconnected";
+                        changed = lcuConnected || liveActive || lcuPhase != "Disconnected" || postGameShown;
                         lcuConnected = false;
                         lcuPhase = "Disconnected";
                         liveActive = false;
-                        postGameTick = 0;
+                        postGameUntilUtc = DateTime.MinValue;
+                        postGameShown = false;
                     }
                     wasLive = false;
                     adOnlyPaused = true;
@@ -164,7 +166,7 @@ internal sealed class BlitzBlockLeague : IDisposable
                 bool nowLive = false;
                 if (shouldCheckLive)
                 {
-                    string liveRaw = LocalHttpsGet("https://127.0.0.1:2999/liveclientdata/allgamedata", 1200);
+                    string liveRaw = LoopbackRequest("GET", "https://127.0.0.1:2999/liveclientdata/allgamedata", 1200, null);
                     if (!String.IsNullOrEmpty(liveRaw))
                         nowLive = UpdateLiveStats(json, liveRaw, out changed);
                 }
@@ -176,7 +178,8 @@ internal sealed class BlitzBlockLeague : IDisposable
                         liveActive = false;
                         if (cfg != null && cfg.LiveAutoPostGame)
                         {
-                            postGameTick = Environment.TickCount;
+                            postGameUntilUtc = DateTime.UtcNow.AddSeconds(12);
+                            postGameShown = true;
                             BlitzBlockTaskbar.ActivateExistingWindow();
                         }
                     }
@@ -186,11 +189,13 @@ internal sealed class BlitzBlockLeague : IDisposable
 
                 lock (snapLock)
                 {
-                    if (lcuConnected != connected || lcuPhase != displayPhase || (!nowLive && liveActive))
+                    bool postNow = postGameUntilUtc > DateTime.UtcNow;
+                    if (lcuConnected != connected || lcuPhase != displayPhase || (!nowLive && liveActive) || postGameShown != postNow)
                     {
                         lcuConnected = connected;
                         lcuPhase = displayPhase;
                         if (!nowLive) liveActive = false;
+                        postGameShown = postNow;
                         changed = true;
                     }
                 }
@@ -357,37 +362,22 @@ internal sealed class BlitzBlockLeague : IDisposable
 
     private static string LcuRequest(string method, string protocol, int port, string password, string path)
     {
-        string url = protocol + "://127.0.0.1:" + port + path;
-        try
-        {
-            var req = (HttpWebRequest)WebRequest.Create(url);
-            req.Method = method;
-            req.Timeout = 1500;
-            req.ReadWriteTimeout = 1500;
-            req.Proxy = null;
-            req.ServerCertificateValidationCallback = LoopbackCertOk;
-            string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("riot:" + password));
-            req.Headers[HttpRequestHeader.Authorization] = "Basic " + auth;
-            if (method == "POST") req.ContentLength = 0;
-            using (var resp = (HttpWebResponse)req.GetResponse())
-            using (var stream = resp.GetResponseStream())
-            using (var reader = new StreamReader(stream, Encoding.UTF8))
-                return reader.ReadToEnd();
-        }
-        catch (WebException) { return null; }
-        catch (IOException) { return null; }
+        return LoopbackRequest(method, protocol + "://127.0.0.1:" + port + path, 1500, password);
     }
 
-    private static string LocalHttpsGet(string url, int timeoutMs)
+    private static string LoopbackRequest(string method, string url, int timeoutMs, string password)
     {
         try
         {
             var req = (HttpWebRequest)WebRequest.Create(url);
-            req.Method = "GET";
+            req.Method = method;
             req.Timeout = timeoutMs;
             req.ReadWriteTimeout = timeoutMs;
             req.Proxy = null;
             req.ServerCertificateValidationCallback = LoopbackCertOk;
+            if (!String.IsNullOrEmpty(password))
+                req.Headers[HttpRequestHeader.Authorization] = "Basic " + Convert.ToBase64String(Encoding.ASCII.GetBytes("riot:" + password));
+            if (method == "POST") req.ContentLength = 0;
             using (var resp = (HttpWebResponse)req.GetResponse())
             using (var stream = resp.GetResponseStream())
             using (var reader = new StreamReader(stream, Encoding.UTF8))

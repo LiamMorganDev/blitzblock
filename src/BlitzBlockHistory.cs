@@ -110,6 +110,7 @@ internal static class BlitzBlockHistory
         {
             Directory.CreateDirectory(root);
             var store = ReadStoreLocked(path);
+            if (store == null) return 0;
             var profiles = GetMap(store, "profiles");
             if (profiles == null)
             {
@@ -186,35 +187,25 @@ internal static class BlitzBlockHistory
         {
             string raw = File.ReadAllText(path, Encoding.UTF8);
             if (String.IsNullOrWhiteSpace(raw)) return NewEmptyStore();
-            var parsed = NewSerializer().DeserializeObject(raw) as Dictionary<string, object>;
-            return parsed ?? NewEmptyStore();
+            return NewSerializer().DeserializeObject(raw) as Dictionary<string, object>;
         }
         catch (Exception error)
         {
             Trace.WriteLine("BlitzBlock encounters load failed: " + error.Message);
-            return NewEmptyStore();
+            return null;
         }
     }
 
     private static void WriteStoreLocked(string destination, Dictionary<string, object> store)
     {
-        string stage = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.WriteAllText(stage, NewSerializer().Serialize(store), Encoding.UTF8);
-            if (File.Exists(destination)) File.Replace(stage, destination, null);
-            else File.Move(stage, destination);
+            string json = NewSerializer().Serialize(store);
+            BlitzLauncher.WriteAtomic(destination, stage => File.WriteAllText(stage, json, Encoding.UTF8));
         }
         catch (Exception error)
         {
             Trace.WriteLine("BlitzBlock encounters save failed: " + error.Message);
-        }
-        finally
-        {
-            if (File.Exists(stage))
-            {
-                try { File.Delete(stage); } catch (IOException) {}
-            }
         }
     }
 

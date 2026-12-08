@@ -156,7 +156,7 @@ internal sealed class BlitzBlockFilters
                 if (updated == null || updated.Version <= current.Version)
                     return null;
 
-                SaveAtomic(Path.Combine(root, AssetName), bytes);
+                BlitzLauncher.WriteAtomic(Path.Combine(root, AssetName), stage => File.WriteAllBytes(stage, bytes));
                 return updated;
             }
         }
@@ -171,26 +171,6 @@ internal sealed class BlitzBlockFilters
     {
         using (var sha = SHA256.Create())
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant() == expected;
-    }
-
-    private static void SaveAtomic(string destination, byte[] bytes)
-    {
-        string directory = Path.GetDirectoryName(destination);
-        if (!String.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        string stage = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllBytes(stage, bytes);
-            if (File.Exists(destination)) File.Replace(stage, destination, null);
-            else File.Move(stage, destination);
-        }
-        finally
-        {
-            if (File.Exists(stage))
-            {
-                try { File.Delete(stage); } catch (IOException) {}
-            }
-        }
     }
 
     private sealed class FilterClient : WebClient

@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.1] - 2026-12-08
+
+### Fixed
+
+- **Saved history safety:** Match history files (`encounters.json` and `insights.json`) are no longer overwritten if a read or parse error occurs while another program locks or edits them.
+- **Post-game toast:** The "Match ended" notification now clears automatically after 12 seconds and keeps working on PCs with over 24 days of uptime.
+- **Encounters auto-scan & badge:** Opening a profile's Encounters tab after visiting a match page now scans for new matches automatically, and switching profiles no longer carries over the previous profile's count badge.
+- **Clean uninstall:** Uninstalling BlitzBlock now removes `update.log` so the install folder is cleaned up when empty.
+
+### Changed
+
+- **Lower memory & faster updates:** Raw match cache is capped in memory, setting changes replace the previous page script instead of stacking copies, and repeated UI updates are batched per frame.
+- **CI coverage:** GitHub CI now runs the history storage checks alongside the rest of the test suite.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.8.0] - 2026-12-08
 
 ### Added
@@ -234,8 +250,4 @@ Verified on Blitz 3.0.35.452 for Windows x64.
 - Check for stable BlitzBlock releases on launch, verify the download, then update automatically.
 - Show BlitzBlock in the top-left corner when opened with the filtered launcher.
 
-## v1 — 2026-11-24
-
-- Single-file Windows installer with custom paths and an optional desktop shortcut.
-- Start menu shortcut, Installed Apps registration, and uninstall support.
-- Local Blitz promo filtering with a purple window icon when Windows accepts it.
+[1.0.0] — Initial Windows Installer & Local Promo Filtering

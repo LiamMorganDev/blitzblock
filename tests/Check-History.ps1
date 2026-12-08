@@ -44,6 +44,14 @@ try {
     # Re-merging an existing key is a no-op
     $insCount2 = $merge.Invoke($null, [object[]]@([string]$tempRoot, 'euw1/testuser#euw', $insMatches.PSObject.BaseObject, [string]$insFile))
     if ($insCount2 -ne 1) { throw "Duplicate merge changed count to $insCount2" }
+
+    # Corrupt history file is preserved, never overwritten with an empty store
+    $corruptFile = Join-Path $tempRoot 'encounters.json'
+    $corruptText = '{not valid json'
+    [IO.File]::WriteAllText($corruptFile, $corruptText, [Text.UTF8Encoding]::new($false))
+    $corruptCount = $merge.Invoke($null, [object[]]@([string]$tempRoot, 'EUW1/TestUser#EUW', $encMatches.PSObject.BaseObject, [string]$encFile))
+    if ($corruptCount -ne 0) { throw "Merge on corrupt file should return 0, got $corruptCount" }
+    if ([IO.File]::ReadAllText($corruptFile) -ne $corruptText) { throw 'Merge overwrote a corrupt history file.' }
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

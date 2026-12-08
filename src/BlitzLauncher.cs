@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("BlitzBlock")]
 [assembly: AssemblyDescription("Launches Blitz with local promotional content filters")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.8.1.0")]
 
 internal static class BlitzLauncher
 {
@@ -138,18 +138,7 @@ internal static class BlitzLauncher
         Directory.CreateDirectory(root);
         if (!String.Equals(source, installed, StringComparison.OrdinalIgnoreCase)
             && (!File.Exists(installed) || FileHash(source) != FileHash(installed)))
-        {
-            string stage = Path.Combine(root, Guid.NewGuid().ToString("N") + ".tmp");
-            try
-            {
-                File.Copy(source, stage);
-                if (File.Exists(installed))
-                    File.Replace(stage, installed, null);
-                else
-                    File.Move(stage, installed);
-            }
-            finally { File.Delete(stage); }
-        }
+            WriteAtomic(installed, stage => File.Copy(source, stage));
         File.WriteAllText(Path.Combine(root, Settings), blitzRoot);
         string icon = InstallIcon(root, blitz);
         WriteShortcut(ShortcutPath(Environment.SpecialFolder.Programs), root, installed, icon);
@@ -380,7 +369,6 @@ internal static class BlitzLauncher
         string iconPath = Path.Combine(root, "BlitzBlock.ico");
         using (var original = Icon.ExtractAssociatedIcon(blitz))
         using (var bitmap = original.ToBitmap())
-        using (var image = new MemoryStream())
         {
             bitmap.RotateFlip(RotateFlipType.RotateNoneFlipX);
             for (int y = 0; y < bitmap.Height; y++)
@@ -515,6 +503,7 @@ internal static class BlitzLauncher
         File.Delete(Path.Combine(root, "BlitzBlock.ico"));
         File.Delete(Path.Combine(root, BlitzBlockFilters.AssetName));
         File.Delete(Path.Combine(root, BlitzBlockSettings.FileName));
+        File.Delete(Path.Combine(root, "update.log"));
         foreach (string folder in Payloads(root)) RemovePayload(folder);
         if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root);
         using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryPath, true))
@@ -548,6 +537,26 @@ internal static class BlitzLauncher
             try { RemovePayload(folder); }
             catch (IOException) {} // Still in use by an older session; retried next launch.
             catch (UnauthorizedAccessException) {}
+        }
+    }
+
+    internal static void WriteAtomic(string destination, Action<string> writeStage)
+    {
+        string directory = Path.GetDirectoryName(destination);
+        if (!String.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        string stage = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            writeStage(stage);
+            if (File.Exists(destination)) File.Replace(stage, destination, null);
+            else File.Move(stage, destination);
+        }
+        finally
+        {
+            if (File.Exists(stage))
+            {
+                try { File.Delete(stage); } catch (IOException) {}
+            }
         }
     }
 

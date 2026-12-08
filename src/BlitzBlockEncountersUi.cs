@@ -10,11 +10,45 @@ internal static class BlitzBlockEncountersUi
             "  font: 12.5px/1.45 \"Segoe UI\", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;\n" +
             "}\n" +
             "#bb-enc-panel * { box-sizing: border-box; }\n" +
-            ".bb-enc-tab-badge {\n" +
+            "#bb-enc-tab-btn:focus-visible, #bb-ins-tab-btn:focus-visible {\n" +
+            "  outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: -2px; border-radius: 6px;\n" +
+            "}\n" +
+            ".bb-tab-inner {\n" +
+            "  display: inline-flex; align-items: center; gap: 5px;\n" +
+            "  line-height: 1; white-space: nowrap; vertical-align: middle;\n" +
+            "}\n" +
+            ".bb-tab-lbl { line-height: 1.2; }\n" +
+            ".bb-tab-split {\n" +
+            "  display: inline-flex; align-items: center; overflow: hidden;\n" +
+            "  height: 17px; border-radius: 5px; flex-shrink: 0;\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 0.35);\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  transition: border-color 120ms ease;\n" +
+            "}\n" +
+            ".page-tab.current .bb-tab-split { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.65); }\n" +
+            ".bb-tab-mark {\n" +
+            "  display: inline-flex; align-items: center; justify-content: center; gap: 2px;\n" +
+            "  height: 100%; padding: 0 4.5px 0 3px; flex-shrink: 0; user-select: none;\n" +
+            "  font: 800 8.5px/1 \"Segoe UI\", system-ui, sans-serif;\n" +
+            "  letter-spacing: 0.05em; text-transform: uppercase;\n" +
+            "  background: linear-gradient(135deg, hsla(var(--primary-hsl, 266deg 100% 79%) / 0.24), hsla(var(--primary-hsl, 266deg 100% 79%) / 0.08));\n" +
+            "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "}\n" +
+            ".bb-tab-mark svg { width: 8px; height: 8px; display: block; flex-shrink: 0; }\n" +
+            ".bb-tab-count {\n" +
             "  display: inline-flex; align-items: center; justify-content: center;\n" +
-            "  margin-left: 5px; padding: 1px 6px; border-radius: 999px;\n" +
-            "  font-size: 10px; font-weight: 700;\n" +
+            "  height: 100%; min-width: 19px; padding: 0 5.5px; flex-shrink: 0;\n" +
+            "  border-left: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1);\n" +
+            "  font: 700 10px/1 \"Segoe UI\", system-ui, sans-serif;\n" +
+            "  font-variant-numeric: tabular-nums;\n" +
+            "  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;\n" +
+            "}\n" +
+            ".page-tab:hover .bb-tab-count { color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".page-tab.current .bb-tab-count {\n" +
             "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16);\n" +
+            "  border-left-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.45);\n" +
             "  color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
             "}\n" +
             /* 5A: Live Scan Progress Bar */
@@ -186,7 +220,7 @@ internal static class BlitzBlockEncountersUi
             "  .bb-ig-enc { padding: 4px 6px !important; font-size: 10px !important; }\n" +
             "  .bb-ig-enc-r { margin-left: 0; }\n" +
             "}\n" +
-            "@media (prefers-reduced-motion: reduce) { .bb-enc-fill, .bb-enc-litem, .bb-ig-enc { transition: none !important; } }\n";
+            "@media (prefers-reduced-motion: reduce) { .bb-enc-fill, .bb-enc-litem, .bb-ig-enc, .bb-tab-split, .bb-tab-count { transition: none !important; } }\n";
     }
 
     internal static string Script()
@@ -354,7 +388,50 @@ internal static class BlitzBlockEncountersUi
             "    const panel = document.getElementById(panelId);\n" +
             "    if (!active && panel) panel.remove();\n" +
             "  };\n" +
-            "  const encStartScan = (prof, force) => bbScanProfileMatches(prof, encGetBucket(prof.encKey), encExtractRecord, 'saveEncounters', () => { if (encUi.active && encUi.profileKey === prof.encKey) renderEncountersPanel(prof); }, force);\n" +
+            "  const bbTabHtml = (label, countId) =>\n" +
+            "    '<span class=\"bb-tab-inner\"><span class=\"bb-tab-lbl\">' + label + '</span>' +\n" +
+            "      '<span class=\"bb-tab-split\">' +\n" +
+            "        '<span class=\"bb-tab-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.5 1L3 9h4.3L6.5 15 13 7H8.7L9.5 1z\"/></svg>BB</span>' +\n" +
+            "        '<span class=\"bb-tab-count\" id=\"' + countId + '\" style=\"display:none\"></span>' +\n" +
+            "      '</span>' +\n" +
+            "    '</span>';\n" +
+            "  const bbUpdateTabBadge = (btnId, countId, cnt, suffix, baseTitle, unit) => {\n" +
+            "    const badge = document.getElementById(countId);\n" +
+            "    const btn = document.getElementById(btnId);\n" +
+            "    if (!badge && !btn) return;\n" +
+            "    const has = typeof cnt === 'number';\n" +
+            "    if (badge) {\n" +
+            "      const disp = has ? 'inline-flex' : 'none';\n" +
+            "      if (has) { const txt = cnt + suffix; if (badge.textContent !== txt) badge.textContent = txt; }\n" +
+            "      if (badge.style.display !== disp) badge.style.display = disp;\n" +
+            "    }\n" +
+            "    if (btn) {\n" +
+            "      const tip = has ? (baseTitle + ' \u00B7 ' + cnt + ' ' + unit) : baseTitle;\n" +
+            "      if (btn.title !== tip) { btn.title = tip; btn.setAttribute('aria-label', tip); }\n" +
+            "    }\n" +
+            "  };\n" +
+            "  const encDefaultCount = (b) => {\n" +
+            "    if (!b || !b.matches) return null;\n" +
+            "    const vals = Object.values(b.matches);\n" +
+            "    if (vals.length === 0 && !b.scanned) return null;\n" +
+            "    if (b._defCntLen === vals.length && typeof b._defCntVal === 'number') return b._defCntVal;\n" +
+            "    const seen = Object.create(null);\n" +
+            "    let cnt = 0;\n" +
+            "    for (const m of vals) {\n" +
+            "      if (!m || !m.me || !Array.isArray(m.p) || m.rm) continue;\n" +
+            "      for (const p of m.p) {\n" +
+            "        const pid = p.id || (p.n + '#' + p.tag).toLowerCase();\n" +
+            "        const n = (seen[pid] || 0) + 1;\n" +
+            "        seen[pid] = n;\n" +
+            "        if (n === 2) cnt++;\n" +
+            "      }\n" +
+            "    }\n" +
+            "    b._defCntLen = vals.length;\n" +
+            "    b._defCntVal = cnt;\n" +
+            "    return cnt;\n" +
+            "  };\n" +
+            "  const updateEncountersTabBadge = (prof) => bbUpdateTabBadge('bb-enc-tab-btn', 'bb-enc-tab-count', encDefaultCount(prof ? encStore[prof.encKey] : null), 'p', 'BlitzBlock Encounters', 'recurring players');\n" +
+            "  const encStartScan = (prof, force) => bbScanProfileMatches(prof, encGetBucket(prof.encKey), encExtractRecord, 'saveEncounters', () => { const cur = parseProfilePath(location.pathname || ''); if (cur && cur.encKey === prof.encKey) updateEncountersTabBadge(cur); if (encUi.active && encUi.profileKey === prof.encKey) renderEncountersPanel(prof); }, force);\n" +
             "  const encAggregate = (matchesMap, queueFilter) => {\n" +
             "    const players = Object.create(null);\n" +
             "    const queueSet = Object.create(null);\n" +
@@ -438,9 +515,7 @@ internal static class BlitzBlockEncountersUi
             "      if (encUi.sort === 'recent') return x.lastTs - a.lastTs;\n" +
             "      return x.total - a.total || x.wG - a.wG;\n" +
             "    });\n" +
-            "    b.badgeCount = filtered.length;\n" +
-            "    const badge = document.getElementById('bb-enc-tab-count');\n" +
-            "    if (badge) { badge.textContent = String(filtered.length); badge.style.display = 'inline-flex'; }\n" +
+            "    updateEncountersTabBadge(prof);\n" +
             "    const wrP = (w, g) => g ? Math.round((w / g) * 100) : 0;\n" +
             "    const wrC = (p) => p >= 55 ? 'bb-enc-good' : (p < 45 ? 'bb-enc-bad' : 'bb-enc-mid');\n" +
             "    const barC = (p) => p >= 55 ? '' : (p < 45 ? 'bad' : 'mid');\n" +
@@ -551,15 +626,22 @@ internal static class BlitzBlockEncountersUi
             "    const m = payload.matches || {};\n" +
             "    for (const k of Object.keys(m)) { if (!b.matches[k]) b.matches[k] = m[k]; }\n" +
             "    b.localReady = true;\n" +
+            "    b._defCntLen = -1;\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
-            "    if (encUi.active && prof && prof.encKey === payload.profileKey) {\n" +
-            "      renderEncountersPanel(prof);\n" +
-            "      if (!b.scanned) encStartScan(prof, false);\n" +
+            "    if (prof && prof.encKey === payload.profileKey) {\n" +
+            "      updateEncountersTabBadge(prof);\n" +
+            "      if (encUi.active) {\n" +
+            "        renderEncountersPanel(prof);\n" +
+            "        if (!b.scanned) encStartScan(prof, false);\n" +
+            "      }\n" +
             "    }\n" +
             "  };\n" +
             "  window.__blitzBlockEncountersSaved = (profileKey) => {\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
-            "    if (encUi.active && prof && prof.encKey === profileKey) renderEncountersPanel(prof);\n" +
+            "    if (prof && prof.encKey === profileKey) {\n" +
+            "      updateEncountersTabBadge(prof);\n" +
+            "      if (encUi.active) renderEncountersPanel(prof);\n" +
+            "    }\n" +
             "  };\n" +
             "  const ensureEncountersTab = () => {\n" +
             "    if (state.adOnly) {\n" +
@@ -586,7 +668,7 @@ internal static class BlitzBlockEncountersUi
             "      if (sampleLi) li.className = sampleLi.className;\n" +
             "      const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bb-enc-tab-btn';\n" +
             "      btn.className = sampleTab ? sampleTab.className.replace(/\\bcurrent\\b/g, '').trim() : 'type-form--tab page-tab';\n" +
-            "      btn.innerHTML = 'Encounters <span class=\"bb-enc-tab-badge\" id=\"bb-enc-tab-count\" style=\"display:none\">0</span>';\n" +
+            "      btn.innerHTML = bbTabHtml('Encounters', 'bb-enc-tab-count');\n" +
             "      btn.onclick = (e) => {\n" +
             "        e.preventDefault(); e.stopPropagation();\n" +
             "        const cur = parseProfilePath(location.pathname || '');\n" +
@@ -601,12 +683,9 @@ internal static class BlitzBlockEncountersUi
             "        if (encUi.active && e.target.closest('a.page-tab, button.page-tab') && !e.target.closest('#bb-enc-tab-btn')) setEncountersActive(false, null);\n" +
             "      }, true);\n" +
             "    }\n" +
-            "    const badge = document.getElementById('bb-enc-tab-count');\n" +
-            "    const b = encStore[prof.encKey];\n" +
-            "    if (badge) {\n" +
-            "      if (b && typeof b.badgeCount === 'number') { badge.textContent = String(b.badgeCount); badge.style.display = 'inline-flex'; }\n" +
-            "      else { badge.style.display = 'none'; }\n" +
-            "    }\n" +
+            "    const b = encGetBucket(prof.encKey);\n" +
+            "    if (!b.loadedLocal) { b.loadedLocal = true; sendAction('loadEncounters', prof.encKey); }\n" +
+            "    updateEncountersTabBadge(prof);\n" +
             "    if (encUi.active && !document.getElementById('bb-enc-panel')) setEncountersActive(true, prof);\n" +
             "  };\n" +
             "  // --- In-Game / Match Player Card Encounter Badges + Stylized Popover ---\n" +
@@ -621,8 +700,11 @@ internal static class BlitzBlockEncountersUi
             "      for (const id of Object.keys(m)) { if (!b.matches[id]) b.matches[id] = m[id]; }\n" +
             "      b.loadedLocal = true;\n" +
             "      b.localReady = true;\n" +
+            "      b._defCntLen = -1;\n" +
             "      delete encIndexCache[key];\n" +
             "    }\n" +
+            "    const curProf = parseProfilePath(location.pathname || '');\n" +
+            "    if (curProf) updateEncountersTabBadge(curProf);\n" +
             "    enhanceInGameEncounters();\n" +
             "  };\n" +
             "  const encGetIndex = (key) => {\n" +

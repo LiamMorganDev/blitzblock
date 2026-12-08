@@ -360,7 +360,19 @@ internal static class BlitzBlockInsightsUi
             "    }\n" +
             "    return rec;\n" +
             "  };\n" +
-            "  const insStartScan = (prof, force) => bbScanProfileMatches(prof, insGetBucket(prof.encKey), insExtractRecord, 'saveInsights', () => { if (insUi.active && insUi.profileKey === prof.encKey) renderInsightsPanel(prof); }, force, insNeedsBackfill);\n" +
+            "  const insDefaultCount = (b) => {\n" +
+            "    if (!b || !b.matches) return null;\n" +
+            "    const vals = Object.values(b.matches);\n" +
+            "    if (vals.length === 0 && !b.scanned) return null;\n" +
+            "    if (b._defCntLen === vals.length && typeof b._defCntVal === 'number') return b._defCntVal;\n" +
+            "    let cnt = 0;\n" +
+            "    for (const m of vals) { if (m && !m.rm) cnt++; }\n" +
+            "    b._defCntLen = vals.length;\n" +
+            "    b._defCntVal = cnt;\n" +
+            "    return cnt;\n" +
+            "  };\n" +
+            "  const updateInsightsTabBadge = (prof) => bbUpdateTabBadge('bb-ins-tab-btn', 'bb-ins-tab-count', insDefaultCount(prof ? insStore[prof.encKey] : null), 'g', 'BlitzBlock Insights', 'tracked matches');\n" +
+            "  const insStartScan = (prof, force) => bbScanProfileMatches(prof, insGetBucket(prof.encKey), insExtractRecord, 'saveInsights', () => { const cur = parseProfilePath(location.pathname || ''); if (cur && cur.encKey === prof.encKey) updateInsightsTabBadge(cur); if (insUi.active && insUi.profileKey === prof.encKey) renderInsightsPanel(prof); }, force, insNeedsBackfill);\n" +
             "  const insAggregate = (matchesMap) => {\n" +
             "    const all = Object.values(matchesMap || {}).filter(m => m && !m.rm).sort((a, b) => (b.t || 0) - (a.t || 0));\n" +
             "    const qCounts = Object.create(null), rCounts = Object.create(null), cCounts = Object.create(null);\n" +
@@ -1036,8 +1048,7 @@ internal static class BlitzBlockInsightsUi
             "    const b = insGetBucket(prof.encKey);\n" +
             "    const agg = insAggregate(b.matches);\n" +
             "    if (insUi.selectedFormIdx < 0 || insUi.selectedFormIdx >= agg.recent20.length) insUi.selectedFormIdx = 0;\n" +
-            "    const badge = document.getElementById('bb-ins-tab-count');\n" +
-            "    if (badge && agg.allCount > 0) { badge.textContent = agg.allCount + 'g'; badge.style.display = 'inline-flex'; }\n" +
+            "    updateInsightsTabBadge(prof);\n" +
             "    const wrP = (w, g) => g ? Math.round((w / g) * 100) : 0;\n" +
             "    const wrC = (p) => p >= 55 ? 'bb-enc-good' : (p < 48 ? 'bb-enc-bad' : 'bb-enc-mid');\n" +
             "    const barC = (p) => p >= 55 ? '' : (p < 48 ? 'bad' : 'mid');\n" +
@@ -1171,15 +1182,22 @@ internal static class BlitzBlockInsightsUi
             "      }\n" +
             "    }\n" +
             "    b.localReady = true;\n" +
+            "    b._defCntLen = -1;\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
-            "    if (insUi.active && prof && prof.encKey === payload.profileKey) {\n" +
-            "      renderInsightsPanel(prof);\n" +
-            "      if (!b.scanned) insStartScan(prof, false);\n" +
+            "    if (prof && prof.encKey === payload.profileKey) {\n" +
+            "      updateInsightsTabBadge(prof);\n" +
+            "      if (insUi.active) {\n" +
+            "        renderInsightsPanel(prof);\n" +
+            "        if (!b.scanned) insStartScan(prof, false);\n" +
+            "      }\n" +
             "    }\n" +
             "  };\n" +
             "  window.__blitzBlockInsightsSaved = (profileKey) => {\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
-            "    if (insUi.active && prof && prof.encKey === profileKey) renderInsightsPanel(prof);\n" +
+            "    if (prof && prof.encKey === profileKey) {\n" +
+            "      updateInsightsTabBadge(prof);\n" +
+            "      if (insUi.active) renderInsightsPanel(prof);\n" +
+            "    }\n" +
             "  };\n" +
             "  const ensureInsightsTab = () => {\n" +
             "    if (state.adOnly) {\n" +
@@ -1207,7 +1225,7 @@ internal static class BlitzBlockInsightsUi
             "      if (sampleLi) li.className = sampleLi.className;\n" +
             "      const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bb-ins-tab-btn';\n" +
             "      btn.className = sampleTab ? sampleTab.className.replace(/\\bcurrent\\b/g, '').trim() : 'type-form--tab page-tab';\n" +
-            "      btn.innerHTML = 'Insights <span class=\"bb-enc-tab-badge\" id=\"bb-ins-tab-count\" style=\"display:none\">0g</span>';\n" +
+            "      btn.innerHTML = bbTabHtml('Insights', 'bb-ins-tab-count');\n" +
             "      btn.onclick = (e) => {\n" +
             "        e.preventDefault(); e.stopPropagation();\n" +
             "        const cur = parseProfilePath(location.pathname || '');\n" +
@@ -1222,13 +1240,9 @@ internal static class BlitzBlockInsightsUi
             "        if (insUi.active && e.target.closest('a.page-tab, button.page-tab') && !e.target.closest('#bb-ins-tab-btn')) setInsightsActive(false, null);\n" +
             "      }, true);\n" +
             "    }\n" +
-            "    const badge = document.getElementById('bb-ins-tab-count');\n" +
-            "    const b = insStore[prof.encKey];\n" +
-            "    if (badge) {\n" +
-            "      const cnt = b ? Object.values(b.matches).filter(m => m && !m.rm).length : 0;\n" +
-            "      if (cnt > 0) { badge.textContent = cnt + 'g'; badge.style.display = 'inline-flex'; }\n" +
-            "      else { badge.style.display = 'none'; }\n" +
-            "    }\n" +
+            "    const b = insGetBucket(prof.encKey);\n" +
+            "    if (!b.loadedLocal) { b.loadedLocal = true; sendAction('loadInsights', prof.encKey); }\n" +
+            "    updateInsightsTabBadge(prof);\n" +
             "    if (insUi.active && !document.getElementById('bb-ins-panel')) setInsightsActive(true, prof);\n" +
             "  };\n";
     }

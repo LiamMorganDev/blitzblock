@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.9.1] - 2026-12-08
+
+### Added
+
+- **Themed BB tab tag:** Profile tabs added by BlitzBlock (**Encounters** and **Insights**) now display a joined `⚡BB` split pill styled with the active theme's accent and surface tokens.
+- **Pre-click profile tab counts:** Opening a profile now loads saved local history from `encounters.json` and `insights.json` in the background so known counts appear on both tabs immediately before clicking, then update live if a scan finds new matches.
+
+### Changed
+
+- **Aligned tab count styling:** Both profile tabs now share a single inline-flex layout, uniform 17px split-pill height, tabular digits, and matching short unit suffixes (`p` recurring players / `g` tracked matches), with change-guarded DOM updates and a fast direct pass for pre-click Encounters counts.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.9.0] - 2026-12-08
 
 ### Added

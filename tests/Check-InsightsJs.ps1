@@ -19,19 +19,51 @@ $harness = @'
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const src = fs.readFileSync(process.argv[2], 'utf8');
 const els = Object.create(null);
-const mkEl = (tag) => ({
-  tagName: tag, id: '', innerHTML: '', textContent: '', style: {}, dataset: {},
-  classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-  setAttribute() {}, getAttribute() { return null; },
-  querySelector() { return null; }, querySelectorAll() { return []; },
-  addEventListener() {}, remove() { if (this.id) delete els[this.id]; },
-  append() {}, appendChild(c) { if (c && c.id) els[c.id] = c; return c; }
-});
-const nav = Object.assign(mkEl('nav'), { parentElement: {}, insertAdjacentElement(_p, el) { if (el && el.id) els[el.id] = el; } });
+const actions = [];
+const mkEl = (tag) => {
+  const attrs = Object.create(null);
+  let _html = '', _txt = '';
+  const el = {
+    tagName: tag, id: '', title: '', style: {}, dataset: {}, isConnected: false, children: [], textWrites: 0,
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+    querySelector(sel) { return sel === 'ul' ? this._ul || null : null; }, querySelectorAll() { return []; },
+    addEventListener() {}, remove() { this.isConnected = false; if (this.id) delete els[this.id]; },
+    append(...kids) { for (const c of kids) this.appendChild(c); },
+    appendChild(c) {
+      if (c) { c.isConnected = true; this.children.push(c); if (c.id) els[c.id] = c; }
+      return c;
+    }
+  };
+  Object.defineProperty(el, 'textContent', {
+    get() { return _txt; },
+    set(v) { el.textWrites++; _txt = String(v); }
+  });
+  Object.defineProperty(el, 'innerHTML', {
+    get() { return _html; },
+    set(v) {
+      _html = String(v);
+      const ms = _html.matchAll(/id="(bb-(?:enc|ins)-tab-count)"/g);
+      for (const m of ms) { const sp = mkEl('span'); sp.id = m[1]; sp.style.display = 'none'; els[m[1]] = sp; }
+    }
+  });
+  return el;
+};
+const ul = mkEl('ul');
+const nav = Object.assign(mkEl('nav'), { _ul: ul, parentElement: {}, insertAdjacentElement(_p, el) { if (el && el.id) els[el.id] = el; } });
+const parseProfilePath = (p) => {
+  const m = (p || '').match(/\/lol\/profile\/([^\/]+)\/([^\/?#]+)(?:\/([^?#]*))?/i);
+  if (!m) return null;
+  const rawReg = m[1].toUpperCase(), reg = m[1].toLowerCase().replace(/1$/, '');
+  const raw = decodeURIComponent(m[2]), parts = raw.split('-');
+  const tag = parts.length > 1 ? parts.pop() : reg.toUpperCase();
+  const name = parts.join('-');
+  return { rawReg, reg, raw, name, tag, subPath: (m[3] || '').replace(/\/+$/, ''), encKey: (rawReg + '/' + name + '#' + tag).toLowerCase() };
+};
 const ctx = {
   console, Math, Date, Number, String, Boolean, Array, Object, Set, Map, JSON, RegExp, Error,
-  isFinite, isNaN, encodeURIComponent, decodeURIComponent,
-  state: { adOnly: false }, sendAction: () => {},
+  isFinite, isNaN, encodeURIComponent, decodeURIComponent, parseProfilePath,
+  state: { adOnly: false }, sendAction: (a, v) => { actions.push([a, v]); },
   esc: (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   location: { pathname: '/lol/profile/euw1/TestUser-EUW' },
   window: { innerWidth: 1280, innerHeight: 800, addEventListener() {} },
@@ -43,8 +75,8 @@ const ctx = {
   }
 };
 ctx.globalThis = ctx;
-vm.runInNewContext(src + '\n;globalThis.__api = { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket };', ctx);
-const { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket } = ctx.__api;
+vm.runInNewContext(src + '\n;globalThis.__api = { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml };', ctx);
+const { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml } = ctx.__api;
 
 // (a) insExtractRecord: SR & ARAM
 const mkRaw = (qId, mode, pos, oppChamp, firstDrag) => ({
@@ -114,6 +146,84 @@ checkTabs(aramOnly, 'aram-only');
 checkTabs({ O1: mkMatch(1) }, '1-game');
 assert.strictEqual(insAggregate({}).total, 0);
 checkTabs({}, 'empty');
+
+// (f) Profile tabs: joined split BB tag + pre-click local counts + unit suffixes (p / g)
+actions.length = 0;
+ctx.location.pathname = '/lol/profile/euw1/PreloadUser-EUW';
+ensureEncountersTab();
+ensureInsightsTab();
+// Repeated DOM mutations must not duplicate local loads
+ensureEncountersTab();
+ensureInsightsTab();
+assert.deepStrictEqual(actions, [
+  ['loadEncounters', 'euw1/preloaduser#euw'],
+  ['loadInsights', 'euw1/preloaduser#euw']
+]);
+const encBtn = els['bb-enc-tab-btn'], insBtn = els['bb-ins-tab-btn'];
+assert.ok(encBtn.innerHTML.includes('bb-tab-split') && encBtn.innerHTML.includes('bb-tab-mark') && encBtn.innerHTML.includes('<svg') && encBtn.innerHTML.includes('BB'));
+assert.ok(insBtn.innerHTML.includes('bb-tab-split') && insBtn.innerHTML.includes('bb-tab-mark') && insBtn.innerHTML.includes('<svg') && insBtn.innerHTML.includes('BB'));
+assert.strictEqual(els['bb-enc-tab-count'].style.display, 'none', 'unscanned Encounters count stays hidden');
+assert.strictEqual(els['bb-ins-tab-count'].style.display, 'none', 'unscanned Insights count stays hidden');
+
+// Local history arrives BEFORE either tab is clicked -> counts show immediately with p / g suffixes
+const mkEncMatch = (id, t, players, rm) => ({
+  id, t, d: rm ? 180 : 1800, q: 420, m: 'CLASSIC', rm: !!rm,
+  me: { id: 'me', n: 'PreloadUser', tag: 'EUW', ic: 1, rel: 'me', c: 'Ahri', r: 'MID', w: true, k: 5, d: 2, a: 6, cs: 200, dmg: 20000, kp: 60 },
+  p: players.map(n => ({ id: n, n, tag: 'EUW', ic: 1, rel: 'with', c: 'LeeSin', r: 'JGL', w: true, k: 4, d: 3, a: 8, cs: 150, dmg: 15000, kp: 55 }))
+});
+ctx.window.__blitzBlockEncounters({
+  profileKey: 'euw1/preloaduser#euw',
+  matches: {
+    E1: mkEncMatch('E1', 1700000001000, ['DuoA', 'OnceB'], false),
+    E2: mkEncMatch('E2', 1700000002000, ['DuoA', 'OnceC'], false),
+    E3: mkEncMatch('E3', 1700000003000, ['OnceB'], true) // remake excluded
+  }
+});
+ctx.window.__blitzBlockInsights({
+  profileKey: 'euw1/preloaduser#euw',
+  matches: {
+    I1: mkMatch(1),
+    I2: mkMatch(2),
+    I3: mkMatch(3, { rm: true })
+  }
+});
+assert.strictEqual(els['bb-enc-tab-count'].style.display, 'inline-flex');
+assert.strictEqual(els['bb-enc-tab-count'].textContent, '1p');
+assert.strictEqual(encBtn.getAttribute('aria-label'), 'BlitzBlock Encounters \u00B7 1 recurring players');
+assert.strictEqual(els['bb-ins-tab-count'].style.display, 'inline-flex');
+assert.strictEqual(els['bb-ins-tab-count'].textContent, '2g');
+assert.strictEqual(insBtn.getAttribute('aria-label'), 'BlitzBlock Insights \u00B7 2 tracked matches');
+
+// Repeat ensure*Tab() calls with unchanged counts must not rewrite textContent (avoids MutationObserver loop)
+const encWritesBefore = els['bb-enc-tab-count'].textWrites;
+const insWritesBefore = els['bb-ins-tab-count'].textWrites;
+ensureEncountersTab();
+ensureInsightsTab();
+assert.strictEqual(els['bb-enc-tab-count'].textWrites, encWritesBefore, 'unchanged Encounters badge must not rewrite textContent');
+assert.strictEqual(els['bb-ins-tab-count'].textWrites, insWritesBefore, 'unchanged Insights badge must not rewrite textContent');
+
+// Navigating to an unscanned profile clears stale counts, and late payload for old profile doesn't clobber it
+ctx.location.pathname = '/lol/profile/euw1/FreshUser-EUW';
+ensureEncountersTab();
+ensureInsightsTab();
+assert.strictEqual(els['bb-enc-tab-count'].style.display, 'none');
+assert.strictEqual(els['bb-ins-tab-count'].style.display, 'none');
+ctx.window.__blitzBlockEncounters({ profileKey: 'euw1/preloaduser#euw', matches: {} });
+ctx.window.__blitzBlockInsights({ profileKey: 'euw1/preloaduser#euw', matches: {} });
+assert.strictEqual(els['bb-enc-tab-count'].style.display, 'none');
+assert.strictEqual(els['bb-ins-tab-count'].style.display, 'none');
+
+// Bulk load (__blitzBlockAllEncounters) while on a profile updates its Encounters badge immediately
+ctx.window.__blitzBlockAllEncounters({
+  profiles: {
+    'euw1/freshuser#euw': {
+      F1: mkEncMatch('F1', 1700000001000, ['BulkDuo1', 'BulkDuo2'], false),
+      F2: mkEncMatch('F2', 1700000002000, ['BulkDuo1', 'BulkDuo2'], false)
+    }
+  }
+});
+assert.strictEqual(els['bb-enc-tab-count'].style.display, 'inline-flex');
+assert.strictEqual(els['bb-enc-tab-count'].textContent, '2p');
 '@
 
 try {

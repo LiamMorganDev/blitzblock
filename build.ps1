@@ -24,6 +24,7 @@ $filters = Join-Path $source 'filters.json'
     (Join-Path $source 'BlitzBlockHistory.cs') `
     (Join-Path $source 'BlitzBlockLeague.cs') `
     (Join-Path $source 'BlitzBlockEncountersUi.cs') `
+    (Join-Path $source 'BlitzBlockInsightsUi.cs') `
     (Join-Path $source 'BlitzBlockUi.cs') `
     (Join-Path $source 'BlitzBlockCdp.cs')
 if ($LASTEXITCODE) { throw 'Setup build failed.' }

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.8.0] - 2026-12-08
+
+### Added
+
+- **Insights profile tab:** New **Insights** tab on League of Legends profiles (next to Encounters) with two views: **Win Conditions** (winrate by game length, First Tower / Baron / Dragon Soul / First Blood / Voidgrubs / Blue vs Red conversion, and surrender/comeback splits) and **Playstyle & Telemetry** (6-axis playstyle radar, ping personality breakdown, and Combat/Vision/Spell averages with Win vs Loss splits and personal bests).
+- **Full slice filters & local history:** Filter Insights by queue, side (Blue/Red), recency window (Last 20 / Last 50 / All), role, and champion. Match telemetry saves locally to `insights.json` in the BlitzBlock folder so history persists across sessions.
+
+### Fixed
+
+- **Local history cache race:** Encounters and Insights now wait for saved local files to finish loading before scanning Blitz, avoiding redundant match downloads on restart.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.7.0] - 2026-12-08
 
 ### Added

@@ -11,7 +11,7 @@ $setup = Join-Path $root 'build\BlitzBlock Setup.exe'
 & powershell -NoProfile -File (Join-Path $root 'build.ps1') | Out-Null
 if ($LASTEXITCODE) { throw 'Build failed.' }
 
-$tests = 'Check-Update', 'Check-Launch', 'Check-SingleInstance'
+$tests = 'Check-Update', 'Check-History', 'Check-Launch', 'Check-SingleInstance'
 $mutex = New-Object System.Threading.Mutex($false, 'Local\LiamMorganDev.BlitzBlock')
 try {
     if ($mutex.WaitOne(0)) { $mutex.ReleaseMutex() }

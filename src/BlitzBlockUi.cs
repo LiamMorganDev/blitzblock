@@ -494,7 +494,8 @@ internal static class BlitzBlockUi
             "  box-shadow: 0 10px 26px rgba(0,0,0,0.55);\n" +
             "}\n" +
             "#bb-postgame-toast.visible { display: block; }\n" +
-            BlitzBlockEncountersUi.Css();
+            BlitzBlockEncountersUi.Css() +
+            BlitzBlockInsightsUi.Css();
     }
 
     internal static string BuildStateJson(string version, int filterVersion, int blockedCount,
@@ -1174,9 +1175,11 @@ internal static class BlitzBlockUi
             "    if (showPg) toast.textContent = '\u2713 Match ended \u00B7 BlitzBlock focused for Post-Game';\n" +
             "  };\n" +
             BlitzBlockEncountersUi.Script() +
+            BlitzBlockInsightsUi.Script() +
             "  const runLolScanNow = () => {\n" +
             "    enhanceExternalLinks();\n" +
             "    ensureEncountersTab();\n" +
+            "    ensureInsightsTab();\n" +
             "    enhanceInGameEncounters();\n" +
             "    updateLobbyHealth();\n" +
             "    renderLiveHud();\n" +

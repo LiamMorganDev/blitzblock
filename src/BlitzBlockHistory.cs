@@ -8,6 +8,7 @@ using System.Web.Script.Serialization;
 internal static class BlitzBlockHistory
 {
     internal const string FileName = "encounters.json";
+    internal const string InsightsFileName = "insights.json";
     private const int MaxMatchesPerProfile = 2000;
     private static readonly object FileLock = new object();
 
@@ -24,15 +25,15 @@ internal static class BlitzBlockHistory
         return trimmed;
     }
 
-    internal static string GetFilePath(string root)
+    internal static string GetFilePath(string root, string fileName = FileName)
     {
         if (String.IsNullOrEmpty(root)) return null;
-        return Path.Combine(root, FileName);
+        return Path.Combine(root, String.IsNullOrEmpty(fileName) ? FileName : fileName);
     }
 
-    internal static string EnsureFile(string root)
+    internal static string EnsureFile(string root, string fileName = FileName)
     {
-        string path = GetFilePath(root);
+        string path = GetFilePath(root, fileName);
         if (String.IsNullOrEmpty(path)) return null;
         lock (FileLock)
         {
@@ -43,10 +44,10 @@ internal static class BlitzBlockHistory
         }
     }
 
-    internal static string LoadProfileJson(string root, string profileKey)
+    internal static string LoadProfileJson(string root, string profileKey, string fileName = FileName)
     {
         string key = NormalizeProfileKey(profileKey);
-        string path = GetFilePath(root) ?? "";
+        string path = GetFilePath(root, fileName) ?? "";
         var matches = new Dictionary<string, object>();
 
         if (!String.IsNullOrEmpty(key) && !String.IsNullOrEmpty(path))
@@ -98,10 +99,10 @@ internal static class BlitzBlockHistory
         return NewSerializer().Serialize(result);
     }
 
-    internal static int MergeMatches(string root, string profileKey, Dictionary<string, object> incomingMatches)
+    internal static int MergeMatches(string root, string profileKey, Dictionary<string, object> incomingMatches, string fileName = FileName)
     {
         string key = NormalizeProfileKey(profileKey);
-        string path = GetFilePath(root);
+        string path = GetFilePath(root, fileName);
         if (String.IsNullOrEmpty(key) || String.IsNullOrEmpty(path) || incomingMatches == null || incomingMatches.Count == 0)
             return 0;
 

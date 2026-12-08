@@ -279,15 +279,14 @@ internal static class BlitzBlockEncountersUi
             "    return { id: matchId, t: Number(info.gameCreation || 0), d: dur, q: qId, m: String(info.gameMode || ''), rm: remake, me: toP(me, 'me'), p: others };\n" +
             "  };\n" +
             "  const encGetBucket = (key) => {\n" +
-            "    if (!encStore[key]) encStore[key] = { matches: Object.create(null), loadedLocal: false, scanned: false, scanning: false, done: 0, total: 0, err: '', savedCount: 0 };\n" +
+            "    if (!encStore[key]) encStore[key] = { matches: Object.create(null), loadedLocal: false, localReady: false, scanned: false, scanning: false, done: 0, total: 0, err: '' };\n" +
             "    return encStore[key];\n" +
             "  };\n" +
-            "  const encStartScan = async (prof, force) => {\n" +
+            "  const bbScanProfileMatches = async (prof, b, extractFn, saveAction, onUpdate, force) => {\n" +
             "    const key = prof.encKey;\n" +
-            "    const b = encGetBucket(key);\n" +
             "    if (b.scanning || (b.scanned && !force)) return;\n" +
             "    b.scanning = true; b.err = ''; b.done = 0; b.total = 0;\n" +
-            "    if (encUi.active && encUi.profileKey === key) renderEncountersPanel(prof);\n" +
+            "    onUpdate();\n" +
             "    try {\n" +
             "      const listUrl = 'https://lol.v2.iesdev.com/lol/match_list/' + encodeURIComponent(prof.rawReg) + '/' + encodeURIComponent(prof.name) + '/' + encodeURIComponent(prof.tag);\n" +
             "      const lr = await fetch(listUrl);\n" +
@@ -310,26 +309,43 @@ internal static class BlitzBlockEncountersUi
             "              if (mr.ok) { raw = await mr.json(); encRawMatchCache[id] = raw; }\n" +
             "            }\n" +
             "            if (raw) {\n" +
-            "              const rec = encExtractRecord(id, raw, prof.name, prof.tag);\n" +
+            "              const rec = extractFn(id, raw, prof.name, prof.tag);\n" +
             "              if (rec) { b.matches[id] = rec; newlyParsed[id] = rec; newCount++; }\n" +
             "            }\n" +
             "          } catch {}\n" +
             "          b.done++;\n" +
-            "          if (b.done % 6 === 0 || b.done === b.total) {\n" +
-            "            if (encUi.active && encUi.profileKey === key) renderEncountersPanel(prof);\n" +
-            "          }\n" +
+            "          if (b.done % 6 === 0 || b.done === b.total) onUpdate();\n" +
             "        }\n" +
             "      };\n" +
             "      await Promise.all(Array.from({ length: Math.min(CONC, Math.max(1, missing.length)) }, worker));\n" +
             "      b.scanned = true;\n" +
-            "      if (newCount > 0) sendAction('saveEncounters', JSON.stringify({ profileKey: key, matches: newlyParsed }));\n" +
+            "      if (newCount > 0) sendAction(saveAction, JSON.stringify({ profileKey: key, matches: newlyParsed }));\n" +
             "    } catch (e) {\n" +
             "      b.err = (e && e.message) ? e.message : 'Scan failed';\n" +
             "    } finally {\n" +
             "      b.scanning = false;\n" +
-            "      if (encUi.active && encUi.profileKey === key) renderEncountersPanel(prof);\n" +
+            "      onUpdate();\n" +
             "    }\n" +
             "  };\n" +
+            "  const bbToggleProfileTab = (active, btnId, panelId) => {\n" +
+            "    const nav = document.querySelector('nav.page-tabs');\n" +
+            "    const btn = document.getElementById(btnId);\n" +
+            "    if (nav && nav.parentElement) {\n" +
+            "      Array.from(nav.parentElement.children).forEach(ch => {\n" +
+            "        if (ch === nav || ch.id === 'bb-enc-panel' || ch.id === 'bb-ins-panel' || ch.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING) return;\n" +
+            "        ch.classList.toggle('bb-enc-hidden', active);\n" +
+            "      });\n" +
+            "      nav.querySelectorAll('a.page-tab, button.page-tab').forEach(t => {\n" +
+            "        if (t.id === 'bb-enc-tab-btn' || t.id === 'bb-ins-tab-btn') return;\n" +
+            "        if (active) { if (t.classList.contains('current')) { t.dataset.bbWasCur = '1'; t.classList.remove('current'); } }\n" +
+            "        else if (t.dataset.bbWasCur === '1') { t.classList.add('current'); delete t.dataset.bbWasCur; }\n" +
+            "      });\n" +
+            "    }\n" +
+            "    if (btn) btn.classList.toggle('current', active);\n" +
+            "    const panel = document.getElementById(panelId);\n" +
+            "    if (!active && panel) panel.remove();\n" +
+            "  };\n" +
+            "  const encStartScan = (prof, force) => bbScanProfileMatches(prof, encGetBucket(prof.encKey), encExtractRecord, 'saveEncounters', () => { if (encUi.active && encUi.profileKey === prof.encKey) renderEncountersPanel(prof); }, force);\n" +
             "  const encAggregate = (matchesMap, queueFilter) => {\n" +
             "    const players = Object.create(null);\n" +
             "    const queueSet = Object.create(null);\n" +
@@ -507,29 +523,16 @@ internal static class BlitzBlockEncountersUi
             "    if (of) of.onclick = () => sendAction('openEncountersFile', '');\n" +
             "  };\n" +
             "  const setEncountersActive = (active, prof) => {\n" +
+            "    if (active && typeof insUi !== 'undefined' && insUi.active && typeof setInsightsActive === 'function') setInsightsActive(false, null);\n" +
             "    encUi.active = active;\n" +
-            "    const nav = document.querySelector('nav.page-tabs');\n" +
-            "    const btn = document.getElementById('bb-enc-tab-btn');\n" +
-            "    if (nav && nav.parentElement) {\n" +
-            "      Array.from(nav.parentElement.children).forEach(ch => {\n" +
-            "        if (ch === nav || ch.id === 'bb-enc-panel' || ch.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING) return;\n" +
-            "        ch.classList.toggle('bb-enc-hidden', active);\n" +
-            "      });\n" +
-            "      nav.querySelectorAll('a.page-tab, button.page-tab').forEach(t => {\n" +
-            "        if (t.id === 'bb-enc-tab-btn') return;\n" +
-            "        if (active) { if (t.classList.contains('current')) { t.dataset.bbWasCur = '1'; t.classList.remove('current'); } }\n" +
-            "        else if (t.dataset.bbWasCur === '1') { t.classList.add('current'); delete t.dataset.bbWasCur; }\n" +
-            "      });\n" +
-            "    }\n" +
-            "    if (btn) btn.classList.toggle('current', active);\n" +
-            "    const panel = document.getElementById('bb-enc-panel');\n" +
-            "    if (!active) { if (panel) panel.remove(); return; }\n" +
+            "    bbToggleProfileTab(active, 'bb-enc-tab-btn', 'bb-enc-panel');\n" +
+            "    if (!active) return;\n" +
             "    if (prof) {\n" +
             "      encUi.profileKey = prof.encKey;\n" +
             "      const b = encGetBucket(prof.encKey);\n" +
-            "      if (!b.loadedLocal) { b.loadedLocal = true; sendAction('loadEncounters', prof.encKey); }\n" +
             "      renderEncountersPanel(prof);\n" +
-            "      encStartScan(prof, false);\n" +
+            "      if (!b.loadedLocal) { b.loadedLocal = true; sendAction('loadEncounters', prof.encKey); }\n" +
+            "      else if (b.localReady) encStartScan(prof, false);\n" +
             "    }\n" +
             "  };\n" +
             "  window.__blitzBlockEncounters = (payload) => {\n" +
@@ -537,12 +540,14 @@ internal static class BlitzBlockEncountersUi
             "    const b = encGetBucket(payload.profileKey);\n" +
             "    const m = payload.matches || {};\n" +
             "    for (const k of Object.keys(m)) { if (!b.matches[k]) b.matches[k] = m[k]; }\n" +
+            "    b.localReady = true;\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
-            "    if (encUi.active && prof && prof.encKey === payload.profileKey) renderEncountersPanel(prof);\n" +
+            "    if (encUi.active && prof && prof.encKey === payload.profileKey) {\n" +
+            "      renderEncountersPanel(prof);\n" +
+            "      if (!b.scanned) encStartScan(prof, false);\n" +
+            "    }\n" +
             "  };\n" +
-            "  window.__blitzBlockEncountersSaved = (profileKey, total) => {\n" +
-            "    const b = encGetBucket(profileKey);\n" +
-            "    b.savedCount = total || 0;\n" +
+            "  window.__blitzBlockEncountersSaved = (profileKey) => {\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
             "    if (encUi.active && prof && prof.encKey === profileKey) renderEncountersPanel(prof);\n" +
             "  };\n" +

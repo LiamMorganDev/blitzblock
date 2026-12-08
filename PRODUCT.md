@@ -12,7 +12,7 @@ League of Legends players on Windows who already use the Blitz desktop app and w
 
 ## Product Purpose
 
-BlitzBlock launches the user's existing Windows copy of Blitz with ads and Premium promos blocked, and the space they used reclaimed. On top of that it layers optional extras: themes, external profile links, an Encounters history tab, Team Health insights, a live mini-HUD and League Client (LCU) automation. Success: Blitz looks and works like Blitz, minus the ads, with extras that help without getting in the way.
+BlitzBlock launches the user's existing Windows copy of Blitz with ads and Premium promos blocked, and the space they used reclaimed. On top of that it layers optional extras: themes, external profile links, Encounters and Insights (Win Conditions + Playstyle) profile tabs, Team Health insights, a live mini-HUD and League Client (LCU) automation. Success: Blitz looks and works like Blitz, minus the ads, with extras that help without getting in the way.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ Ad-free Blitz first, extras second. Ad blocking is the core and must never break
 
 - Injected UI must fit Blitz's native look: it uses Blitz's `--shade*` / `--primary` CSS tokens so it follows the active theme.
 - Never ships or modifies Blitz files; runs Blitz unmodified over a private CDP pipe.
-- Data stays local (`settings.json`, `encounters.json`). Never publish account names, match records, tokens or local paths.
+- Data stays local (`settings.json`, `encounters.json`, `insights.json`). Never publish account names, match records, tokens or local paths.
 - Single-file installer and launcher compiled with the Windows .NET Framework compiler; no Node runtime.
 
 ## Brand Commitments

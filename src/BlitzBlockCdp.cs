@@ -271,7 +271,8 @@ internal sealed class BlitzBlockCdp : IDisposable
         bool adOnlyNow;
         lock (stateLock) adOnlyNow = settings.AdOnly;
         if (adOnlyNow && (action == "saveEncounters" || action == "loadEncounters" || action == "loadAllEncounters"
-            || action == "openEncountersFile" || action == "openExternalUrl" || action == "openCustomCss"
+            || action == "openEncountersFile" || action == "saveInsights" || action == "loadInsights"
+            || action == "openInsightsFile" || action == "openExternalUrl" || action == "openCustomCss"
             || action == "reloadCustomCss" || action == "setMuted" || action == "setTheme"
             || action == "setDefaultSite" || action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
             || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame")) return;
@@ -464,6 +465,37 @@ internal sealed class BlitzBlockCdp : IDisposable
                     Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
             }
             catch (Exception error) { WriteTrace("openEncountersFile failed: " + error.Message); }
+        }
+        else if (action == "loadInsights")
+        {
+            string payloadJson = BlitzBlockHistory.LoadProfileJson(root, value, BlitzBlockHistory.InsightsFileName);
+            BroadcastEval("window.__blitzBlockInsights && window.__blitzBlockInsights(" + payloadJson + ");");
+        }
+        else if (action == "saveInsights")
+        {
+            try
+            {
+                var req = NewSerializer().DeserializeObject(value) as Dictionary<string, object>;
+                string profileKey = GetString(req, "profileKey");
+                var matches = GetMap(req, "matches");
+                if (!String.IsNullOrEmpty(profileKey) && matches != null && matches.Count > 0)
+                {
+                    int total = BlitzBlockHistory.MergeMatches(root, profileKey, matches, BlitzBlockHistory.InsightsFileName);
+                    string keyJson = NewSerializer().Serialize(BlitzBlockHistory.NormalizeProfileKey(profileKey));
+                    BroadcastEval("window.__blitzBlockInsightsSaved && window.__blitzBlockInsightsSaved(" + keyJson + ", " + total + ");");
+                }
+            }
+            catch (Exception error) { WriteTrace("saveInsights failed: " + error.Message); }
+        }
+        else if (action == "openInsightsFile")
+        {
+            try
+            {
+                string path = BlitzBlockHistory.EnsureFile(root, BlitzBlockHistory.InsightsFileName);
+                if (!String.IsNullOrEmpty(path))
+                    Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+            }
+            catch (Exception error) { WriteTrace("openInsightsFile failed: " + error.Message); }
         }
     }
 

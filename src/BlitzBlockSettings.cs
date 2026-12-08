@@ -26,6 +26,7 @@ internal sealed class BlitzBlockSettings
     internal string Theme { get; set; }
     internal bool Paused { get; set; }
     internal bool Muted { get; set; }
+    internal bool AdOnly { get; set; }
     internal string DefaultSite { get; set; }
     internal bool LcuAutoFocus { get; set; }
     internal bool LcuMinimizeInGame { get; set; }
@@ -38,6 +39,7 @@ internal sealed class BlitzBlockSettings
         Theme = DefaultTheme;
         Paused = false;
         Muted = false;
+        AdOnly = false;
         DefaultSite = DefaultExternalSite;
         LcuAutoFocus = true;
         LcuMinimizeInGame = false;
@@ -87,6 +89,7 @@ internal sealed class BlitzBlockSettings
             Theme = NormalizeTheme(raw.theme),
             Paused = raw.paused,
             Muted = raw.muted,
+            AdOnly = raw.adOnly.HasValue ? raw.adOnly.Value : false,
             DefaultSite = NormalizeSite(raw.defaultSite),
             LcuAutoFocus = raw.lcuAutoFocus.HasValue ? raw.lcuAutoFocus.Value : true,
             LcuMinimizeInGame = raw.lcuMinimizeInGame.HasValue ? raw.lcuMinimizeInGame.Value : false,
@@ -103,6 +106,7 @@ internal sealed class BlitzBlockSettings
             theme = NormalizeTheme(Theme),
             paused = Paused,
             muted = Muted,
+            adOnly = AdOnly,
             defaultSite = NormalizeSite(DefaultSite),
             lcuAutoFocus = LcuAutoFocus,
             lcuMinimizeInGame = LcuMinimizeInGame,
@@ -173,6 +177,7 @@ internal sealed class BlitzBlockSettings
         public string theme { get; set; }
         public bool paused { get; set; }
         public bool muted { get; set; }
+        public bool? adOnly { get; set; }
         public string defaultSite { get; set; }
         public bool? lcuAutoFocus { get; set; }
         public bool? lcuMinimizeInGame { get; set; }

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.0] - 2026-12-08
+
+### Added
+
+- **Ad-blocking only mode:** New switch at the bottom of the BB settings popover (off by default) that turns off all BlitzBlock extras — themes, custom CSS, audio mute, external profile links, Encounters, Team Health, live mini-HUD, and LCU automation — while keeping ad and promo blocking active.
+- **Confirmation dialog & status indicator:** Turning Ad-blocking only on asks for confirmation first; turning it off is instant and restores all saved preferences. While active, the BB top-bar pill shows an **ADS ONLY** tag and extra-feature rows in the popover appear greyed out.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.6.1] - 2026-12-07
 
 ### Added

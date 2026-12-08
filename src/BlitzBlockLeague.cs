@@ -30,6 +30,7 @@ internal sealed class BlitzBlockLeague : IDisposable
     private string lcuPhase = "Disconnected";
     private string lastPhase = "";
     private bool wasLive;
+    private bool adOnlyPaused;
     private bool liveActive;
     private int liveGameSeconds;
     private int liveCs;
@@ -106,6 +107,24 @@ internal sealed class BlitzBlockLeague : IDisposable
                 bool changed = false;
                 BlitzBlockSettings cfg = getSettings();
 
+                if (cfg != null && cfg.AdOnly)
+                {
+                    // Ad-blocking only: no LCU/Live Client traffic or window actions; clear shown state.
+                    lock (snapLock)
+                    {
+                        changed = lcuConnected || liveActive || lcuPhase != "Disconnected";
+                        lcuConnected = false;
+                        lcuPhase = "Disconnected";
+                        liveActive = false;
+                        postGameTick = 0;
+                    }
+                    wasLive = false;
+                    adOnlyPaused = true;
+                    if (changed && onChanged != null) onChanged();
+                    SleepInterruptible(4000);
+                    continue;
+                }
+
                 if (port == 0 || String.IsNullOrEmpty(password))
                     TryFindLcuCredentials(out port, out password, out protocol);
 
@@ -126,10 +145,13 @@ internal sealed class BlitzBlockLeague : IDisposable
 
                 bool connected = !String.IsNullOrEmpty(phase);
                 string displayPhase = connected ? phase : "Disconnected";
+                bool resuming = adOnlyPaused;
+                adOnlyPaused = false;
 
                 if (connected && phase != lastPhase)
                 {
-                    HandlePhaseTransition(phase, protocol, port, password, cfg);
+                    // After ad-only ends, adopt the current phase without acting (no stale auto-accept).
+                    if (!resuming) HandlePhaseTransition(phase, protocol, port, password, cfg);
                     lastPhase = phase;
                 }
                 else if (!connected)

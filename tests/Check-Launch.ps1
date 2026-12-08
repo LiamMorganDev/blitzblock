@@ -150,10 +150,28 @@ try {
     }
     $themeProp.SetValue($def, 'dracula')
     $mutedProp.SetValue($def, $true)
+    $adOnlyProp = $settingsType.GetProperty('AdOnly', $inst)
+    if ($adOnlyProp.GetValue($def)) { throw 'AdOnly should default to false.' }
     $settingsType.GetMethod('Save', $inst).Invoke($def, [object[]]@([string]$settingsRoot)) | Out-Null
     $reloaded = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
     if ($themeProp.GetValue($reloaded) -ne 'dracula' -or -not $mutedProp.GetValue($reloaded)) {
         throw 'Saved settings did not persist across reload.'
+    }
+    # Ad-blocking only persists, and the page state hides theme/custom CSS/mute without losing saved prefs.
+    $stateMethod = $uiType.GetMethods($flags) | Where-Object { $_.Name -eq 'BuildStateJson' -and $_.GetParameters().Count -eq 8 }
+    $stateOff = $stateMethod.Invoke($null, [object[]]@('1.0.0', 1, 0, $reloaded, '', 'body{}', $null, $null)) | ConvertFrom-Json
+    if ($stateOff.adOnly -or -not $stateOff.themeCss -or $stateOff.customCss -ne 'body{}' -or -not $stateOff.muted) {
+        throw 'State with AdOnly false should keep theme/custom CSS/mute.'
+    }
+    $adOnlyProp.SetValue($reloaded, $true)
+    $settingsType.GetMethod('Save', $inst).Invoke($reloaded, [object[]]@([string]$settingsRoot)) | Out-Null
+    $adReloaded = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
+    if (-not $adOnlyProp.GetValue($adReloaded) -or $themeProp.GetValue($adReloaded) -ne 'dracula' -or -not $mutedProp.GetValue($adReloaded)) {
+        throw 'AdOnly did not persist or clobbered saved prefs.'
+    }
+    $stateOn = $stateMethod.Invoke($null, [object[]]@('1.0.0', 1, 0, $adReloaded, '', 'body{}', $null, $null)) | ConvertFrom-Json
+    if (-not $stateOn.adOnly -or $stateOn.themeCss -ne '' -or $stateOn.customCss -ne '' -or $stateOn.muted -or $stateOn.theme -ne 'dracula') {
+        throw 'State with AdOnly true should blank themeCss/customCss/muted and keep saved theme.'
     }
     Set-Content -LiteralPath (Join-Path $settingsRoot 'custom.css') -Value 'body { outline: none; }' -Encoding UTF8
     $cssLoaded = $settingsType.GetMethod('LoadCustomCss', $flags).Invoke($null, [object[]]@([string]$settingsRoot))

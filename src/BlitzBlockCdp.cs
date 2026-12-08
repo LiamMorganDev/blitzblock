@@ -148,6 +148,7 @@ internal sealed class BlitzBlockCdp : IDisposable
                 Theme = settings.Theme,
                 Paused = settings.Paused,
                 Muted = settings.Muted,
+                AdOnly = settings.AdOnly,
                 DefaultSite = settings.DefaultSite,
                 LcuAutoFocus = settings.LcuAutoFocus,
                 LcuMinimizeInGame = settings.LcuMinimizeInGame,
@@ -266,6 +267,15 @@ internal sealed class BlitzBlockCdp : IDisposable
         string action = GetString(msg, "action");
         string value = GetString(msg, "value") ?? "";
 
+        // Ad-blocking only: extras actions are ignored even if a stale page sends them.
+        bool adOnlyNow;
+        lock (stateLock) adOnlyNow = settings.AdOnly;
+        if (adOnlyNow && (action == "saveEncounters" || action == "loadEncounters" || action == "loadAllEncounters"
+            || action == "openEncountersFile" || action == "openExternalUrl" || action == "openCustomCss"
+            || action == "reloadCustomCss" || action == "setMuted" || action == "setTheme"
+            || action == "setDefaultSite" || action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
+            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame")) return;
+
         if (action == "setTheme")
         {
             string normalized = BlitzBlockSettings.NormalizeTheme(value);
@@ -287,6 +297,17 @@ internal sealed class BlitzBlockCdp : IDisposable
                 installScript = BuildCurrentBootstrapLocked();
             }
             ApplyNetworkBlockAll();
+            BroadcastState(true);
+        }
+        else if (action == "setAdOnly")
+        {
+            bool on = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+            lock (stateLock)
+            {
+                settings.AdOnly = on;
+                settings.Save(root);
+                installScript = BuildCurrentBootstrapLocked();
+            }
             BroadcastState(true);
         }
         else if (action == "setMuted")

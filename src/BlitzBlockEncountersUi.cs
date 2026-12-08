@@ -547,6 +547,12 @@ internal static class BlitzBlockEncountersUi
             "    if (encUi.active && prof && prof.encKey === profileKey) renderEncountersPanel(prof);\n" +
             "  };\n" +
             "  const ensureEncountersTab = () => {\n" +
+            "    if (state.adOnly) {\n" +
+            "      if (encUi.active) setEncountersActive(false, null);\n" +
+            "      const ex = document.getElementById('bb-enc-tab-li'); if (ex) ex.remove();\n" +
+            "      const p = document.getElementById('bb-enc-panel'); if (p) p.remove();\n" +
+            "      return;\n" +
+            "    }\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
             "    if (location.pathname !== encUi.lastPath) {\n" +
             "      encUi.lastPath = location.pathname;\n" +
@@ -645,6 +651,11 @@ internal static class BlitzBlockEncountersUi
             "    positionPopover(pop, anchor);\n" +
             "  };\n" +
             "  const enhanceInGameEncounters = () => {\n" +
+            "    if (state.adOnly) {\n" +
+            "      document.querySelectorAll('.bb-ig-enc').forEach(el => el.remove());\n" +
+            "      const igp = document.getElementById('bb-ig-enc-pop'); if (igp) igp.classList.remove('open');\n" +
+            "      return;\n" +
+            "    }\n" +
             "    const path = location.pathname || '';\n" +
             "    if (/^\\/lol\\/profile\\//i.test(path)) return;\n" +
             "    if (!encAllLoaded) { encAllLoaded = true; sendAction('loadAllEncounters', ''); return; }\n" +

@@ -12,7 +12,7 @@ BlitzBlock is a single-file Windows x64 installer and launcher. The user install
 | src/BlitzBlockUpdate.cs | GitHub release selection, SHA-256 and version checks, and update handoff (at launch, and from the popover's Check for updates / Update now card via the CDP bridge) |
 | src/BlitzBlockCdp.cs | Native C# Chromium DevTools pipe client (anonymous pipe `fd 3`/`fd 4` spawn, `Network.setBlockedURLs`, `Runtime.addBinding` bridge, `custom.css` watcher, hot-reload, reload checks) |
 | src/BlitzBlockFilters.cs & src/filters.json | Bundled filter rules (domains, blocked URL patterns, CSS), local cache, and SHA-256 verified background updates from the `filters` release |
-| src/BlitzBlockSettings.cs | Persisted `settings.json` (theme, filter pause, audio mute, default external site, LCU & Live HUD toggles) and `custom.css` loader |
+| src/BlitzBlockSettings.cs | Persisted `settings.json` (theme, filter pause, audio mute, ad-blocking only mode, default external site, LCU & Live HUD toggles) and `custom.css` loader |
 | src/BlitzBlockHistory.cs | Persisted local `encounters.json` store (deduplicated per-profile match encounter history for teammates and enemies across queues, atomic saves) |
 | src/BlitzBlockLeague.cs | Background Riot LCU (`lockfile`) phase automation (auto-focus, minimize in-game, optional auto-accept), Live Client Data (`127.0.0.1:2999`) telemetry, and external site URL allowlist |
 | src/BlitzBlockEncountersUi.cs | Profile **Encounters** tab UI (after LP History: Split Master-Detail, Top Duo Hero Banner, Proportional Role Bar, 2-Column All-in-One detail, With vs Against & Queue filters, progressive scanner) and compact **In-Game / Match Encounter Badges** with stylized detail popover |

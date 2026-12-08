@@ -416,4 +416,18 @@ if ($stAd.effectiveTheme -ne 'blitzblock' -or $stAd.themeCss -ne '') {
     throw 'BuildStateJson should suppress region theme when adOnly=true.'
 }
 
+# ResolveChampSelectChampId: active pick hover > locked/traded myTeam champ > completed pick action > declared intent.
+$resolveCsChamp = $leagueType.GetMethod('ResolveChampSelectChampId', $flags)
+if ($resolveCsChamp.Invoke($null, [object[]]@(122, 0, 0, 103)) -ne 122) { throw 'Active pick hover should override stale pick intent.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(122, 0, 0, 0)) -ne 122) { throw 'Active pick hover should resolve without prior intent.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 99, 122, 103)) -ne 99) { throw 'Locked/traded myTeam champ should win once pick action is completed.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 122, 103)) -ne 122) { throw 'Completed pick action should act as fallback when myTeam.championId lags.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 103)) -ne 103) { throw 'Declared pick intent should resolve during planning/waiting.' }
+if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 0)) -ne 0) { throw 'Empty champ select state should resolve to 0.' }
+
+$uiCss = [string]$uiType.GetMethod('BrandingAndUiCss', $flags).Invoke($null, @())
+if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*html.bb-theme-fading*' -or $uiCss -notlike '*transition-duration: 1s*') {
+    throw 'BrandingAndUiCss missing reduced-motion-guarded 1s theme fade transition rule.'
+}
+
 'Launch cleanup checks passed.'

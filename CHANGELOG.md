@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.3] - 2026-12-08
+
+### Added
+
+- **Animated 1s theme fade transitions:** Switching themes (including Dynamic Region Auto-Theme changes) now smoothly crossfades colours, borders, icons, and shadows over `1s`, interruptible on rapid switches and skipped when `prefers-reduced-motion` is enabled.
+
+### Changed
+
+- **Champ Select hover region matching:** Dynamic Region Auto-Theme now tracks active champion hovers during your pick turn (as well as declared pick intent, locked picks, and swaps) with faster Champ Select polling (`500ms`), so themes fade live as you hover champions.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.10.2] - 2026-12-08
 
 ### Removed

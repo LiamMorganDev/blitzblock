@@ -783,6 +783,14 @@ internal static class BlitzBlockUi
             "  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);\n" +
             "}\n" +
             ".bb-cs-pill:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9); }\n" +
+            "@media (prefers-reduced-motion: no-preference) {\n" +
+            "  html.bb-theme-fading, html.bb-theme-fading *, html.bb-theme-fading *::before, html.bb-theme-fading *::after {\n" +
+            "    transition-property: background-color, color, border-color, outline-color, text-decoration-color, fill, stroke, stop-color, box-shadow !important;\n" +
+            "    transition-duration: 1s !important;\n" +
+            "    transition-timing-function: ease-in-out !important;\n" +
+            "    transition-delay: 0s !important;\n" +
+            "  }\n" +
+            "}\n" +
             "@media (prefers-reduced-motion: reduce) { .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
             BlitzBlockEncountersUi.Css() +
             BlitzBlockInsightsUi.Css();
@@ -887,11 +895,30 @@ internal static class BlitzBlockUi
             "    const l = state.league || {};\n" +
             "    return !state.adOnly && !!state.autoRegionTheme && !!l.activeRegionTheme;\n" +
             "  };\n" +
+            "  let themeAppliedOnce = false, lastThemeCss = '', themeFadeTimer = null;\n" +
+            "  const prefersReducedMotion = () => !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);\n" +
+            "  const startThemeFade = () => {\n" +
+            "    const rootEl = document.documentElement;\n" +
+            "    if (!rootEl || !rootEl.classList || prefersReducedMotion()) return;\n" +
+            "    if (!rootEl.classList.contains('bb-theme-fading')) {\n" +
+            "      rootEl.classList.add('bb-theme-fading');\n" +
+            "      void rootEl.offsetHeight;\n" +
+            "    }\n" +
+            "    if (themeFadeTimer) clearTimeout(themeFadeTimer);\n" +
+            "    themeFadeTimer = setTimeout(() => {\n" +
+            "      rootEl.classList.remove('bb-theme-fading');\n" +
+            "      themeFadeTimer = null;\n" +
+            "    }, 1050);\n" +
+            "  };\n" +
             "  const applyStyles = () => {\n" +
             "    if (!document.head) return;\n" +
             "    setStyle('blitz-local-promo-filter', state.paused ? '' : (state.filterCss || ''));\n" +
             "    setStyle('blitzblock-ui-style', " + uiCssJson + ");\n" +
-            "    setStyle('blitzblock-theme-style', state.adOnly ? '' : (state.themeCss || ''));\n" +
+            "    const nextThemeCss = state.adOnly ? '' : (state.themeCss || '');\n" +
+            "    if (themeAppliedOnce && nextThemeCss !== lastThemeCss) startThemeFade();\n" +
+            "    setStyle('blitzblock-theme-style', nextThemeCss);\n" +
+            "    lastThemeCss = nextThemeCss;\n" +
+            "    themeAppliedOnce = true;\n" +
             "    setStyle('blitzblock-custom-style', state.adOnly ? '' : (state.customCss || ''));\n" +
             "    if (document.body) document.body.classList.toggle('bb-ad-only', !!state.adOnly);\n" +
             "    if (document.title !== 'BlitzBlock') document.title = 'BlitzBlock';\n" +
@@ -1339,7 +1366,7 @@ internal static class BlitzBlockUi
             "    const effId = state.effectiveTheme || (regionActive ? l.activeRegionTheme : state.theme) || state.theme;\n" +
             "    const regionSub = regionOn && l.activeRegionLabel\n" +
             "      ? (l.activeChamp ? esc(l.activeChamp) + ' \u2192 ' + esc(l.activeRegionLabel) : 'Active: ' + esc(l.activeRegionLabel))\n" +
-            "      : 'Switches theme in-game by champion lore';\n" +
+            "      : 'Switches theme on champ hover & in-game';\n" +
             "    const cards = THEMES.map(t => {\n" +
             "      const sel = t.id === state.theme;\n" +
             "      const isEffOverride = regionActive && t.id === effId && !sel;\n" +

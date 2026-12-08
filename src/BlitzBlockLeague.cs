@@ -602,7 +602,8 @@ internal sealed class BlitzBlockLeague : IDisposable
                 }
 
                 if (changed && onChanged != null) onChanged();
-                SleepInterruptible(connected || nowLive ? 1800 : 4000);
+                int sleepMs = (connected && phase == "ChampSelect") ? 500 : ((connected || nowLive) ? 1800 : 4000);
+                SleepInterruptible(sleepMs);
             }
             catch (Exception error)
             {
@@ -879,10 +880,12 @@ internal sealed class BlitzBlockLeague : IDisposable
         long localCellId = (long)GetDouble(session, "localPlayerCellId");
         long gameId = (long)GetDouble(session, "gameId");
 
-        // Index pick actions: locked state per cell + local player's uncompleted pick action
+        // Index pick actions: locked state per cell + local player's pick action (active hover or completed)
         var lockedCells = new HashSet<long>();
         long localPickActionId = -1;
         int localPickActionChampId = 0;
+        bool localPickActionInProgress = false;
+        int localCompletedPickChampId = 0;
 
         object actionsObj;
         session.TryGetValue("actions", out actionsObj);
@@ -903,10 +906,19 @@ internal sealed class BlitzBlockLeague : IDisposable
                     bool completed = GetBool(act, "completed");
                     int champId = (int)GetDouble(act, "championId");
                     if (completed && champId > 0) lockedCells.Add(actor);
-                    if (actor == localCellId && !completed && localPickActionId < 0)
+                    if (actor == localCellId)
                     {
-                        localPickActionId = (long)GetDouble(act, "id");
-                        localPickActionChampId = champId;
+                        if (completed && champId > 0) localCompletedPickChampId = champId;
+                        if (!completed)
+                        {
+                            bool inProgress = GetBool(act, "isInProgress");
+                            if (localPickActionId < 0 || (inProgress && !localPickActionInProgress))
+                            {
+                                localPickActionId = (long)GetDouble(act, "id");
+                                localPickActionChampId = champId;
+                                localPickActionInProgress = inProgress;
+                            }
+                        }
                     }
                 }
             }
@@ -950,12 +962,12 @@ internal sealed class BlitzBlockLeague : IDisposable
                     string body = "{\"championId\":" + wantedId + ",\"completed\":false}";
                     LcuRequest("PATCH", protocol, port, password,
                         "/lol-champ-select/v1/session/actions/" + localPickActionId, body);
-                    myPickIntent = wantedId;
+                    localPickActionChampId = wantedId;
                 }
             }
         }
 
-        int effectiveMyChampId = myChampId > 0 ? myChampId : myPickIntent;
+        int effectiveMyChampId = ResolveChampSelectChampId(localPickActionChampId, myChampId, localCompletedPickChampId, myPickIntent);
         string myChampAlias = LookupChampAlias(effectiveMyChampId);
 
         var enemies = new List<Dictionary<string, object>>();
@@ -995,6 +1007,14 @@ internal sealed class BlitzBlockLeague : IDisposable
             }
             return changed;
         }
+    }
+
+    internal static int ResolveChampSelectChampId(int localPickActionChampId, int myChampId, int localCompletedPickChampId, int myPickIntent)
+    {
+        if (localPickActionChampId > 0) return localPickActionChampId;
+        if (myChampId > 0) return myChampId;
+        if (localCompletedPickChampId > 0) return localCompletedPickChampId;
+        return myPickIntent > 0 ? myPickIntent : 0;
     }
 
     private static bool EnemiesEqual(List<Dictionary<string, object>> a, List<Dictionary<string, object>> b)

@@ -139,6 +139,23 @@ internal static class BlitzBlockHistory
                     matches[kv.Key] = kv.Value;
                     changed = true;
                 }
+                else
+                {
+                    var existingObj = matches[kv.Key] as Dictionary<string, object>;
+                    var incomingObj = kv.Value as Dictionary<string, object>;
+                    if (existingObj != null && incomingObj != null)
+                    {
+                        foreach (var fk in incomingObj)
+                        {
+                            if (fk.Value == null) continue;
+                            if (!existingObj.ContainsKey(fk.Key) || existingObj[fk.Key] == null)
+                            {
+                                existingObj[fk.Key] = fk.Value;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
             }
 
             if (matches.Count > MaxMatchesPerProfile)

@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.9.0] - 2026-12-08
+
+### Added
+
+- **Blue vs Red side winrate:** Dedicated clickable **Side Split** card in the Insights header showing Blue and Red winrates, records, and edge side by side — click either side to filter the entire Insights view.
+- **Champions & Roles sub-tab:** New **Role Breakdown** bar and clickable role tiles paired with a ranked **Top 10 Champions** table (sortable by Games, Winrate, or KDA, with 1-click champion filtering and click-to-expand per-champion lane matchups).
+- **Best & Worst Lane Matchups:** Split **Free LP** vs **Nemesis** matchup lists on the Champions & Roles tab with automatic backfill on rescan for CS/min, Gold/min, First Dragon, and lane opponent history without losing older saved games.
+- **Win vs Loss Levers & First Dragon:** Side-by-side diverging Win vs Loss stat comparison (Deaths, Kill Participation, Gold/min, Team Damage %, CS/min, Vision Score, and Game Duration) highlighting your top win driver, plus First Dragon in Objective Conversion.
+- **Habits & Form sub-tab:** Session fatigue ladder (tracking winrate across Game 1, 2, 3, and 4+ within 60-minute sessions), post-win vs post-loss bounce-back and streaks, clickable Recent 20 match strip with rolling 5-game winrate trend, and Time of Day / Weekday vs Weekend performance splits.
+- **Economy telemetry in Playstyle:** Added CS/min and Gold/min with Win vs Loss splits and personal bests to the Playstyle telemetry section.
+
+### Changed
+
+- **Consistent window filtering & role colours:** Side Split and Role tiles now share the exact same Last 20 / Last 50 game window as the main stats, and role colours match the Encounters tab.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.8.2] - 2026-12-08
 
 ### Added
@@ -256,10 +273,7 @@ Verified on Blitz 3.0.35.452 for Windows x64.
 - Opening BlitzBlock again brings back the running window, including when another version is running.
 - Filtered sessions show **BlitzBlock** as the taskbar window title and system tray tooltip.
 
-## v1.2 — 2026-11-24
-
-- Give filtered Blitz windows a purple BlitzBlock taskbar button and update Blitz's existing tray icon on supported builds.
-- Show the installed BlitzBlock version beside the Blitz version in the header.
+[1.2.0] — Purple Windows Icons & Installed Version Display
 
 ## v1.1 — 2026-11-24
 

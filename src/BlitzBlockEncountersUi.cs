@@ -286,7 +286,7 @@ internal static class BlitzBlockEncountersUi
             "    if (!encStore[key]) encStore[key] = { matches: Object.create(null), loadedLocal: false, localReady: false, scanned: false, scanning: false, done: 0, total: 0, err: '' };\n" +
             "    return encStore[key];\n" +
             "  };\n" +
-            "  const bbScanProfileMatches = async (prof, b, extractFn, saveAction, onUpdate, force) => {\n" +
+            "  const bbScanProfileMatches = async (prof, b, extractFn, saveAction, onUpdate, force, needsBackfillFn) => {\n" +
             "    const key = prof.encKey;\n" +
             "    if (b.scanning || (b.scanned && !force)) return;\n" +
             "    b.scanning = true; b.err = ''; b.done = 0; b.total = 0;\n" +
@@ -297,7 +297,7 @@ internal static class BlitzBlockEncountersUi
             "      if (!lr.ok) throw new Error('Match list HTTP ' + lr.status);\n" +
             "      const lj = await lr.json();\n" +
             "      const ids = Array.isArray(lj) ? lj : Object.keys(lj || {});\n" +
-            "      const missing = ids.filter(id => !b.matches[id]);\n" +
+            "      const missing = ids.filter(id => !b.matches[id] || (typeof needsBackfillFn === 'function' && needsBackfillFn(b.matches[id])));\n" +
             "      b.total = missing.length;\n" +
             "      const newlyParsed = Object.create(null);\n" +
             "      let newCount = 0;\n" +
@@ -314,7 +314,12 @@ internal static class BlitzBlockEncountersUi
             "            }\n" +
             "            if (raw) {\n" +
             "              const rec = extractFn(id, raw, prof.name, prof.tag);\n" +
-            "              if (rec) { b.matches[id] = rec; newlyParsed[id] = rec; newCount++; }\n" +
+            "              if (rec) {\n" +
+            "                const prev = b.matches[id];\n" +
+            "                const merged = prev ? Object.assign({}, prev) : Object.create(null);\n" +
+            "                for (const fk of Object.keys(rec)) { if (merged[fk] === undefined || merged[fk] === null) merged[fk] = rec[fk]; }\n" +
+            "                b.matches[id] = merged; newlyParsed[id] = merged; newCount++;\n" +
+            "              }\n" +
             "            }\n" +
             "          } catch {}\n" +
             "          b.done++;\n" +

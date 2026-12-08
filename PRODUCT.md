@@ -12,7 +12,7 @@ League of Legends players on Windows who already use the Blitz desktop app and w
 
 ## Product Purpose
 
-BlitzBlock launches the user's existing Windows copy of Blitz with ads and Premium promos blocked, and the space they used reclaimed. On top of that it layers optional extras: themes, external profile links, Encounters and Insights (Win Conditions + Playstyle) profile tabs, Team Health insights, a live mini-HUD and League Client (LCU) automation. Success: Blitz looks and works like Blitz, minus the ads, with extras that help without getting in the way.
+BlitzBlock launches the user's existing Windows copy of Blitz with ads and Premium promos blocked, and the space they used reclaimed. On top of that it layers optional extras: themes (with Accent Studio and Runeterra region auto-theme), external profile links, Encounters and Insights (Win Conditions, Patch Drift, Playstyle, Season Card export) profile tabs, Team Health insights, Champ Select matchup scouting, a live mini-HUD (objective timers & CS diff), post-game auto-debriefs, and League Client (LCU) automation. Success: Blitz looks and works like Blitz, minus the ads, with extras that help without getting in the way.
 
 ## Positioning
 

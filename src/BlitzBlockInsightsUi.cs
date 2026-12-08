@@ -271,9 +271,84 @@ internal static class BlitzBlockInsightsUi
             ".bb-ins-rpop-v { font-weight: 700; color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); text-align: right; }\n" +
             ".bb-ins-rpop-sub { font-weight: 500; font-size: 10px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); margin-left: 4px; }\n" +
             ".bb-ins-rpop-note { margin-top: 7px; padding-top: 6px; border-top: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 0.65); font-size: 10.5px; color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 0.92); line-height: 1.35; }\n" +
+            ".bb-ins-headbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }\n" +
+            ".bb-btn-sec:disabled { opacity: 0.48; cursor: not-allowed; }\n" +
+            ".bb-btn-pri {\n" +
+            "  border: 1px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "  color: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  border-radius: 7px; padding: 5px 11px; font: 700 11px \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "  display: inline-flex; align-items: center; gap: 5px; transition: filter 110ms ease;\n" +
+            "}\n" +
+            ".bb-btn-pri:hover { filter: brightness(1.1); }\n" +
+            ".bb-btn-pri:disabled { opacity: 0.48; cursor: not-allowed; }\n" +
+            /* D9-D: Patch Drift Trend Curve + Shift Ribbon */
+            ".bb-pd-svg { width: 100%; height: 124px; display: block; overflow: visible; }\n" +
+            ".bb-pd-node { cursor: pointer; outline: none; }\n" +
+            ".bb-pd-node-halo { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.22); opacity: 0; transition: opacity 130ms ease; }\n" +
+            ".bb-pd-node.active .bb-pd-node-halo, .bb-pd-node:hover .bb-pd-node-halo, .bb-pd-node:focus-visible .bb-pd-node-halo { opacity: 1; }\n" +
+            ".bb-pd-node:focus-visible .bb-pd-node-halo { stroke: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); stroke-width: 1.8; }\n" +
+            ".bb-pd-node-dot { fill: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1); stroke: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); stroke-width: 2.2; transition: fill 130ms ease; }\n" +
+            ".bb-pd-node.active .bb-pd-node-dot { fill: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); }\n" +
+            ".bb-pd-node:focus-visible .bb-pd-node-dot { stroke: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); stroke-width: 2.6; }\n" +
+            ".bb-pd-detail { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }\n" +
+            ".bb-pd-ribbon { margin-top: 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }\n" +
+            ".bb-pd-chip {\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  background: hsla(var(--shade8-hsl, 256deg 38% 9%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1);\n" +
+            "  border-radius: 7px; padding: 3px 8px; font: 600 10.5px/1.3 \"Segoe UI\", sans-serif; cursor: pointer;\n" +
+            "  display: inline-flex; align-items: center; gap: 5px; transition: border-color 110ms ease, background 110ms ease, color 110ms ease;\n" +
+            "}\n" +
+            ".bb-pd-chip:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.75); color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-pd-chip.active {\n" +
+            "  border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 1);\n" +
+            "  background: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.16);\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "}\n" +
+            ".bb-pd-chip.shifted { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.55); }\n" +
+            ".bb-pd-shift-dot { width: 6px; height: 6px; border-radius: 50%; background: hsla(var(--primary-hsl, 266deg 100% 79%) / 1); flex-shrink: 0; }\n" +
+            ".bb-pd-arrow { color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 0.75); font-size: 10px; user-select: none; }\n" +
+            /* D10-C: Shareable Season Card Modal */
+            "#bb-season-card-modal {\n" +
+            "  position: fixed; inset: 0; z-index: 2147483644;\n" +
+            "  background: hsla(var(--shade9-hsl, 256deg 40% 7%) / 0.78); backdrop-filter: blur(4px);\n" +
+            "  display: flex; align-items: center; justify-content: center; padding: 16px;\n" +
+            "  color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1);\n" +
+            "  font: 12px/1.4 \"Segoe UI\", system-ui, sans-serif; font-variant-numeric: tabular-nums;\n" +
+            "}\n" +
+            "#bb-season-card-modal * { box-sizing: border-box; }\n" +
+            "#bb-season-card-modal button:focus-visible { outline: 2px solid hsla(var(--primary-hsl, 266deg 100% 79%) / 1); outline-offset: 2px; }\n" +
+            ".bb-sc-dialog {\n" +
+            "  width: 820px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow-y: auto;\n" +
+            "  background: hsla(var(--shade6-hsl, 256deg 35% 15%) / 0.98);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); border-radius: 12px;\n" +
+            "  padding: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);\n" +
+            "  display: flex; flex-direction: column; gap: 10px; animation: bb-sc-in 140ms ease-out;\n" +
+            "}\n" +
+            "@keyframes bb-sc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }\n" +
+            ".bb-sc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n" +
+            ".bb-sc-close {\n" +
+            "  width: 26px; height: 26px; border-radius: 7px; padding: 0; cursor: pointer; display: inline-grid; place-items: center;\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1);\n" +
+            "  background: hsla(var(--shade7-hsl, 256deg 36% 12%) / 1);\n" +
+            "  color: hsla(var(--shade1-hsl, 260deg 20% 74%) / 1);\n" +
+            "}\n" +
+            ".bb-sc-close:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.85); color: hsla(var(--shade0-hsl, 264deg 40% 96%) / 1); }\n" +
+            ".bb-sc-canvas-wrap {\n" +
+            "  background: hsla(var(--shade8-hsl, 256deg 38% 9%) / 1);\n" +
+            "  border: 1px solid hsla(var(--shade5-hsl, 258deg 28% 22%) / 1); border-radius: 10px; padding: 8px;\n" +
+            "}\n" +
+            ".bb-sc-canvas-wrap canvas { width: 100%; height: auto; display: block; border-radius: 7px; }\n" +
+            ".bb-sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n" +
+            ".bb-sc-status { font-size: 11px; color: hsla(var(--shade2-hsl, 260deg 16% 62%) / 1); }\n" +
+            ".bb-sc-status.good { color: #4ade80; font-weight: 600; }\n" +
+            ".bb-sc-status.warn { color: #f59e0b; font-weight: 600; }\n" +
             "@media (prefers-reduced-motion: reduce) {\n" +
-            "  .bb-ins-subnav button, .bb-btn-sec, .bb-hero-split-btn, .bb-role-tile, .bb-form-pip, .bb-tbl tr.clickable,\n" +
-            "  .bb-ins-rspoke, .bb-ins-rnode-halo, .bb-ins-rnode-dot, .bb-ins-rlabel-name, .bb-ins-rlabel-num, #bb-ins-rpop { transition: none !important; }\n" +
+            "  .bb-ins-subnav button, .bb-btn-sec, .bb-btn-pri, .bb-hero-split-btn, .bb-role-tile, .bb-form-pip, .bb-tbl tr.clickable,\n" +
+            "  .bb-ins-rspoke, .bb-ins-rnode-halo, .bb-ins-rnode-dot, .bb-ins-rlabel-name, .bb-ins-rlabel-num, #bb-ins-rpop,\n" +
+            "  .bb-pd-node-halo, .bb-pd-node-dot, .bb-pd-chip { transition: none !important; }\n" +
+            "  .bb-sc-dialog { animation: none !important; }\n" +
             "  .bb-form-pip:hover, .bb-form-pip.active { transform: none !important; }\n" +
             "}\n";
     }
@@ -281,9 +356,10 @@ internal static class BlitzBlockInsightsUi
     internal static string Script()
     {
         return
-            "  // --- Profile Insights Tab (1C · 2A · 3A · 4A · 5B · 6A + Playstyle Radar/Econ) ---\n" +
+            "  // --- Profile Insights Tab (1C · 2A · 3A · 4A · 5B · 6A + Patch Drift D9-D + Season Card D10-C + Playstyle Radar/Econ) ---\n" +
             "  const insStore = Object.create(null);\n" +
-            "  const insUi = { active: false, profileKey: '', sub: 'win', queue: 'ALL', side: 'ALL', win: 'ALL', role: 'ALL', champ: 'ALL', champSort: 'games', expandedChamp: '', selectedFormIdx: 0, lastPath: '' };\n" +
+            "  let insAllLoaded = false, insAllRequested = false;\n" +
+            "  const insUi = { active: false, profileKey: '', sub: 'win', queue: 'ALL', side: 'ALL', win: 'ALL', role: 'ALL', champ: 'ALL', champSort: 'games', expandedChamp: '', selectedFormIdx: 0, selectedPatch: '', lastPath: '' };\n" +
             "  const insGetBucket = (key) => {\n" +
             "    if (!insStore[key]) insStore[key] = { matches: Object.create(null), loadedLocal: false, localReady: false, scanned: false, scanning: false, done: 0, total: 0, err: '' };\n" +
             "    return insStore[key];\n" +
@@ -292,7 +368,7 @@ internal static class BlitzBlockInsightsUi
             "    const mono = esc(String(c || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?');\n" +
             "    return '<span class=\"bb-champ-ava' + (sz ? ' ' + sz : '') + '\" data-mono=\"' + mono + '\"><img src=\"' + ENC_CDN_CHAMP(c) + '\" alt=\"\" onerror=\"this.remove()\" /></span>';\n" +
             "  };\n" +
-            "  const insNeedsBackfill = (m) => Boolean(m && !m.rm && (m.cs == null || m.gpm == null || m.opp == null || m.fd == null));\n" +
+            "  const insNeedsBackfill = (m) => Boolean(m && !m.rm && (m.cs == null || m.gpm == null || m.opp == null || m.fd == null || m.pv == null));\n" +
             "  const insExtractRecord = (matchId, raw, profName, profTag) => {\n" +
             "    const info = raw && raw.info;\n" +
             "    if (!info || !Array.isArray(info.participants) || !info.participants.length) return null;\n" +
@@ -324,8 +400,10 @@ internal static class BlitzBlockInsightsUi
             "      const enemy = info.participants.find(p => p.teamId !== me.teamId && encNormRole(p.teamPosition || p.individualPosition, qName) === myRole);\n" +
             "      if (enemy) opp = String(enemy.championName || '');\n" +
             "    }\n" +
+            "    const rawPv = String(info.gameVersion || '').split('.').slice(0, 2).join('.');\n" +
+            "    const pv = /^\\d+\\.\\d+$/.test(rawPv) ? rawPv : '';\n" +
             "    const rec = {\n" +
-            "      id: matchId, t: Number(info.gameCreation || 0), d: dur, q: qId, m: String(info.gameMode || ''), rm: remake,\n" +
+            "      id: matchId, t: Number(info.gameCreation || 0), d: dur, q: qId, m: String(info.gameMode || ''), rm: remake, pv,\n" +
             "      c: String(me.championName || 'Unknown'), r: myRole,\n" +
             "      w: Boolean(me.win), k, de, a, kp: Math.min(100, Math.round(((k + a) / Math.max(1, teamKills)) * 100)),\n" +
             "      side: me.teamId === 100 ? 'B' : (me.teamId === 200 ? 'R' : ''),\n" +
@@ -373,7 +451,8 @@ internal static class BlitzBlockInsightsUi
             "  };\n" +
             "  const updateInsightsTabBadge = (prof) => bbUpdateTabBadge('bb-ins-tab-btn', 'bb-ins-tab-count', insDefaultCount(prof ? insStore[prof.encKey] : null), 'g', 'BlitzBlock Insights', 'tracked matches');\n" +
             "  const insStartScan = (prof, force) => bbScanProfileMatches(prof, insGetBucket(prof.encKey), insExtractRecord, 'saveInsights', () => { const cur = parseProfilePath(location.pathname || ''); if (cur && cur.encKey === prof.encKey) updateInsightsTabBadge(cur); if (insUi.active && insUi.profileKey === prof.encKey) renderInsightsPanel(prof); }, force, insNeedsBackfill);\n" +
-            "  const insAggregate = (matchesMap) => {\n" +
+            "  const insAggregate = (matchesMap, opts) => {\n" +
+            "    const ui = opts || insUi;\n" +
             "    const all = Object.values(matchesMap || {}).filter(m => m && !m.rm).sort((a, b) => (b.t || 0) - (a.t || 0));\n" +
             "    const qCounts = Object.create(null), rCounts = Object.create(null), cCounts = Object.create(null);\n" +
             "    for (const m of all) {\n" +
@@ -387,19 +466,19 @@ internal static class BlitzBlockInsightsUi
             "    const queues = Object.entries(qCounts).sort((a, b) => b[1] - a[1]).map(x => x[0]);\n" +
             "    const roles = Object.entries(rCounts).sort((a, b) => b[1] - a[1]);\n" +
             "    const champs = Object.entries(cCounts).sort((a, b) => b[1] - a[1]);\n" +
-            "    const applyWin = (arr) => insUi.win === '20' ? arr.slice(0, 20) : (insUi.win === '50' ? arr.slice(0, 50) : arr);\n" +
+            "    const applyWin = (arr) => ui.win === '20' ? arr.slice(0, 20) : (ui.win === '50' ? arr.slice(0, 50) : arr);\n" +
             "    const winBase = applyWin(all.filter(m => {\n" +
-            "      if (insUi.queue !== 'ALL' && encQueueName(m.q, m.m) !== insUi.queue) return false;\n" +
-            "      if (insUi.champ !== 'ALL' && (m.c || 'Unknown') !== insUi.champ) return false;\n" +
+            "      if (ui.queue !== 'ALL' && encQueueName(m.q, m.m) !== ui.queue) return false;\n" +
+            "      if (ui.champ !== 'ALL' && (m.c || 'Unknown') !== ui.champ) return false;\n" +
             "      return true;\n" +
             "    }));\n" +
-            "    const sideBase = insUi.role === 'ALL' ? winBase : winBase.filter(m => (m.r || 'FILL') === insUi.role);\n" +
+            "    const sideBase = ui.role === 'ALL' ? winBase : winBase.filter(m => (m.r || 'FILL') === ui.role);\n" +
             "    const sideSplit = { blue: { w: 0, g: 0 }, red: { w: 0, g: 0 } };\n" +
             "    for (const m of sideBase) {\n" +
             "      if (m.side === 'B') { sideSplit.blue.g++; if (m.w) sideSplit.blue.w++; }\n" +
             "      else if (m.side === 'R') { sideSplit.red.g++; if (m.w) sideSplit.red.w++; }\n" +
             "    }\n" +
-            "    const roleBase = insUi.side === 'ALL' ? winBase : winBase.filter(m => m.side === insUi.side);\n" +
+            "    const roleBase = ui.side === 'ALL' ? winBase : winBase.filter(m => m.side === ui.side);\n" +
             "    const roleMap = Object.create(null);\n" +
             "    for (const m of roleBase) {\n" +
             "      const rl = m.r || 'FILL';\n" +
@@ -409,9 +488,9 @@ internal static class BlitzBlockInsightsUi
             "      o.k += Number(m.k || 0); o.d += Number(m.de || 0); o.a += Number(m.a || 0);\n" +
             "    }\n" +
             "    const roleStats = Object.values(roleMap).map(o => Object.assign(o, { kda: ((o.k + o.a) / Math.max(1, o.d)).toFixed(2) })).sort((a, b) => b.g - a.g || b.w - a.w);\n" +
-            "    const list = insUi.side === 'ALL' ? sideBase : sideBase.filter(m => m.side === insUi.side);\n" +
+            "    const list = ui.side === 'ALL' ? sideBase : sideBase.filter(m => m.side === ui.side);\n" +
             "    const total = list.length;\n" +
-            "    let wins = 0, durSum = 0, insN = 0, insWins = 0, insLosses = 0, srN = 0, covCount = 0, fdCov = 0;\n" +
+            "    let wins = 0, durSum = 0, insN = 0, insWins = 0, insLosses = 0, srN = 0, covCount = 0, fdCov = 0, pvCov = 0;\n" +
             "    const durs = [\n" +
             "      { label: '<20m', w: 0, g: 0 },\n" +
             "      { label: '20\u201330m', w: 0, g: 0 },\n" +
@@ -442,6 +521,7 @@ internal static class BlitzBlockInsightsUi
             "    };\n" +
             "    const champMap = Object.create(null);\n" +
             "    const oppMap = Object.create(null);\n" +
+            "    const patchMap = Object.create(null);\n" +
             "    const tod = [\n" +
             "      { lbl: 'Morning', hrs: '06\u201312', w: 0, g: 0 },\n" +
             "      { lbl: 'Afternoon', hrs: '12\u201318', w: 0, g: 0 },\n" +
@@ -520,7 +600,36 @@ internal static class BlitzBlockInsightsUi
             "        const wb = (dy >= 1 && dy <= 5) ? wk.wd : wk.we;\n" +
             "        wb.g++; if (w) wb.w++;\n" +
             "      }\n" +
+            "      const rawP = String(m.pv || m.patch || '').trim();\n" +
+            "      const pParts = rawP.split('.').slice(0, 2);\n" +
+            "      const pKey = (pParts.length === 2 && /^\\d+$/.test(pParts[0]) && /^\\d+$/.test(pParts[1])) ? (pParts[0] + '.' + pParts[1]) : '';\n" +
+            "      if (pKey) {\n" +
+            "        pvCov++;\n" +
+            "        if (!patchMap[pKey]) patchMap[pKey] = { patch: pKey, g: 0, w: 0, k: 0, d: 0, a: 0, csSum: 0, csN: 0, champs: Object.create(null) };\n" +
+            "        const po = patchMap[pKey];\n" +
+            "        po.g++; if (w) po.w++; po.k += mK; po.d += mDe; po.a += mA;\n" +
+            "        if (typeof m.cs === 'number' && isFinite(m.cs)) { po.csSum += m.cs; po.csN++; }\n" +
+            "        if (!po.champs[cn]) po.champs[cn] = { c: cn, g: 0, w: 0 };\n" +
+            "        po.champs[cn].g++; if (w) po.champs[cn].w++;\n" +
+            "      }\n" +
             "    }\n" +
+            "    const pvCmp = (a, b) => { const ap = a.split('.'), bp = b.split('.'); return (Number(ap[0]) - Number(bp[0])) || (Number(ap[1]) - Number(bp[1])); };\n" +
+            "    const patchRaw = Object.keys(patchMap).sort(pvCmp).slice(-8).map(pk => {\n" +
+            "      const po = patchMap[pk];\n" +
+            "      const topC = Object.values(po.champs).sort((a, b) => b.g - a.g || b.w - a.w)[0] || { c: 'Unknown', g: 0, w: 0 };\n" +
+            "      const wrExact = (po.w / Math.max(1, po.g)) * 100;\n" +
+            "      return {\n" +
+            "        patch: po.patch, games: po.g, wins: po.w, losses: po.g - po.w,\n" +
+            "        wr: Math.round(wrExact), _wrExact: wrExact,\n" +
+            "        kda: ((po.k + po.a) / Math.max(1, po.d)).toFixed(1),\n" +
+            "        csm: po.csN ? (po.csSum / po.csN).toFixed(1) : null,\n" +
+            "        topChamp: topC.c, topChampGames: topC.g, topChampWr: topC.g ? Math.round((topC.w / topC.g) * 100) : 0, deltaWr: null\n" +
+            "      };\n" +
+            "    });\n" +
+            "    const patches = patchRaw.map((p, idx) => {\n" +
+            "      const deltaWr = idx > 0 ? Math.round((p._wrExact - patchRaw[idx - 1]._wrExact) * 10) / 10 : null;\n" +
+            "      return { patch: p.patch, games: p.games, wins: p.wins, losses: p.losses, wr: p.wr, kda: p.kda, csm: p.csm, topChamp: p.topChamp, topChampGames: p.topChampGames, topChampWr: p.topChampWr, deltaWr };\n" +
+            "    });\n" +
             "    const topRole = (rc) => { let best = 'FILL', max = -1; for (const k of Object.keys(rc)) { if (rc[k] > max) { max = rc[k]; best = k; } } return best; };\n" +
             "    let champList = Object.values(champMap).map(c => ({\n" +
             "      name: c.name, role: topRole(c.roleCounts), g: c.g, w: c.w, k: c.k / c.g, d: c.d / c.g, a: c.a / c.g,\n" +
@@ -528,12 +637,13 @@ internal static class BlitzBlockInsightsUi
             "      dmg: c.dmgSum / c.g, csm: c.csN ? (c.csSum / c.csN) : null, csN: c.csN,\n" +
             "      mus: Object.values(c.musMap).map(x => ({ opp: x.opp, g: x.g, w: x.w, kda: ((x.k + x.a) / Math.max(1, x.d)).toFixed(1) })).sort((a, b) => b.g - a.g || (b.w / b.g) - (a.w / a.g)).slice(0, 6)\n" +
             "    }));\n" +
+            "    const mostPlayedChamp = champList.length ? champList.slice().sort((a, b) => b.g - a.g || b.w - a.w)[0] : null;\n" +
             "    let champFallback = false;\n" +
-            "    if (insUi.champSort === 'wr') {\n" +
+            "    if (ui.champSort === 'wr') {\n" +
             "      const qual = champList.filter(c => c.g >= 3);\n" +
             "      if (qual.length >= 3) champList = qual.sort((a, b) => (b.w / b.g) - (a.w / a.g) || b.g - a.g);\n" +
             "      else { champFallback = champList.length > 0; champList = champList.sort((a, b) => (b.w / b.g) - (a.w / a.g) || b.g - a.g); }\n" +
-            "    } else if (insUi.champSort === 'kda') {\n" +
+            "    } else if (ui.champSort === 'kda') {\n" +
             "      champList = champList.sort((a, b) => b.kdaNum - a.kdaNum || b.g - a.g);\n" +
             "    } else {\n" +
             "      champList = champList.sort((a, b) => b.g - a.g || (b.w / b.g) - (a.w / a.g));\n" +
@@ -615,10 +725,10 @@ internal static class BlitzBlockInsightsUi
             "    }\n" +
             "    const recent20 = list.slice(0, 20);\n" +
             "    return {\n" +
-            "      total, wins, allCount: all.length, insN, insWins, insLosses, srN, covCount, fdCov,\n" +
+            "      total, wins, allCount: all.length, insN, insWins, insLosses, srN, covCount, fdCov, pvCov,\n" +
             "      avgDur: total ? durSum / total : 0, durs, objs, sideSplit, roleStats, roleTotal: roleBase.length,\n" +
-            "      topChamps, champFallback, muBest, muWorst, muFallback, muCount: allMus.length,\n" +
-            "      levers, sess, afterWin, afterLoss, curStreak, bestWin, worstLoss, recent20, tod, wk,\n" +
+            "      topChamps, mostPlayedChamp, champFallback, muBest, muWorst, muFallback, muCount: allMus.length,\n" +
+            "      levers, sess, afterWin, afterLoss, curStreak, bestWin, worstLoss, recent20, tod, wk, patches,\n" +
             "      teamFf, enemyFf, comebacks, tel, queues, roles, champs\n" +
             "    };\n" +
             "  };\n" +
@@ -835,8 +945,82 @@ internal static class BlitzBlockInsightsUi
             "        '</div>' +\n" +
             "      '</div>';\n" +
             "  };\n" +
-            "  const insRenderHabits = (agg, baseWr, wrP, wrC, barC, pillC) => {\n" +
-            "    /* 5B: Horizontal Session Ladder + 6A: Recent 20 Form Ribbon + Sparkline + Time of Day & Weekday/Weekend */\n" +
+            "  const insPatchDetailHtml = (p, wrC) => {\n" +
+            "    const dTxt = p.deltaWr !== null ? ((p.deltaWr > 0 ? '+' : '') + p.deltaWr.toFixed(1) + '% vs prev') : 'Baseline';\n" +
+            "    const dCls = p.deltaWr === null ? 'mid' : (p.deltaWr > 0 ? 'good' : (p.deltaWr < 0 ? 'bad' : 'mid'));\n" +
+            "    return '<span><strong>Patch ' + esc(p.patch) + '</strong> \u00B7 ' + p.games + 'g \u00B7 <strong class=\"' + wrC(p.wr) + '\">' + p.wr + '% WR</strong> (' + p.wins + 'W-' + p.losses + 'L) \u00B7 ' + esc(p.kda) + ' KDA' + (p.csm !== null ? (' \u00B7 ' + esc(p.csm) + ' CS/m') : '') + ' \u00B7 Top: <strong>' + esc(p.topChamp) + '</strong> (' + p.topChampGames + 'g)</span>' +\n" +
+            "      '<span class=\"bb-ins-pill ' + dCls + '\">' + esc(dTxt) + '</span>';\n" +
+            "  };\n" +
+            "  const insRenderPatchDrift = (agg, b, wrC) => {\n" +
+            "    const ps = agg.patches || [];\n" +
+            "    if (ps.length < 2) {\n" +
+            "      const sub = ps.length === 1 ? ('Patch ' + esc(ps[0].patch) + ' only') : '2+ patches needed';\n" +
+            "      const backfillBtn = agg.pvCov < agg.total ? '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-ins-patch-rescan\">' + (b.scanning ? 'Scanning\u2026' : 'Rescan to backfill') + '</button>' : '';\n" +
+            "      return '<div class=\"bb-ins-card\"><div class=\"bb-ins-sec\"><span>Patch Drift</span><span class=\"bb-enc-muted\">' + sub + '</span></div>' +\n" +
+            "        '<div class=\"bb-ins-inset\" style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap\"><span class=\"bb-enc-muted\">Play or rescan across 2+ patches to see Patch Drift</span>' + backfillBtn + '</div></div>';\n" +
+            "    }\n" +
+            "    if (!ps.some(x => x.patch === insUi.selectedPatch)) insUi.selectedPatch = ps[ps.length - 1].patch;\n" +
+            "    const selP = ps.find(x => x.patch === insUi.selectedPatch) || ps[ps.length - 1];\n" +
+            "    const latest = ps[ps.length - 1];\n" +
+            "    const ld = latest.deltaWr !== null ? latest.deltaWr : 0;\n" +
+            "    const badgeCls = ld > 0 ? 'good' : (ld < 0 ? 'bad' : 'mid');\n" +
+            "    const badgeTxt = (ld > 0 ? '+' : '') + ld.toFixed(1) + '% on ' + latest.patch;\n" +
+            "    const minWr = Math.min.apply(null, ps.map(x => x.wr).concat([40]));\n" +
+            "    const maxWr = Math.max.apply(null, ps.map(x => x.wr).concat([60]));\n" +
+            "    const yMin = Math.max(0, Math.min(35, Math.floor((minWr - 10) / 5) * 5));\n" +
+            "    const yMax = Math.min(100, Math.max(65, Math.ceil((maxWr + 10) / 5) * 5));\n" +
+            "    const yOf = (v) => 94 - ((v - yMin) / Math.max(1, yMax - yMin)) * 68;\n" +
+            "    const xPad = 52, xSpan = 540 - xPad - 30;\n" +
+            "    const pts = ps.map((p, i) => ({ x: xPad + (i * (xSpan / Math.max(1, ps.length - 1))), y: yOf(p.wr), p }));\n" +
+            "    let lineD = 'M ' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);\n" +
+            "    for (let i = 0; i < pts.length - 1; i++) {\n" +
+            "      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];\n" +
+            "      const cp1x = p1.x + (p2.x - p0.x) / 6;\n" +
+            "      const cp1y = Math.max(20, Math.min(98, p1.y + (p2.y - p0.y) / 6));\n" +
+            "      const cp2x = p2.x - (p3.x - p1.x) / 6;\n" +
+            "      const cp2y = Math.max(20, Math.min(98, p2.y - (p3.y - p1.y) / 6));\n" +
+            "      lineD += ' C ' + cp1x.toFixed(1) + ',' + cp1y.toFixed(1) + ' ' + cp2x.toFixed(1) + ',' + cp2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ',' + p2.y.toFixed(1);\n" +
+            "    }\n" +
+            "    const areaD = lineD + ' L ' + pts[pts.length - 1].x.toFixed(1) + ',98 L ' + pts[0].x.toFixed(1) + ',98 Z';\n" +
+            "    const y50 = yOf(50);\n" +
+            "    const nodes = pts.map(pt => {\n" +
+            "      const act = pt.p.patch === selP.patch;\n" +
+            "      const col = pt.p.wr >= 55 ? '#4ade80' : (pt.p.wr < 48 ? '#fb7185' : 'hsla(var(--shade0-hsl, 264deg 40% 96%) / 1)');\n" +
+            "      const aria = esc('Patch ' + pt.p.patch + ': ' + pt.p.wr + '% WR across ' + pt.p.games + ' games, top champion ' + pt.p.topChamp);\n" +
+            "      return '<g class=\"bb-pd-node' + (act ? ' active' : '') + '\" data-sel-patch=\"' + esc(pt.p.patch) + '\" role=\"button\" tabindex=\"0\" aria-label=\"' + aria + '\">' +\n" +
+            "        '<circle class=\"bb-pd-node-halo\" cx=\"' + pt.x.toFixed(1) + '\" cy=\"' + pt.y.toFixed(1) + '\" r=\"10\"/>' +\n" +
+            "        '<circle class=\"bb-pd-node-dot\" cx=\"' + pt.x.toFixed(1) + '\" cy=\"' + pt.y.toFixed(1) + '\" r=\"' + (act ? '5.5' : '4.2') + '\"/>' +\n" +
+            "        '<circle cx=\"' + pt.x.toFixed(1) + '\" cy=\"' + pt.y.toFixed(1) + '\" r=\"16\" fill=\"transparent\"/>' +\n" +
+            "        '<text x=\"' + pt.x.toFixed(1) + '\" y=\"' + (pt.y - 11).toFixed(1) + '\" text-anchor=\"middle\" fill=\"' + col + '\" font-size=\"10.5\" font-weight=\"700\">' + pt.p.wr + '%</text>' +\n" +
+            "        '<text x=\"' + pt.x.toFixed(1) + '\" y=\"114\" text-anchor=\"middle\" fill=\"hsla(var(--shade1-hsl, 260deg 20% 74%) / 1)\" font-size=\"9.5\" font-weight=\"700\">' + esc(pt.p.patch) + '</text>' +\n" +
+            "      '</g>';\n" +
+            "    }).join('');\n" +
+            "    let shiftNote = '';\n" +
+            "    const ribbonChips = ps.map((p, idx) => {\n" +
+            "      const shifted = idx > 0 && p.topChamp !== ps[idx - 1].topChamp;\n" +
+            "      if (shifted) shiftNote = p.topChamp + ' replaced ' + ps[idx - 1].topChamp + ' on ' + p.patch;\n" +
+            "      const act = p.patch === selP.patch;\n" +
+            "      return (idx > 0 ? '<span class=\"bb-pd-arrow\" aria-hidden=\"true\">\u2192</span>' : '') +\n" +
+            "        '<button type=\"button\" class=\"bb-pd-chip' + (act ? ' active' : '') + (shifted ? ' shifted' : '') + '\" data-sel-patch=\"' + esc(p.patch) + '\" title=\"Patch ' + esc(p.patch) + ': ' + esc(p.topChamp) + ' (' + p.topChampGames + 'g)' + (shifted ? ' \u00B7 Champion shift' : '') + '\">' +\n" +
+            "          (shifted ? '<span class=\"bb-pd-shift-dot\" aria-hidden=\"true\"></span>' : '') +\n" +
+            "          '<span class=\"bb-enc-muted\">' + esc(p.patch) + '</span> <strong>' + esc(p.topChamp) + '</strong>' +\n" +
+            "        '</button>';\n" +
+            "    }).join('');\n" +
+            "    return '<div class=\"bb-ins-card\" id=\"bb-pd-card\">' +\n" +
+            "      '<div class=\"bb-ins-sec\"><span>Patch Drift</span><span class=\"bb-ins-pill ' + badgeCls + '\">' + esc(badgeTxt) + '</span></div>' +\n" +
+            "      '<svg class=\"bb-pd-svg\" viewBox=\"0 0 540 124\" role=\"img\" aria-label=\"Patch winrate trend from ' + esc(ps[0].patch) + ' to ' + esc(latest.patch) + '\">' +\n" +
+            "        '<text x=\"24\" y=\"' + (y50 + 3).toFixed(1) + '\" text-anchor=\"end\" fill=\"hsla(var(--shade2-hsl, 260deg 16% 62%) / 1)\" font-size=\"8.5\">50%</text>' +\n" +
+            "        '<line x1=\"28\" y1=\"' + y50.toFixed(1) + '\" x2=\"526\" y2=\"' + y50.toFixed(1) + '\" stroke=\"hsla(var(--shade4-hsl, 258deg 22% 32%) / 0.8)\" stroke-dasharray=\"4 4\"/>' +\n" +
+            "        '<path d=\"' + areaD + '\" fill=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 0.12)\"/>' +\n" +
+            "        '<path d=\"' + lineD + '\" fill=\"none\" stroke=\"hsla(var(--primary-hsl, 266deg 100% 79%) / 1)\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>' +\n" +
+            "        nodes +\n" +
+            "      '</svg>' +\n" +
+            "      '<div class=\"bb-ins-inset bb-pd-detail\" id=\"bb-pd-detail\">' + insPatchDetailHtml(selP, wrC) + '</div>' +\n" +
+            "      '<div class=\"bb-pd-ribbon\">' + ribbonChips + (shiftNote ? '<span class=\"bb-ins-pill\" style=\"margin-left:auto\">Shift: ' + esc(shiftNote) + '</span>' : '') + '</div>' +\n" +
+            "    '</div>';\n" +
+            "  };\n" +
+            "  const insRenderHabits = (agg, b, baseWr, wrP, wrC, barC, pillC) => {\n" +
+            "    /* 5B: Horizontal Session Ladder + D9-D: Patch Drift Trend Curve + 6A: Recent 20 Form Ribbon + Time of Day & Weekday/Weekend */\n" +
             "    const g1Wr = wrP(agg.sess[0].w, agg.sess[0].g);\n" +
             "    const qualSess = agg.sess.filter(s => s.g >= 2);\n" +
             "    const bestSess = (qualSess.length ? qualSess : agg.sess.filter(s => s.g > 0)).slice().sort((a, x) => wrP(x.w, x.g) - wrP(a.w, a.g) || x.g - a.g)[0];\n" +
@@ -916,6 +1100,7 @@ internal static class BlitzBlockInsightsUi
             "          '<span>Current: <strong class=\"' + curStrCls + '\">' + curStrTxt + '</strong> \u00B7 Best <strong class=\"bb-enc-good\">' + (agg.bestWin ? 'W' + agg.bestWin : '\u2014') + '</strong> / Worst <strong class=\"bb-enc-bad\">' + (agg.worstLoss ? 'L' + agg.worstLoss : '\u2014') + '</strong></span>' +\n" +
             "        '</div>' +\n" +
             "      '</div>' +\n" +
+            "      insRenderPatchDrift(agg, b, wrC) +\n" +
             "      '<div class=\"bb-ins-card\">' +\n" +
             "        '<div class=\"bb-ins-sec\"><span>Recent ' + r20.length + ' Form &amp; Rolling 5-Game WR</span><span class=\"bb-ins-pill ' + pillC(wr20) + '\">' + w20 + 'W-' + (r20.length - w20) + 'L (' + wr20 + '%)' + (agg.curStreak.n ? (' \u00B7 ' + curStrTxt + ' Streak') : '') + '</span></div>' +\n" +
             "        ribbonHtml + sparkSvg +\n" +
@@ -931,8 +1116,7 @@ internal static class BlitzBlockInsightsUi
             "        '</div>' +\n" +
             "      '</div>';\n" +
             "  };\n" +
-            "  const insRenderPlay = (agg, nTel, nTot, archetype, avgSk, avgSd, avgTdp, avgCw, avgWk, avgSc, totPings, pingsPerG, fmtWl, fmtWlInt, wrP) => {\n" +
-            "    /* Playstyle: 6-Axis Interactive Radar + Popover + Ping Personality + Combat, Vision & Econ Telemetry */\n" +
+            "  const insComputeRadar = (agg, nTel, nTot, avgSk, avgSd, avgTdp, avgSc, fmtWl, wrP) => {\n" +
             "    const avgDeaths = agg.tel.dSum / nTot, avgKp = agg.tel.kpSum / nTot;\n" +
             "    const hasSr = agg.srN > 0;\n" +
             "    const objRate = hasSr ? ((agg.objs.ft.g + agg.objs.bar.g + agg.objs.grb.g) / (agg.srN * 1.8)) * 100 : 50;\n" +
@@ -946,7 +1130,7 @@ internal static class BlitzBlockInsightsUi
             "    const dmgV = Math.min(100, Math.round(avgTdp * 3.1));\n" +
             "    const avgKda = ((agg.tel.kSum + agg.tel.aSum) / Math.max(1, agg.tel.dSum)).toFixed(2);\n" +
             "    const deathDiff = (agg.insWins && agg.insLosses) ? ((agg.tel.dLSum / agg.insLosses) - (agg.tel.dWSum / agg.insWins)) : 0;\n" +
-            "    const radarScores = [\n" +
+            "    return [\n" +
             "      Object.assign({ label: 'Aggression', val: aggV }, rTier(aggV, false), {\n" +
             "        rows: [\n" +
             "          { k: 'Solo Kills', v: avgSk.toFixed(1) + '/g', sub: 'Best ' + agg.tel.sk.best },\n" +
@@ -1002,6 +1186,10 @@ internal static class BlitzBlockInsightsUi
             "        note: avgTdp >= 26 ? 'Primary carry output \u2014 consistently leading team damage.' : 'Share of total champion damage dealt by your team.'\n" +
             "      })\n" +
             "    ];\n" +
+            "  };\n" +
+            "  const insRenderPlay = (agg, nTel, nTot, archetype, avgSk, avgSd, avgTdp, avgCw, avgWk, avgSc, totPings, pingsPerG, fmtWl, fmtWlInt, wrP) => {\n" +
+            "    /* Playstyle: 6-Axis Interactive Radar + Popover + Ping Personality + Combat, Vision & Econ Telemetry */\n" +
+            "    const radarScores = insComputeRadar(agg, nTel, nTot, avgSk, avgSd, avgTdp, avgSc, fmtWl, wrP);\n" +
             "    const pings = [\n" +
             "      { label: 'Enemy Missing (?)', sum: agg.tel.pm, col: '#f59e0b' },\n" +
             "      { label: 'On My Way', sum: agg.tel.po, col: '#38bdf8' },\n" +
@@ -1038,6 +1226,313 @@ internal static class BlitzBlockInsightsUi
             "        '</div>' +\n" +
             "        '<div class=\"bb-ins-card\"><div class=\"bb-ins-sec\"><span>Combat, Vision &amp; Econ Telemetry</span><span class=\"bb-enc-muted\">' + econNote + 'Win vs Loss avg</span></div><div class=\"bb-ins-dna-grid\">' + dnaCards + '</div></div>'\n" +
             "    };\n" +
+            "  };\n" +
+            "  /* D10-C: Shareable Season Card (1200x675 16:9 Esports Broadcast Banner — Pure Canvas 2D) */\n" +
+            "  let insPngFallbackTimer = null, insLastCardTrigger = null, insCardKeyHandler = null;\n" +
+            "  const insCssHsl = (varName, fallback, alpha) => {\n" +
+            "    let raw = '';\n" +
+            "    try {\n" +
+            "      if (typeof getComputedStyle === 'function' && document) {\n" +
+            "        if (document.body) raw = getComputedStyle(document.body).getPropertyValue(varName).trim();\n" +
+            "        if (!raw && document.documentElement) raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();\n" +
+            "      }\n" +
+            "    } catch {}\n" +
+            "    const src = raw || fallback;\n" +
+            "    const m = src.match(/([\\d.]+)(?:deg)?[\\s,]+([\\d.]+)%?[\\s,]+([\\d.]+)%?/);\n" +
+            "    const a = alpha === undefined ? 1 : alpha;\n" +
+            "    if (m) return 'hsla(' + m[1] + ', ' + m[2] + '%, ' + m[3] + '%, ' + a + ')';\n" +
+            "    return 'hsla(266, 100%, 79%, ' + a + ')';\n" +
+            "  };\n" +
+            "  const insFitText = (ctx, text, maxW) => {\n" +
+            "    const s = String(text || '');\n" +
+            "    if (!s || ctx.measureText(s).width <= maxW) return s;\n" +
+            "    let lo = 0, hi = s.length;\n" +
+            "    while (lo < hi) {\n" +
+            "      const mid = (lo + hi + 1) >> 1;\n" +
+            "      if (ctx.measureText(s.slice(0, mid) + '\u2026').width <= maxW) lo = mid;\n" +
+            "      else hi = mid - 1;\n" +
+            "    }\n" +
+            "    return s.slice(0, Math.max(1, lo)) + '\u2026';\n" +
+            "  };\n" +
+            "  const insDrawSeasonCard = (canvas, prof, agg, meta) => {\n" +
+            "    if (!canvas || typeof canvas.getContext !== 'function') return;\n" +
+            "    const ctx = canvas.getContext('2d');\n" +
+            "    if (!ctx) return;\n" +
+            "    const W = 1200, H = 675;\n" +
+            "    canvas.width = W; canvas.height = H;\n" +
+            "    const bg9 = insCssHsl('--shade9-hsl', '256deg 40% 7%', 1);\n" +
+            "    const bg7 = insCssHsl('--shade7-hsl', '256deg 36% 12%', 1);\n" +
+            "    const bg6 = insCssHsl('--shade6-hsl', '256deg 35% 15%', 1);\n" +
+            "    const bd5 = insCssHsl('--shade5-hsl', '258deg 28% 22%', 1);\n" +
+            "    const txt0 = insCssHsl('--shade0-hsl', '264deg 40% 96%', 1);\n" +
+            "    const txt1 = insCssHsl('--shade1-hsl', '260deg 20% 74%', 1);\n" +
+            "    const txt2 = insCssHsl('--shade2-hsl', '260deg 16% 62%', 1);\n" +
+            "    const acc = insCssHsl('--primary-hsl', '266deg 100% 79%', 1);\n" +
+            "    const accSoft = insCssHsl('--primary-hsl', '266deg 100% 79%', 0.16);\n" +
+            "    const accMid = insCssHsl('--primary-hsl', '266deg 100% 79%', 0.42);\n" +
+            "    const accWash = insCssHsl('--primary-hsl', '266deg 100% 79%', 0.14);\n" +
+            "    const accPoly = insCssHsl('--primary-hsl', '266deg 100% 79%', 0.24);\n" +
+            "    const rr = (x, y, w, h, r) => {\n" +
+            "      ctx.beginPath();\n" +
+            "      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);\n" +
+            "      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);\n" +
+            "      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();\n" +
+            "    };\n" +
+            "    const wrColor = (p) => p >= 55 ? '#4ade80' : (p < 48 ? '#fb7185' : '#38bdf8');\n" +
+            "    ctx.fillStyle = bg9; ctx.fillRect(0, 0, W, H);\n" +
+            "    const grad = ctx.createRadialGradient(W * 0.84, H * 0.14, 20, W * 0.84, H * 0.14, W * 0.56);\n" +
+            "    grad.addColorStop(0, accWash); grad.addColorStop(1, 'rgba(0,0,0,0)');\n" +
+            "    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);\n" +
+            "    rr(16, 16, W - 32, H - 32, 16);\n" +
+            "    ctx.fillStyle = bg6; ctx.fill(); ctx.strokeStyle = bd5; ctx.lineWidth = 1.5; ctx.stroke();\n" +
+            "    /* Broadcast Header Band */\n" +
+            "    ctx.save(); rr(36, 34, 1128, 98, 12); ctx.fillStyle = bg7; ctx.fill(); ctx.clip();\n" +
+            "    ctx.fillStyle = acc; ctx.fillRect(36, 34, 7, 98);\n" +
+            "    ctx.fillStyle = insCssHsl('--primary-hsl', '266deg 100% 79%', 0.07);\n" +
+            "    ctx.beginPath(); ctx.moveTo(810, 34); ctx.lineTo(860, 34); ctx.lineTo(824, 132); ctx.lineTo(774, 132); ctx.closePath(); ctx.fill();\n" +
+            "    ctx.beginPath(); ctx.moveTo(876, 34); ctx.lineTo(898, 34); ctx.lineTo(862, 132); ctx.lineTo(840, 132); ctx.closePath(); ctx.fill();\n" +
+            "    ctx.restore();\n" +
+            "    rr(36, 34, 1128, 98, 12); ctx.strokeStyle = accMid; ctx.lineWidth = 1.2; ctx.stroke();\n" +
+            "    const sumName = String((prof && prof.name) || 'Summoner');\n" +
+            "    const sumTag = (prof && prof.tag) ? ('#' + prof.tag) : '';\n" +
+            "    const regLbl = String((prof && prof.rawReg) || 'LOL').toUpperCase().replace(/1$/, '');\n" +
+            "    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';\n" +
+            "    ctx.font = '800 32px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    const fitName = insFitText(ctx, sumName, 540);\n" +
+            "    ctx.fillStyle = txt0; ctx.fillText(fitName, 62, 78);\n" +
+            "    if (sumTag) {\n" +
+            "      const nw = ctx.measureText(fitName).width;\n" +
+            "      ctx.font = '700 21px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillStyle = txt2; ctx.fillText(insFitText(ctx, sumTag, 180), 62 + nw + 10, 77);\n" +
+            "    }\n" +
+            "    ctx.font = '800 11.5px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    const regW = Math.max(46, Math.ceil(ctx.measureText(regLbl).width) + 20);\n" +
+            "    rr(62, 92, regW, 24, 6); ctx.fillStyle = accSoft; ctx.fill(); ctx.strokeStyle = accMid; ctx.lineWidth = 1; ctx.stroke();\n" +
+            "    ctx.fillStyle = acc; ctx.textAlign = 'center'; ctx.fillText(regLbl, 62 + regW / 2, 108);\n" +
+            "    ctx.textAlign = 'left'; ctx.font = '600 14px \"Segoe UI\", system-ui, sans-serif'; ctx.fillStyle = txt2;\n" +
+            "    ctx.fillText(insFitText(ctx, meta.scope, 620), 62 + regW + 12, 109);\n" +
+            "    rr(900, 56, 244, 54, 10); ctx.fillStyle = acc; ctx.fill();\n" +
+            "    ctx.textAlign = 'center'; ctx.fillStyle = bg7; ctx.font = '800 15px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    ctx.fillText(insFitText(ctx, String(meta.archetype || 'Balanced Flex').toUpperCase(), 220), 1022, 88);\n" +
+            "    /* Left 3 Hero KPI Blocks */\n" +
+            "    const kpis = [\n" +
+            "      { lbl: 'WINRATE', val: meta.baseWr + '%', col: wrColor(meta.baseWr), sub: agg.total + ' tracked games', bar: meta.baseWr },\n" +
+            "      { lbl: 'RECORD', val: agg.wins + 'W \u2013 ' + (agg.total - agg.wins) + 'L', col: txt0, sub: agg.curStreak && agg.curStreak.n ? ('Current ' + agg.curStreak.type + agg.curStreak.n + (agg.bestWin ? (' \u00B7 Best W' + agg.bestWin) : '')) : (agg.bestWin ? ('Best W' + agg.bestWin) : '') },\n" +
+            "      { lbl: 'AVG KDA', val: meta.avgKda, col: acc, sub: meta.kdaSplit }\n" +
+            "    ];\n" +
+            "    kpis.forEach((k, i) => {\n" +
+            "      const y = 150 + i * 110;\n" +
+            "      rr(36, y, 412, 97, 11); ctx.fillStyle = bg7; ctx.fill(); ctx.strokeStyle = bd5; ctx.lineWidth = 1.2; ctx.stroke();\n" +
+            "      ctx.textAlign = 'left'; ctx.fillStyle = txt2; ctx.font = '700 11.5px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(k.lbl, 56, y + 26);\n" +
+            "      ctx.textAlign = 'right'; ctx.fillStyle = txt2; ctx.font = '600 13px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(k.sub || '', 428, y + 26);\n" +
+            "      ctx.textAlign = 'left'; ctx.fillStyle = k.col; ctx.font = '800 35px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(k.val, 56, y + 74);\n" +
+            "      if (typeof k.bar === 'number') {\n" +
+            "        rr(216, y + 58, 212, 10, 5); ctx.fillStyle = bd5; ctx.fill();\n" +
+            "        rr(216, y + 58, Math.max(10, Math.round(212 * Math.min(100, Math.max(0, k.bar)) / 100)), 10, 5); ctx.fillStyle = k.col; ctx.fill();\n" +
+            "      }\n" +
+            "    });\n" +
+            "    /* Right 6-Axis Playstyle Radar */\n" +
+            "    rr(466, 150, 698, 317, 12); ctx.fillStyle = bg7; ctx.fill(); ctx.strokeStyle = bd5; ctx.lineWidth = 1.2; ctx.stroke();\n" +
+            "    ctx.textAlign = 'left'; ctx.fillStyle = txt2; ctx.font = '700 11.5px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    ctx.fillText('PLAYSTYLE RADAR \u00B7 6-AXIS DNA', 488, 176);\n" +
+            "    const rScores = meta.radarScores || [];\n" +
+            "    const cx = 815, cy = 312, rad = 100, rn = rScores.length || 6;\n" +
+            "    [0.33, 0.66, 1].forEach(f => {\n" +
+            "      ctx.beginPath();\n" +
+            "      for (let i = 0; i < rn; i++) {\n" +
+            "        const a = -Math.PI / 2 + (i * 2 * Math.PI) / rn;\n" +
+            "        const px = cx + Math.cos(a) * rad * f, py = cy + Math.sin(a) * rad * f;\n" +
+            "        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n" +
+            "      }\n" +
+            "      ctx.closePath(); ctx.strokeStyle = bd5; ctx.lineWidth = 1.2; ctx.stroke();\n" +
+            "    });\n" +
+            "    for (let i = 0; i < rn; i++) {\n" +
+            "      const a = -Math.PI / 2 + (i * 2 * Math.PI) / rn;\n" +
+            "      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);\n" +
+            "      ctx.strokeStyle = insCssHsl('--shade5-hsl', '258deg 28% 22%', 0.72); ctx.lineWidth = 1; ctx.stroke();\n" +
+            "    }\n" +
+            "    if (rScores.length === 6) {\n" +
+            "      ctx.beginPath();\n" +
+            "      for (let i = 0; i < 6; i++) {\n" +
+            "        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 6;\n" +
+            "        const d = rad * (Math.max(12, Math.min(100, rScores[i].val)) / 100);\n" +
+            "        const px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d;\n" +
+            "        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n" +
+            "      }\n" +
+            "      ctx.closePath(); ctx.fillStyle = accPoly; ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = 2.6; ctx.stroke();\n" +
+            "      for (let i = 0; i < 6; i++) {\n" +
+            "        const s = rScores[i];\n" +
+            "        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 6;\n" +
+            "        const d = rad * (Math.max(12, Math.min(100, s.val)) / 100);\n" +
+            "        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 5, 0, Math.PI * 2);\n" +
+            "        ctx.fillStyle = s.na ? txt2 : acc; ctx.fill(); ctx.strokeStyle = bg7; ctx.lineWidth = 2.2; ctx.stroke();\n" +
+            "        let lx = cx + Math.cos(a) * (rad + 22), ly = cy + Math.sin(a) * (rad + 22);\n" +
+            "        let al = 'center';\n" +
+            "        if (i === 0) { ly = cy - rad - 24; }\n" +
+            "        else if (i === 3) { ly = cy + rad + 18; }\n" +
+            "        else if (i === 1 || i === 2) { lx += 14; al = 'left'; }\n" +
+            "        else { lx -= 14; al = 'right'; }\n" +
+            "        ctx.textAlign = al; ctx.textBaseline = 'middle';\n" +
+            "        ctx.fillStyle = txt2; ctx.font = '700 11px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "        ctx.fillText(s.label.toUpperCase(), lx, ly - 8);\n" +
+            "        const vStr = s.na ? 'N/A' : (Math.round(s.val) + '/100');\n" +
+            "        ctx.fillStyle = s.na ? txt2 : (s.val >= 80 ? acc : txt0);\n" +
+            "        ctx.font = '800 14.5px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "        ctx.fillText(vStr, lx, ly + 10);\n" +
+            "      }\n" +
+            "    }\n" +
+            "    /* Bottom Broadcast Lower-Third Strip: Top Duo · Nemesis · Top Champion */\n" +
+            "    const duo = (window.__bbEncountersHelpers && typeof window.__bbEncountersHelpers.getTopDuo === 'function') ? window.__bbEncountersHelpers.getTopDuo(prof && prof.encKey) : null;\n" +
+            "    const nem = agg.muWorst && agg.muWorst[0] ? agg.muWorst[0] : null;\n" +
+            "    const topC = agg.mostPlayedChamp || null;\n" +
+            "    const stripCards = [\n" +
+            "      {\n" +
+            "        x: 36, eye: 'TOP DUO', stripe: '#38bdf8', bd: 'rgba(56,189,248,0.38)',\n" +
+            "        title: duo ? (duo.name + (duo.tag ? ('#' + duo.tag) : '')) : 'Scan Encounters',\n" +
+            "        big: duo ? (duo.wr + '%') : '\u2014', bigCol: duo ? wrColor(duo.wr) : txt2,\n" +
+            "        sub: duo ? (duo.wins + 'W-' + duo.losses + 'L \u00B7 ' + duo.games + 'g together') : 'Open Encounters tab to track duos'\n" +
+            "      },\n" +
+            "      {\n" +
+            "        x: 418, eye: 'NEMESIS', stripe: '#fb7185', bd: 'rgba(251,113,133,0.38)',\n" +
+            "        title: nem ? ('vs ' + nem.opp) : 'No Nemesis yet',\n" +
+            "        big: nem ? (Math.round((nem.w / Math.max(1, nem.g)) * 100) + '%') : '\u2014', bigCol: nem ? '#fb7185' : txt2,\n" +
+            "        sub: nem ? (nem.w + 'W-' + (nem.g - nem.w) + 'L \u00B7 ' + nem.g + 'g in lane') : 'Play more SR games to surface rivals'\n" +
+            "      },\n" +
+            "      {\n" +
+            "        x: 800, eye: 'TOP CHAMPION', stripe: acc, bd: accMid,\n" +
+            "        title: topC ? (topC.name + (topC.role ? (' \u00B7 ' + topC.role) : '')) : 'No Champions yet',\n" +
+            "        big: topC ? (Math.round((topC.w / Math.max(1, topC.g)) * 100) + '%') : '\u2014', bigCol: topC ? wrColor(Math.round((topC.w / Math.max(1, topC.g)) * 100)) : txt2,\n" +
+            "        sub: topC ? (topC.w + 'W-' + (topC.g - topC.w) + 'L \u00B7 ' + topC.kdaNum.toFixed(2) + ' KDA \u00B7 ' + topC.g + 'g') : 'Scan matches for champion stats'\n" +
+            "      }\n" +
+            "    ];\n" +
+            "    ctx.textBaseline = 'alphabetic';\n" +
+            "    stripCards.forEach(c => {\n" +
+            "      ctx.save(); rr(c.x, 484, 364, 122, 11); ctx.fillStyle = bg7; ctx.fill(); ctx.clip();\n" +
+            "      ctx.fillStyle = c.stripe; ctx.fillRect(c.x, 484, 5, 122); ctx.restore();\n" +
+            "      rr(c.x, 484, 364, 122, 11); ctx.strokeStyle = c.bd; ctx.lineWidth = 1.2; ctx.stroke();\n" +
+            "      ctx.textAlign = 'left'; ctx.fillStyle = c.stripe; ctx.font = '700 11px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(c.eye, c.x + 20, 509);\n" +
+            "      ctx.fillStyle = txt0; ctx.font = '700 18px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(insFitText(ctx, c.title, 326), c.x + 20, 537);\n" +
+            "      ctx.fillStyle = c.bigCol; ctx.font = '800 28px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      const bw = ctx.measureText(c.big).width;\n" +
+            "      ctx.fillText(c.big, c.x + 20, 582);\n" +
+            "      ctx.fillStyle = txt2; ctx.font = '600 12.5px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "      ctx.fillText(insFitText(ctx, c.sub, 316 - bw), c.x + 28 + bw, 580);\n" +
+            "    });\n" +
+            "    /* Bottom Watermark */\n" +
+            "    ctx.textAlign = 'left'; ctx.fillStyle = txt2; ctx.font = '700 11px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    ctx.fillText('LOCAL INSIGHTS \u00B7 PRIVATE DESKTOP EXPORT', 38, 636);\n" +
+            "    ctx.save(); ctx.translate(1042, 622);\n" +
+            "    ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(1, 9); ctx.lineTo(6, 9); ctx.lineTo(5, 16); ctx.lineTo(12, 7); ctx.lineTo(7, 7); ctx.closePath(); ctx.fill();\n" +
+            "    ctx.restore();\n" +
+            "    ctx.textAlign = 'right'; ctx.fillStyle = acc; ctx.font = '800 13px \"Segoe UI\", system-ui, sans-serif';\n" +
+            "    ctx.fillText('BLITZBLOCK', 1162, 636);\n" +
+            "  };\n" +
+            "  const insSetCardStatus = (msg, cls) => {\n" +
+            "    const el = document.getElementById('bb-sc-status');\n" +
+            "    if (!el) return;\n" +
+            "    el.textContent = msg;\n" +
+            "    el.className = 'bb-sc-status' + (cls ? (' ' + cls) : '');\n" +
+            "  };\n" +
+            "  const insTriggerBrowserPngDownload = (dataUrl, fileName) => {\n" +
+            "    try {\n" +
+            "      const a = document.createElement('a');\n" +
+            "      a.href = dataUrl; a.download = fileName || 'blitzblock-season-card.png';\n" +
+            "      document.body.appendChild(a); a.click(); a.remove();\n" +
+            "    } catch {}\n" +
+            "  };\n" +
+            "  window.__blitzBlockPngSaved = (res) => {\n" +
+            "    if (insPngFallbackTimer) { clearTimeout(insPngFallbackTimer); insPngFallbackTimer = null; }\n" +
+            "    if (res && res.ok) {\n" +
+            "      insSetCardStatus('Saved to Pictures\\\\BlitzBlock', 'good');\n" +
+            "    } else {\n" +
+            "      const cv = document.getElementById('bb-sc-canvas');\n" +
+            "      if (cv && typeof cv.toDataURL === 'function') insTriggerBrowserPngDownload(cv.toDataURL('image/png'), 'blitzblock-season-card.png');\n" +
+            "      insSetCardStatus('Downloaded PNG', 'good');\n" +
+            "    }\n" +
+            "  };\n" +
+            "  const insCloseSeasonCard = () => {\n" +
+            "    if (insPngFallbackTimer) { clearTimeout(insPngFallbackTimer); insPngFallbackTimer = null; }\n" +
+            "    if (insCardKeyHandler && document && typeof document.removeEventListener === 'function') { document.removeEventListener('keydown', insCardKeyHandler); insCardKeyHandler = null; }\n" +
+            "    const m = document.getElementById('bb-season-card-modal');\n" +
+            "    if (m) m.remove();\n" +
+            "    if (insLastCardTrigger && insLastCardTrigger.isConnected && typeof insLastCardTrigger.focus === 'function') insLastCardTrigger.focus();\n" +
+            "    insLastCardTrigger = null;\n" +
+            "  };\n" +
+            "  const insOpenSeasonCard = (prof, agg, meta, triggerEl) => {\n" +
+            "    insCloseSeasonCard();\n" +
+            "    if (!document || !document.body) return;\n" +
+            "    insLastCardTrigger = triggerEl || null;\n" +
+            "    const modal = document.createElement('div');\n" +
+            "    modal.id = 'bb-season-card-modal';\n" +
+            "    modal.innerHTML =\n" +
+            "      '<div class=\"bb-sc-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"bb-sc-title\">' +\n" +
+            "        '<div class=\"bb-sc-head\">' +\n" +
+            "          '<div style=\"display:flex;align-items:center;gap:8px\"><strong id=\"bb-sc-title\" style=\"font-size:13px\">Shareable Season Card</strong><span class=\"bb-ins-pill\">1200\u00D7675 \u00B7 16:9 PNG</span></div>' +\n" +
+            "          '<button type=\"button\" class=\"bb-sc-close\" id=\"bb-sc-close\" aria-label=\"Close Season Card\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button>' +\n" +
+            "        '</div>' +\n" +
+            "        '<div class=\"bb-sc-canvas-wrap\"><canvas id=\"bb-sc-canvas\" width=\"1200\" height=\"675\" aria-label=\"Season Card Preview\"></canvas></div>' +\n" +
+            "        '<div class=\"bb-sc-foot\">' +\n" +
+            "          '<span class=\"bb-sc-status\" id=\"bb-sc-status\" aria-live=\"polite\">Matches active BlitzBlock theme &amp; accent \u00B7 100% local</span>' +\n" +
+            "          '<div class=\"bb-enc-grp\">' +\n" +
+            "            '<button type=\"button\" class=\"bb-btn-sec\" id=\"bb-sc-copy\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>Copy PNG</button>' +\n" +
+            "            '<button type=\"button\" class=\"bb-btn-pri\" id=\"bb-sc-download\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>Download PNG</button>' +\n" +
+            "          '</div>' +\n" +
+            "        '</div>' +\n" +
+            "      '</div>';\n" +
+            "    document.body.appendChild(modal);\n" +
+            "    const cv = modal.querySelector('#bb-sc-canvas');\n" +
+            "    insDrawSeasonCard(cv, prof, agg, meta);\n" +
+            "    const closeBtn = modal.querySelector('#bb-sc-close');\n" +
+            "    if (closeBtn) { closeBtn.onclick = insCloseSeasonCard; if (typeof closeBtn.focus === 'function') closeBtn.focus(); }\n" +
+            "    modal.addEventListener('click', (e) => { if (e.target === modal) insCloseSeasonCard(); });\n" +
+            "    insCardKeyHandler = (e) => { if (e.key === 'Escape') { e.preventDefault(); insCloseSeasonCard(); } };\n" +
+            "    document.addEventListener('keydown', insCardKeyHandler);\n" +
+            "    const copyBtn = modal.querySelector('#bb-sc-copy');\n" +
+            "    if (copyBtn) {\n" +
+            "      copyBtn.onclick = () => {\n" +
+            "        if (!cv || typeof cv.toBlob !== 'function' || typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {\n" +
+            "          insSetCardStatus('Clipboard unavailable \u2014 use Download', 'warn');\n" +
+            "          return;\n" +
+            "        }\n" +
+            "        cv.toBlob(async (blob) => {\n" +
+            "          if (!blob) { insSetCardStatus('Clipboard unavailable \u2014 use Download', 'warn'); return; }\n" +
+            "          try {\n" +
+            "            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);\n" +
+            "            insSetCardStatus('Copied!', 'good');\n" +
+            "          } catch {\n" +
+            "            insSetCardStatus('Clipboard unavailable \u2014 use Download', 'warn');\n" +
+            "          }\n" +
+            "        }, 'image/png');\n" +
+            "      };\n" +
+            "    }\n" +
+            "    const dlBtn = modal.querySelector('#bb-sc-download');\n" +
+            "    if (dlBtn) {\n" +
+            "      dlBtn.onclick = () => {\n" +
+            "        if (!cv || typeof cv.toDataURL !== 'function') return;\n" +
+            "        const dataUrl = cv.toDataURL('image/png');\n" +
+            "        const safeName = 'blitzblock-' + String((prof && prof.name) || 'season-card').replace(/[^a-z0-9_-]/gi, '').toLowerCase() + '.png';\n" +
+            "        if (typeof sendAction === 'function') {\n" +
+            "          insSetCardStatus('Saving to Pictures\\\\BlitzBlock\u2026', '');\n" +
+            "          sendAction('saveSeasonCardPng', dataUrl);\n" +
+            "          if (insPngFallbackTimer) clearTimeout(insPngFallbackTimer);\n" +
+            "          if (typeof setTimeout === 'function') {\n" +
+            "            insPngFallbackTimer = setTimeout(() => {\n" +
+            "              insPngFallbackTimer = null;\n" +
+            "              insTriggerBrowserPngDownload(dataUrl, safeName);\n" +
+            "              insSetCardStatus('Downloaded PNG', 'good');\n" +
+            "            }, 1500);\n" +
+            "          }\n" +
+            "        } else {\n" +
+            "          insTriggerBrowserPngDownload(dataUrl, safeName);\n" +
+            "          insSetCardStatus('Downloaded PNG', 'good');\n" +
+            "        }\n" +
+            "      };\n" +
+            "    }\n" +
             "  };\n" +
             "  const renderInsightsPanel = (prof) => {\n" +
             "    insHideRadarPop();\n" +
@@ -1078,7 +1573,13 @@ internal static class BlitzBlockInsightsUi
             "      { id: 'habits', lbl: 'Habits &amp; Form', svg: '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>' },\n" +
             "      { id: 'play', lbl: 'Playstyle', svg: '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/></svg>' }\n" +
             "    ];\n" +
-            "    const subnavHtml = '<div class=\"bb-ins-subnav\" role=\"tablist\" aria-label=\"Insights sections\">' + tabs.map(t => '<button type=\"button\" role=\"tab\" aria-selected=\"' + (insUi.sub === t.id) + '\" class=\"' + (insUi.sub === t.id ? 'active' : '') + '\" data-ins-sub=\"' + t.id + '\">' + t.svg + t.lbl + '</button>').join('') + '</div>';\n" +
+            "    const subnavHtml = '<div class=\"bb-ins-headbar\">' +\n" +
+            "      '<div class=\"bb-ins-subnav\" role=\"tablist\" aria-label=\"Insights sections\">' + tabs.map(t => '<button type=\"button\" role=\"tab\" aria-selected=\"' + (insUi.sub === t.id) + '\" class=\"' + (insUi.sub === t.id ? 'active' : '') + '\" data-ins-sub=\"' + t.id + '\">' + t.svg + t.lbl + '</button>').join('') + '</div>' +\n" +
+            "      '<div class=\"bb-enc-grp\">' +\n" +
+            "        '<button type=\"button\" class=\"bb-btn-sec\" id=\"bb-ins-rescan-top\"' + (b.scanning ? ' disabled' : '') + '><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-2.64-6.36\"/><polyline points=\"21 3 21 9 15 9\"/></svg>' + (b.scanning ? 'Scanning\u2026' : 'Rescan') + '</button>' +\n" +
+            "        '<button type=\"button\" class=\"bb-btn-sec\" id=\"bb-ins-season-card-btn\"' + (!agg.total ? ' disabled title=\"Scan matches first\"' : '') + '><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8\"/><path d=\"M12 18v3\"/><path d=\"m9 11 2 2 4-4\"/></svg>Season Card</button>' +\n" +
+            "      '</div>' +\n" +
+            "    '</div>';\n" +
             "    /* 1C: Hero Ribbon Integration (Side Split in Tile 3) */\n" +
             "    const blueG = agg.sideSplit.blue.g, blueW = agg.sideSplit.blue.w, blueWr = wrP(blueW, blueG);\n" +
             "    const redG = agg.sideSplit.red.g, redW = agg.sideSplit.red.w, redWr = wrP(redW, redG);\n" +
@@ -1126,7 +1627,7 @@ internal static class BlitzBlockInsightsUi
             "    } else if (insUi.sub === 'champs') {\n" +
             "      bodyHtml = insRenderChamps(agg, b, wrP, wrC, barC);\n" +
             "    } else if (insUi.sub === 'habits') {\n" +
-            "      bodyHtml = insRenderHabits(agg, baseWr, wrP, wrC, barC, pillC);\n" +
+            "      bodyHtml = insRenderHabits(agg, b, baseWr, wrP, wrC, barC, pillC);\n" +
             "    } else {\n" +
             "      const play = insRenderPlay(agg, nTel, nTot, archetype, avgSk, avgSd, avgTdp, avgCw, avgWk, avgSc, totPings, pingsPerG, fmtWl, fmtWlInt, wrP);\n" +
             "      bodyHtml = play.html;\n" +
@@ -1149,18 +1650,53 @@ internal static class BlitzBlockInsightsUi
             "    });\n" +
             "    panel.querySelectorAll('[data-filter-champ]').forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); const c = btn.dataset.filterChamp; insUi.champ = insUi.champ === c ? 'ALL' : c; renderInsightsPanel(prof); }; });\n" +
             "    panel.querySelectorAll('[data-form-idx]').forEach(btn => { btn.onclick = () => { insUi.selectedFormIdx = Number(btn.dataset.formIdx); renderInsightsPanel(prof); }; });\n" +
+            "    const selPatchDom = (pv, persist) => {\n" +
+            "      const found = (agg.patches || []).find(x => x.patch === pv);\n" +
+            "      if (!found) return;\n" +
+            "      if (persist) insUi.selectedPatch = pv;\n" +
+            "      const det = panel.querySelector('#bb-pd-detail');\n" +
+            "      if (det) det.innerHTML = insPatchDetailHtml(found, wrC);\n" +
+            "      panel.querySelectorAll('[data-sel-patch]').forEach(el => {\n" +
+            "        const on = el.getAttribute('data-sel-patch') === pv;\n" +
+            "        el.classList.toggle('active', on);\n" +
+            "        const dot = el.querySelector && el.querySelector('.bb-pd-node-dot');\n" +
+            "        if (dot) dot.setAttribute('r', on ? '5.5' : '4.2');\n" +
+            "      });\n" +
+            "    };\n" +
+            "    panel.querySelectorAll('[data-sel-patch]').forEach(el => {\n" +
+            "      const pv = el.getAttribute('data-sel-patch');\n" +
+            "      el.addEventListener('mouseenter', () => selPatchDom(pv, false));\n" +
+            "      el.addEventListener('focus', () => selPatchDom(pv, false));\n" +
+            "      el.addEventListener('click', () => selPatchDom(pv, true));\n" +
+            "      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selPatchDom(pv, true); } });\n" +
+            "    });\n" +
+            "    const pdCard = panel.querySelector('#bb-pd-card');\n" +
+            "    if (pdCard) pdCard.addEventListener('mouseleave', () => { if (insUi.selectedPatch) selPatchDom(insUi.selectedPatch, false); });\n" +
             "    const rs = panel.querySelector('#bb-ins-role'); if (rs) rs.onchange = (e) => { insUi.role = e.target.value; renderInsightsPanel(prof); };\n" +
             "    const cs = panel.querySelector('#bb-ins-champ'); if (cs) cs.onchange = (e) => { insUi.champ = e.target.value; renderInsightsPanel(prof); };\n" +
             "    const bf = panel.querySelector('#bb-ins-backfill'); if (bf) bf.onclick = () => insStartScan(prof, true);\n" +
+            "    const pbf = panel.querySelector('#bb-ins-patch-rescan'); if (pbf) pbf.onclick = () => insStartScan(prof, true);\n" +
+            "    const rbt = panel.querySelector('#bb-ins-rescan-top'); if (rbt) rbt.onclick = () => insStartScan(prof, true);\n" +
             "    const rb = panel.querySelector('#bb-ins-rescan'); if (rb) rb.onclick = () => insStartScan(prof, true);\n" +
             "    const of = panel.querySelector('#bb-ins-openfile'); if (of) of.onclick = () => sendAction('openInsightsFile', '');\n" +
+            "    const scBtn = panel.querySelector('#bb-ins-season-card-btn');\n" +
+            "    if (scBtn) {\n" +
+            "      scBtn.onclick = () => {\n" +
+            "        if (!agg.total) return;\n" +
+            "        const radarForCard = activeRadarScores || insComputeRadar(agg, nTel, nTot, avgSk, avgSd, avgTdp, avgSc, fmtWl, wrP);\n" +
+            "        const scope = (insUi.queue === 'ALL' ? 'All Queues' : insUi.queue) + ' \u00B7 ' + (insUi.win === 'ALL' ? ('All ' + agg.total + ' Games') : ('Last ' + insUi.win)) + (insUi.role !== 'ALL' ? (' \u00B7 ' + insUi.role) : '') + (insUi.champ !== 'ALL' ? (' \u00B7 ' + insUi.champ) : '');\n" +
+            "        const avgKda = ((agg.tel.kSum + agg.tel.aSum) / Math.max(1, agg.tel.dSum)).toFixed(2);\n" +
+            "        const kdaSplit = (agg.tel.kSum / nTot).toFixed(1) + ' / ' + (agg.tel.dSum / nTot).toFixed(1) + ' / ' + (agg.tel.aSum / nTot).toFixed(1);\n" +
+            "        insOpenSeasonCard(prof, agg, { baseWr, archetype, avgKda, kdaSplit, scope, radarScores: radarForCard }, scBtn);\n" +
+            "      };\n" +
+            "    }\n" +
             "    if (activeRadarScores) insBindRadarPopover(panel, activeRadarScores);\n" +
             "  };\n" +
             "  const setInsightsActive = (active, prof) => {\n" +
             "    if (active && encUi.active) setEncountersActive(false, null);\n" +
             "    insUi.active = active;\n" +
             "    bbToggleProfileTab(active, 'bb-ins-tab-btn', 'bb-ins-panel');\n" +
-            "    if (!active) { insHideRadarPop(); return; }\n" +
+            "    if (!active) { insHideRadarPop(); insCloseSeasonCard(); return; }\n" +
             "    if (prof) {\n" +
             "      insUi.profileKey = prof.encKey;\n" +
             "      const b = insGetBucket(prof.encKey);\n" +
@@ -1192,6 +1728,195 @@ internal static class BlitzBlockInsightsUi
             "      }\n" +
             "    }\n" +
             "  };\n" +
+            "  window.__blitzBlockAllInsights = (data) => {\n" +
+            "    insAllLoaded = true;\n" +
+            "    const profs = (data && data.profiles) || {};\n" +
+            "    for (const key of Object.keys(profs)) {\n" +
+            "      const b = insGetBucket(key);\n" +
+            "      const m = profs[key] || {};\n" +
+            "      for (const id of Object.keys(m)) {\n" +
+            "        if (!b.matches[id]) b.matches[id] = m[id];\n" +
+            "        else {\n" +
+            "          for (const fk of Object.keys(m[id] || {})) {\n" +
+            "            if (b.matches[id][fk] === undefined || b.matches[id][fk] === null) b.matches[id][fk] = m[id][fk];\n" +
+            "          }\n" +
+            "        }\n" +
+            "      }\n" +
+            "      b.loadedLocal = true;\n" +
+            "      b.localReady = true;\n" +
+            "      b._defCntLen = -1;\n" +
+            "    }\n" +
+            "    const curProf = parseProfilePath(location.pathname || '');\n" +
+            "    if (curProf) {\n" +
+            "      updateInsightsTabBadge(curProf);\n" +
+            "      if (insUi.active && insUi.profileKey === curProf.encKey) renderInsightsPanel(curProf);\n" +
+            "    }\n" +
+            "    if (typeof renderLiveHud === 'function') renderLiveHud();\n" +
+            "    if (typeof hoverSheetOpen !== 'undefined' && hoverSheetOpen && typeof renderHoverList === 'function') renderHoverList();\n" +
+            "  };\n" +
+            "  const insResolveProfileMatches = (summonerHint) => {\n" +
+            "    const norm = (s) => String(s || '').toLowerCase().replace(/\\s+/g, '');\n" +
+            "    const hint = norm(summonerHint);\n" +
+            "    const keys = Object.keys(insStore);\n" +
+            "    let bestKey = '', bestCnt = 0;\n" +
+            "    if (hint) {\n" +
+            "      for (const k of keys) {\n" +
+            "        const c = Object.keys(insStore[k].matches).length;\n" +
+            "        if (!c) continue;\n" +
+            "        const tail = norm(k.includes('/') ? k.slice(k.indexOf('/') + 1) : k);\n" +
+            "        if (tail === hint && c > bestCnt) { bestCnt = c; bestKey = k; }\n" +
+            "      }\n" +
+            "      if (!bestKey) {\n" +
+            "        const hn = hint.split('#')[0];\n" +
+            "        for (const k of keys) {\n" +
+            "          const c = Object.keys(insStore[k].matches).length;\n" +
+            "          if (!c) continue;\n" +
+            "          const tail = norm(k.includes('/') ? k.slice(k.indexOf('/') + 1) : k);\n" +
+            "          if (tail.split('#')[0] === hn && c > bestCnt) { bestCnt = c; bestKey = k; }\n" +
+            "        }\n" +
+            "      }\n" +
+            "    }\n" +
+            "    if (!bestKey) {\n" +
+            "      for (const k of keys) {\n" +
+            "        const c = Object.keys(insStore[k].matches).length;\n" +
+            "        if (c > bestCnt) { bestCnt = c; bestKey = k; }\n" +
+            "      }\n" +
+            "    }\n" +
+            "    return bestKey ? insStore[bestKey].matches : Object.create(null);\n" +
+            "  };\n" +
+            "  window.__bbInsightsHelpers = {\n" +
+            "    ensureLoaded: () => {\n" +
+            "      if (!insAllLoaded && !insAllRequested) { insAllRequested = true; sendAction('loadAllInsights', ''); }\n" +
+            "    },\n" +
+            "    getPersonalCsAvg: (summonerHint, champ) => {\n" +
+            "      const mm = insResolveProfileMatches(summonerHint);\n" +
+            "      const sr = Object.values(mm).filter(m => {\n" +
+            "        if (!m || m.rm) return false;\n" +
+            "        const qn = encQueueName(m.q, m.m);\n" +
+            "        return qn !== 'ARAM' && qn !== 'Arena' && typeof m.cs === 'number' && isFinite(m.cs) && m.cs > 0;\n" +
+            "      });\n" +
+            "      if (!sr.length) return null;\n" +
+            "      const wantC = String(champ || '').trim().toLowerCase();\n" +
+            "      const sameC = wantC ? sr.filter(m => String(m.c || '').toLowerCase() === wantC) : [];\n" +
+            "      const pool = sameC.length >= 3 ? sameC : sr;\n" +
+            "      let sum = 0;\n" +
+            "      for (const m of pool) sum += m.cs;\n" +
+            "      return { avg: Math.round((sum / pool.length) * 10) / 10, count: pool.length };\n" +
+            "    },\n" +
+            "    getTopChampsByRole: (summonerHint, role) => {\n" +
+            "      const mm = insResolveProfileMatches(summonerHint);\n" +
+            "      const all = Object.values(mm).filter(m => m && !m.rm);\n" +
+            "      if (!all.length) return [];\n" +
+            "      const wantR = role ? encNormRole(role, '') : '';\n" +
+            "      let pool = wantR ? all.filter(m => m.r === wantR) : all;\n" +
+            "      if (pool.length < 2) pool = all;\n" +
+            "      const map = Object.create(null);\n" +
+            "      for (const m of pool) {\n" +
+            "        const c = m.c || 'Unknown';\n" +
+            "        if (!map[c]) map[c] = { champ: c, games: 0, wins: 0 };\n" +
+            "        map[c].games++; if (m.w) map[c].wins++;\n" +
+            "      }\n" +
+            "      return Object.values(map).sort((a, b) => b.games - a.games || (b.wins / b.games) - (a.wins / a.games))\n" +
+            "        .slice(0, 8).map(x => ({ champ: x.champ, games: x.games, wr: Math.round((x.wins / x.games) * 100) }));\n" +
+            "    },\n" +
+            "    getDebriefLevers: (summonerHint, debrief) => {\n" +
+            "      if (!debrief) return null;\n" +
+            "      const mm = insResolveProfileMatches(summonerHint);\n" +
+            "      const all = Object.values(mm).filter(m => m && !m.rm);\n" +
+            "      if (all.length < 3) return null;\n" +
+            "      let subset = all;\n" +
+            "      if (debrief.queueId) {\n" +
+            "        const qTarget = encQueueName(Number(debrief.queueId), debrief.gameMode);\n" +
+            "        const sameQ = all.filter(m => encQueueName(m.q, m.m) === qTarget);\n" +
+            "        if (sameQ.length >= 3) subset = sameQ;\n" +
+            "        else if (qTarget !== 'ARAM' && qTarget !== 'Arena') {\n" +
+            "          const sr = all.filter(m => { const qn = encQueueName(m.q, m.m); return qn !== 'ARAM' && qn !== 'Arena'; });\n" +
+            "          if (sr.length >= 3) subset = sr;\n" +
+            "        }\n" +
+            "      }\n" +
+            "      const subMap = Object.create(null);\n" +
+            "      for (let i = 0; i < subset.length; i++) subMap[subset[i].id || ('M' + i)] = subset[i];\n" +
+            "      const agg = insAggregate(subMap, { win: 'ALL', side: 'ALL', queue: 'ALL', role: 'ALL', champ: 'ALL', champSort: 'games' });\n" +
+            "      if (agg.total < 3) return null;\n" +
+            "      const sepMap = Object.create(null);\n" +
+            "      for (const lv of agg.levers) sepMap[lv.id] = Math.max(0, lv.sep || 0);\n" +
+            "      const isFb = Boolean(debrief.fallback);\n" +
+            "      const num = (v) => (v != null && typeof v === 'number' && isFinite(v)) ? v : null;\n" +
+            "      const fbNum = (v) => (v != null && typeof v === 'number' && isFinite(v) && (!isFb || v > 0)) ? v : null;\n" +
+            "      const durRaw = num(debrief.duration);\n" +
+            "      const durMin = (durRaw !== null && durRaw > 0) ? Math.max(1, durRaw / 60) : null;\n" +
+            "      const csmRaw = num(debrief.csm) !== null ? num(debrief.csm) : (num(debrief.csPerMin) !== null ? num(debrief.csPerMin) : (num(debrief.cs) !== null && durMin !== null ? debrief.cs / durMin : null));\n" +
+            "      const gpmRaw = fbNum(debrief.gpm) !== null ? fbNum(debrief.gpm) : (fbNum(debrief.goldPerMin) !== null ? fbNum(debrief.goldPerMin) : (fbNum(debrief.gold) !== null && durMin !== null ? debrief.gold / durMin : null));\n" +
+            "      const curVals = {\n" +
+            "        deaths: num(debrief.deaths),\n" +
+            "        csm: csmRaw,\n" +
+            "        gpm: gpmRaw,\n" +
+            "        kp: fbNum(debrief.kp),\n" +
+            "        vis: fbNum(debrief.vis) !== null ? fbNum(debrief.vis) : fbNum(debrief.visionScore),\n" +
+            "        dmg: fbNum(debrief.dmg) !== null ? fbNum(debrief.dmg) : (fbNum(debrief.dmgShare) !== null ? fbNum(debrief.dmgShare) : fbNum(debrief.tdp))\n" +
+            "      };\n" +
+            "      const useW = agg.insWins > 0;\n" +
+            "      const refLbl = useW ? 'win avg' : 'avg';\n" +
+            "      const specs = [\n" +
+            "        { id: 'deaths', label: 'Deaths', lower: true, cur: curVals.deaths, tgt: useW ? (agg.tel.dWSum / agg.insWins) : (agg.tel.dSum / agg.total), fmt: v => v.toFixed(1), dFmt: d => (d > 0 ? '+' : '') + d.toFixed(1) + ' vs ' + refLbl },\n" +
+            "        { id: 'csm', label: 'CS / min', lower: false, cur: curVals.csm, tgt: agg.tel.cs.wN ? (agg.tel.cs.wSum / agg.tel.cs.wN) : (agg.tel.cs.n ? (agg.tel.cs.sum / agg.tel.cs.n) : null), fmt: v => v.toFixed(1), dFmt: d => (d >= 0 ? '+' : '') + d.toFixed(1) + ' vs ' + refLbl },\n" +
+            "        { id: 'gpm', label: 'Gold / min', lower: false, cur: curVals.gpm, tgt: agg.tel.gpm.wN ? (agg.tel.gpm.wSum / agg.tel.gpm.wN) : (agg.tel.gpm.n ? (agg.tel.gpm.sum / agg.tel.gpm.n) : null), fmt: v => String(Math.round(v)), dFmt: d => (d >= 0 ? '+' : '') + Math.round(d) + ' vs ' + refLbl },\n" +
+            "        { id: 'kp', label: 'Kill Part.', lower: false, cur: curVals.kp, tgt: useW ? (agg.tel.kpWSum / agg.insWins) : (agg.tel.kpSum / agg.total), fmt: v => Math.round(v) + '%', dFmt: d => (d >= 0 ? '+' : '') + Math.round(d) + '% vs ' + refLbl },\n" +
+            "        { id: 'vis', label: 'Vision', lower: false, cur: curVals.vis, tgt: agg.srN > 0 ? (agg.tel.srW ? (agg.tel.srVsW / agg.tel.srW) : (agg.tel.srVs / agg.srN)) : (agg.tel.vs.sum > 0 ? (agg.tel.vs.sum / agg.total) : null), fmt: v => v.toFixed(1), dFmt: d => (d >= 0 ? '+' : '') + d.toFixed(1) + ' vs ' + refLbl },\n" +
+            "        { id: 'dmg', label: 'Damage %', lower: false, cur: curVals.dmg, tgt: useW ? (agg.tel.tdp.wSum / agg.insWins) : (agg.tel.tdp.sum / agg.total), fmt: v => v.toFixed(1) + '%', dFmt: d => (d >= 0 ? '+' : '') + d.toFixed(1) + '% vs ' + refLbl }\n" +
+            "      ];\n" +
+            "      const cands = [];\n" +
+            "      for (const sp of specs) {\n" +
+            "        if (sp.cur === null || sp.tgt === null || !isFinite(sp.tgt)) continue;\n" +
+            "        const diff = sp.cur - sp.tgt;\n" +
+            "        const good = sp.lower ? (diff <= 0) : (diff >= 0);\n" +
+            "        const rel = Math.abs(diff) / Math.max(Math.abs(sp.tgt), 1);\n" +
+            "        const score = (sepMap[sp.id] || 0) * 1.4 + rel;\n" +
+            "        cands.push({ score, label: sp.label, current: sp.fmt(sp.cur), target: sp.fmt(sp.tgt), deltaText: sp.dFmt(diff), good });\n" +
+            "      }\n" +
+            "      if (!cands.length) return null;\n" +
+            "      cands.sort((a, b) => b.score - a.score);\n" +
+            "      return { levers: cands.slice(0, 2).map(x => ({ label: x.label, current: x.current, target: x.target, deltaText: x.deltaText, good: x.good })), sampleSize: agg.total };\n" +
+            "    },\n" +
+            "    getChampSelectScout: (summonerHint, role, enemies, scope) => {\n" +
+            "      const mm = insResolveProfileMatches(summonerHint);\n" +
+            "      const all = Object.values(mm).filter(m => m && !m.rm);\n" +
+            "      const myRole = role ? encNormRole(role, '') : '';\n" +
+            "      const sc = scope === 'role' ? 'role' : 'direct';\n" +
+            "      const pickTop = (list, direct) => {\n" +
+            "        const cmap = Object.create(null);\n" +
+            "        for (const m of list) {\n" +
+            "          const c = m.c || 'Unknown';\n" +
+            "          if (!cmap[c]) cmap[c] = { champ: c, games: 0, wins: 0 };\n" +
+            "          cmap[c].games++; if (m.w) cmap[c].wins++;\n" +
+            "        }\n" +
+            "        const arr = Object.values(cmap).map(x => ({ champ: x.champ, games: x.games, wr: Math.round((x.wins / x.games) * 100), direct }));\n" +
+            "        const qual = arr.filter(x => x.games >= 2);\n" +
+            "        const pool = qual.length ? qual : arr;\n" +
+            "        return pool.sort((a, b) => b.wr - a.wr || b.games - a.games).slice(0, 2);\n" +
+            "      };\n" +
+            "      const roleMatches = myRole ? all.filter(m => m.r === myRole) : all;\n" +
+            "      const roleTop = pickTop(roleMatches.length ? roleMatches : all, false);\n" +
+            "      const rows = (Array.isArray(enemies) ? enemies : []).map(en => {\n" +
+            "        const eChamp = String((en && en.champ) || '').trim();\n" +
+            "        const eLow = eChamp.toLowerCase();\n" +
+            "        const directMs = eLow ? all.filter(m => typeof m.opp === 'string' && m.opp.toLowerCase() === eLow) : [];\n" +
+            "        const games = directMs.length;\n" +
+            "        let wins = 0;\n" +
+            "        for (const m of directMs) { if (m.w) wins++; }\n" +
+            "        const losses = games - wins;\n" +
+            "        const wr = games ? Math.round((wins / games) * 100) : 0;\n" +
+            "        const tag = games === 0 ? 'New' : (games >= 2 && wr < 45 ? 'Nemesis' : (games >= 2 && wr >= 55 ? 'Free LP' : 'Even'));\n" +
+            "        let counters = roleTop;\n" +
+            "        if (sc === 'direct') {\n" +
+            "          const dc = pickTop(directMs, true);\n" +
+            "          if (dc.length) counters = dc;\n" +
+            "        }\n" +
+            "        return { champ: eChamp, name: String((en && en.name) || ''), locked: Boolean(en && en.locked), games, wins, losses, wr, tag, counters };\n" +
+            "      });\n" +
+            "      return { myRole: myRole || '', rows };\n" +
+            "    }\n" +
+            "  };\n" +
             "  window.__blitzBlockInsightsSaved = (profileKey) => {\n" +
             "    const prof = parseProfilePath(location.pathname || '');\n" +
             "    if (prof && prof.encKey === profileKey) {\n" +
@@ -1202,6 +1927,7 @@ internal static class BlitzBlockInsightsUi
             "  const ensureInsightsTab = () => {\n" +
             "    if (state.adOnly) {\n" +
             "      if (insUi.active) setInsightsActive(false, null);\n" +
+            "      insCloseSeasonCard();\n" +
             "      const ex = document.getElementById('bb-ins-tab-li'); if (ex) ex.remove();\n" +
             "      const p = document.getElementById('bb-ins-panel'); if (p) p.remove();\n" +
             "      return;\n" +
@@ -1211,9 +1937,9 @@ internal static class BlitzBlockInsightsUi
             "      insUi.lastPath = location.pathname;\n" +
             "      if (insUi.active) setInsightsActive(false, null);\n" +
             "      insUi.queue = 'ALL'; insUi.side = 'ALL'; insUi.role = 'ALL'; insUi.champ = 'ALL';\n" +
-            "      insUi.expandedChamp = ''; insUi.selectedFormIdx = 0;\n" +
+            "      insUi.expandedChamp = ''; insUi.selectedFormIdx = 0; insUi.selectedPatch = '';\n" +
             "    }\n" +
-            "    if (!prof) { const ex = document.getElementById('bb-ins-tab-li'); if (ex) ex.remove(); const p = document.getElementById('bb-ins-panel'); if (p) p.remove(); return; }\n" +
+            "    if (!prof) { insCloseSeasonCard(); const ex = document.getElementById('bb-ins-tab-li'); if (ex) ex.remove(); const p = document.getElementById('bb-ins-panel'); if (p) p.remove(); return; }\n" +
             "    const nav = document.querySelector('nav.page-tabs');\n" +
             "    const ul = nav && nav.querySelector('ul');\n" +
             "    if (!ul) return;\n" +

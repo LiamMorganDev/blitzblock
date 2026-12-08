@@ -237,10 +237,10 @@ Soft, small radii scaled to element size: 5-6px for split buttons and the versio
 - Pill filters (Encounters): `shade7`, hairline, shade1 text; active = lilac 0.16 fill + lilac border.
 
 ### Theme card
-- Mini preview bar (bg, two dots, accent pill) + name + sub; 9px radius; hover lifts 1px; selected = inset lilac ring + check.
+- Mini preview bar (bg, two dots, accent pill) + name + sub; 9px radius; hover lifts 1px; selected = inset lilac ring + check. Theme Picker (`356px`) also houses the Dynamic Region Auto-Theme card and Accent Studio (Hue + Saturation sliders, live pill, Reset).
 
-### Floating HUD / health pill
-- Bottom-left 235px HUD and top-right health pill on `shade6`, tabular numbers, ally sky vs enemy rose.
+### Floating HUD / overlays / health pill
+- Bottom-left floating overlays (`248px` Live Mini-HUD with 1×2 objective timers, `286px` Post-Game Auto-Debrief card, `340px` Champ Select Matchup Scout Matrix) and top-right health pill on `shade6`, hairline `shade5` borders, tabular numbers, ally sky vs enemy rose.
 
 ## Do's and Don'ts
 

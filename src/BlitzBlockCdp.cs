@@ -139,19 +139,7 @@ internal sealed class BlitzBlockCdp : IDisposable
     {
         lock (stateLock)
         {
-            return new BlitzBlockSettings
-            {
-                Theme = settings.Theme,
-                Paused = settings.Paused,
-                Muted = settings.Muted,
-                AdOnly = settings.AdOnly,
-                DefaultSite = settings.DefaultSite,
-                LcuAutoFocus = settings.LcuAutoFocus,
-                LcuMinimizeInGame = settings.LcuMinimizeInGame,
-                LcuAutoAccept = settings.LcuAutoAccept,
-                LiveHudEnabled = settings.LiveHudEnabled,
-                LiveAutoPostGame = settings.LiveAutoPostGame
-            };
+            return settings.Clone();
         }
     }
 
@@ -299,10 +287,14 @@ internal sealed class BlitzBlockCdp : IDisposable
         lock (stateLock) adOnlyNow = settings.AdOnly;
         if (adOnlyNow && (action == "saveEncounters" || action == "loadEncounters" || action == "loadAllEncounters"
             || action == "openEncountersFile" || action == "saveInsights" || action == "loadInsights"
-            || action == "openInsightsFile" || action == "openExternalUrl" || action == "openCustomCss"
-            || action == "reloadCustomCss" || action == "setMuted" || action == "setTheme"
+            || action == "loadAllInsights" || action == "openInsightsFile" || action == "openExternalUrl"
+            || action == "openCustomCss" || action == "reloadCustomCss" || action == "setMuted" || action == "setTheme"
             || action == "setDefaultSite" || action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
-            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame")) return;
+            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame"
+            || action == "setLcuAutoMuteInGame" || action == "setLcuAutoHover" || action == "setLcuHoverChamps"
+            || action == "setLcuAutoRequeue" || action == "cancelAutoRequeue" || action == "setCustomAccent"
+            || action == "setAutoRegionTheme" || action == "setRegionThemeWinsAccent"
+            || action == "getChampRoster" || action == "saveSeasonCardPng")) return;
 
         if (action == "setTheme")
         {
@@ -375,7 +367,9 @@ internal sealed class BlitzBlockCdp : IDisposable
             BroadcastState(true);
         }
         else if (action == "setLcuAutoFocus" || action == "setLcuMinimizeInGame"
-            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame")
+            || action == "setLcuAutoAccept" || action == "setLiveHudEnabled" || action == "setLiveAutoPostGame"
+            || action == "setLcuAutoMuteInGame" || action == "setLcuAutoHover" || action == "setLcuAutoRequeue"
+            || action == "setAutoRegionTheme" || action == "setRegionThemeWinsAccent")
         {
             bool flag = String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
             lock (stateLock)
@@ -385,9 +379,84 @@ internal sealed class BlitzBlockCdp : IDisposable
                 else if (action == "setLcuAutoAccept") settings.LcuAutoAccept = flag;
                 else if (action == "setLiveHudEnabled") settings.LiveHudEnabled = flag;
                 else if (action == "setLiveAutoPostGame") settings.LiveAutoPostGame = flag;
+                else if (action == "setLcuAutoMuteInGame") settings.LcuAutoMuteInGame = flag;
+                else if (action == "setLcuAutoHover") settings.LcuAutoHover = flag;
+                else if (action == "setLcuAutoRequeue") settings.LcuAutoRequeue = flag;
+                else if (action == "setAutoRegionTheme") settings.AutoRegionTheme = flag;
+                else if (action == "setRegionThemeWinsAccent") settings.RegionThemeWinsAccent = flag;
                 settings.Save(root);
             }
             BroadcastState(true);
+        }
+        else if (action == "setLcuHoverChamps")
+        {
+            try
+            {
+                var rawMap = NewSerializer().DeserializeObject(value) as Dictionary<string, object>;
+                if (rawMap != null)
+                {
+                    var strMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var kv in rawMap)
+                        strMap[kv.Key] = kv.Value == null ? "" : Convert.ToString(kv.Value);
+                    var normalized = BlitzBlockSettings.NormalizeHoverChamps(strMap);
+                    lock (stateLock)
+                    {
+                        settings.LcuHoverChamps = normalized;
+                        settings.Save(root);
+                    }
+                    BroadcastState(true);
+                }
+            }
+            catch (Exception error) { WriteTrace("setLcuHoverChamps failed: " + error.Message); }
+        }
+        else if (action == "cancelAutoRequeue")
+        {
+            if (league != null) league.CancelAutoRequeue();
+            BroadcastState(false);
+        }
+        else if (action == "setCustomAccent")
+        {
+            try
+            {
+                string trimmed = value.Trim();
+                int newHue = -2;
+                int newSat = -2;
+                if (String.Equals(trimmed, "reset", StringComparison.OrdinalIgnoreCase) || trimmed == "-1")
+                {
+                    newHue = -1;
+                    newSat = 100;
+                }
+                else if (trimmed.StartsWith("{"))
+                {
+                    var obj = NewSerializer().DeserializeObject(trimmed) as Dictionary<string, object>;
+                    if (obj != null)
+                    {
+                        object hv, sv;
+                        if (obj.TryGetValue("hue", out hv) && hv != null)
+                            newHue = BlitzBlockSettings.NormalizeHue(Convert.ToInt32(hv));
+                        if (obj.TryGetValue("sat", out sv) && sv != null)
+                            newSat = BlitzBlockSettings.NormalizeSat(Convert.ToInt32(sv));
+                    }
+                }
+                else
+                {
+                    int parsedHue;
+                    if (Int32.TryParse(trimmed, out parsedHue))
+                        newHue = BlitzBlockSettings.NormalizeHue(parsedHue);
+                }
+
+                if (newHue != -2 || newSat != -2)
+                {
+                    lock (stateLock)
+                    {
+                        if (newHue != -2) settings.CustomAccentHue = newHue;
+                        if (newSat != -2) settings.CustomAccentSat = newSat;
+                        settings.Save(root);
+                    }
+                    BroadcastState(true);
+                }
+            }
+            catch (Exception error) { WriteTrace("setCustomAccent failed: " + error.Message); }
         }
         else if (action == "checkUpdate")
         {
@@ -491,6 +560,37 @@ internal sealed class BlitzBlockCdp : IDisposable
             string payloadJson = BlitzBlockHistory.LoadProfileJson(root, value, BlitzBlockHistory.InsightsFileName);
             BroadcastEval("window.__blitzBlockInsights && window.__blitzBlockInsights(" + payloadJson + ");");
         }
+        else if (action == "loadAllInsights")
+        {
+            string payloadJson = BlitzBlockHistory.LoadAllJson(root, BlitzBlockHistory.InsightsFileName);
+            BroadcastEval("window.__blitzBlockAllInsights && window.__blitzBlockAllInsights(" + payloadJson + ");");
+        }
+        else if (action == "getChampRoster")
+        {
+            string rosterJson = league == null ? "[]" : league.GetChampRosterJson();
+            BroadcastEval("window.__blitzBlockChampRoster && window.__blitzBlockChampRoster(" + rosterJson + ");");
+        }
+        else if (action == "saveSeasonCardPng")
+        {
+            string savedPath = "";
+            bool ok = false;
+            try
+            {
+                string pics = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+                if (String.IsNullOrEmpty(pics))
+                    pics = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Pictures");
+                string targetDir = Path.Combine(pics, "BlitzBlock");
+                ok = SaveSeasonCardPngBytes(value, targetDir, out savedPath);
+            }
+            catch (Exception error)
+            {
+                WriteTrace("saveSeasonCardPng failed: " + error.Message);
+            }
+            var resp = new Dictionary<string, object>();
+            resp["ok"] = ok;
+            resp["path"] = ok ? savedPath : "";
+            BroadcastEval("window.__blitzBlockPngSaved && window.__blitzBlockPngSaved(" + NewSerializer().Serialize(resp) + ");");
+        }
         else if (action == "saveInsights")
         {
             try
@@ -517,6 +617,50 @@ internal sealed class BlitzBlockCdp : IDisposable
             }
             catch (Exception error) { WriteTrace("openInsightsFile failed: " + error.Message); }
         }
+    }
+
+    internal static bool SaveSeasonCardPngBytes(string dataUrl, string targetDir, out string savedPath)
+    {
+        savedPath = "";
+        if (String.IsNullOrWhiteSpace(dataUrl) || String.IsNullOrWhiteSpace(targetDir)) return false;
+        const int maxPngBytes = 4 * 1024 * 1024;
+        const int maxB64Chars = 6 * 1024 * 1024;
+        string trimmed = dataUrl.Trim();
+        if (trimmed.Length > maxB64Chars) return false;
+
+        const string pngPrefix = "data:image/png;base64,";
+        string b64;
+        if (trimmed.StartsWith(pngPrefix, StringComparison.OrdinalIgnoreCase))
+            b64 = trimmed.Substring(pngPrefix.Length);
+        else if (trimmed.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            return false;
+        else
+            b64 = trimmed;
+
+        if (String.IsNullOrWhiteSpace(b64)) return false;
+
+        byte[] bytes;
+        try { bytes = Convert.FromBase64String(b64); }
+        catch (FormatException) { return false; }
+
+        if (bytes.Length < 8 || bytes.Length > maxPngBytes) return false;
+        if (bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47
+            || bytes[4] != 0x0D || bytes[5] != 0x0A || bytes[6] != 0x1A || bytes[7] != 0x0A)
+            return false;
+
+        Directory.CreateDirectory(targetDir);
+        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string fileName = "blitzblock-season-card-" + stamp + ".png";
+        string fullPath = Path.Combine(targetDir, fileName);
+        int suffix = 1;
+        while (File.Exists(fullPath) && suffix < 100)
+        {
+            fullPath = Path.Combine(targetDir, "blitzblock-season-card-" + stamp + "-" + suffix + ".png");
+            suffix++;
+        }
+        File.WriteAllBytes(fullPath, bytes);
+        savedPath = fullPath;
+        return true;
     }
 
     private void BroadcastEval(string expression)

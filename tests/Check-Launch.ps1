@@ -225,4 +225,215 @@ if (-not $allowUrl.Invoke($null, [object[]]@('https://www.op.gg/summoners/euw/Fa
 if ($allowUrl.Invoke($null, [object[]]@('https://evil.example/phish'))) { throw 'Disallowed external host was accepted.' }
 if ($allowUrl.Invoke($null, [object[]]@('http://op.gg/x'))) { throw 'Non-HTTPS external URL was accepted.' }
 
+# New settings round-trip (Parse/ToJson), Clone deep-copy, and normalization clamping.
+$parseSettings = $settingsType.GetMethod('Parse', $flags)
+$toJsonSettings = $settingsType.GetMethod('ToJson', $inst)
+$cloneSettings = $settingsType.GetMethod('Clone', $inst)
+$normHue = $settingsType.GetMethod('NormalizeHue', $flags)
+$normSat = $settingsType.GetMethod('NormalizeSat', $flags)
+
+if ($normHue.Invoke($null, [object[]]@(-42)) -ne -1) { throw 'NormalizeHue did not clamp negative hue to -1.' }
+if ($normHue.Invoke($null, [object[]]@(0)) -ne 0) { throw 'NormalizeHue rejected 0.' }
+if ($normHue.Invoke($null, [object[]]@(359)) -ne 359) { throw 'NormalizeHue rejected 359.' }
+if ($normHue.Invoke($null, [object[]]@(500)) -ne 359) { throw 'NormalizeHue did not clamp >359 to 359.' }
+if ($normSat.Invoke($null, [object[]]@(10)) -ne 25) { throw 'NormalizeSat did not clamp <25 to 25.' }
+if ($normSat.Invoke($null, [object[]]@(140)) -ne 100) { throw 'NormalizeSat did not clamp >100 to 100.' }
+
+$defaultsNew = $parseSettings.Invoke($null, [object[]]@('{}'))
+if ($settingsType.GetProperty('LcuAutoMuteInGame', $inst).GetValue($defaultsNew)) { throw 'LcuAutoMuteInGame should default to false.' }
+if ($settingsType.GetProperty('LcuAutoHover', $inst).GetValue($defaultsNew)) { throw 'LcuAutoHover should default to false.' }
+if ($settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($defaultsNew)) { throw 'LcuAutoRequeue should default to false.' }
+if ($settingsType.GetProperty('CustomAccentHue', $inst).GetValue($defaultsNew) -ne -1) { throw 'CustomAccentHue should default to -1.' }
+if ($settingsType.GetProperty('CustomAccentSat', $inst).GetValue($defaultsNew) -ne 100) { throw 'CustomAccentSat should default to 100.' }
+if ($settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($defaultsNew)) { throw 'AutoRegionTheme should default to false.' }
+if (-not $settingsType.GetProperty('RegionThemeWinsAccent', $inst).GetValue($defaultsNew)) { throw 'RegionThemeWinsAccent should default to true.' }
+if ($settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($defaultsNew).Count -ne 0) { throw 'LcuHoverChamps should default to empty.' }
+
+$longName = 'A' * 60
+$rawNewJson = '{"lcuAutoMuteInGame":true,"lcuAutoHover":true,"lcuAutoRequeue":true,"customAccentHue":420,"customAccentSat":10,"autoRegionTheme":true,"regionThemeWinsAccent":false,"lcuHoverChamps":{"top":"Garen","jungle":"Lee Sin","middle":"Ahri<script>","bottom":"Kai''Sa","utility":"' + $longName + '","invalid":"Teemo"}}'
+$parsedNew = $parseSettings.Invoke($null, [object[]]@([string]$rawNewJson))
+$roundTripJson = [string]$toJsonSettings.Invoke($parsedNew, @())
+$reParsed = $parseSettings.Invoke($null, [object[]]@([string]$roundTripJson))
+
+if (-not $settingsType.GetProperty('LcuAutoMuteInGame', $inst).GetValue($reParsed)) { throw 'LcuAutoMuteInGame did not round-trip.' }
+if (-not $settingsType.GetProperty('LcuAutoHover', $inst).GetValue($reParsed)) { throw 'LcuAutoHover did not round-trip.' }
+if (-not $settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($reParsed)) { throw 'LcuAutoRequeue did not round-trip.' }
+if ($settingsType.GetProperty('CustomAccentHue', $inst).GetValue($reParsed) -ne 359) { throw 'CustomAccentHue did not clamp and round-trip.' }
+if ($settingsType.GetProperty('CustomAccentSat', $inst).GetValue($reParsed) -ne 25) { throw 'CustomAccentSat did not clamp and round-trip.' }
+if (-not $settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($reParsed)) { throw 'AutoRegionTheme did not round-trip.' }
+if ($settingsType.GetProperty('RegionThemeWinsAccent', $inst).GetValue($reParsed)) { throw 'RegionThemeWinsAccent=false did not round-trip.' }
+$hoverMap = $settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($reParsed)
+if ($hoverMap['TOP'] -ne 'Garen' -or $hoverMap['JGL'] -ne 'Lee Sin' -or $hoverMap['ADC'] -ne "Kai'Sa" -or $hoverMap['MID'] -ne 'Ahriscript' -or $hoverMap['SUP'].Length -ne 40 -or $hoverMap.ContainsKey('invalid') -or $hoverMap.Count -ne 5) {
+    throw 'LcuHoverChamps normalization/round-trip failed.'
+}
+$cloned = $cloneSettings.Invoke($reParsed, @())
+$settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($cloned)['TOP'] = 'Darius'
+if ($hoverMap['TOP'] -ne 'Garen') { throw 'BlitzBlockSettings.Clone did not deep-copy LcuHoverChamps.' }
+
+# Live objective timers: pre-spawn, Dragon respawn, Elder transition, Grubs -> Herald -> Baron exclusivity.
+$computeObj = $leagueType.GetMethod('ComputeLiveObjectives', $flags)
+function New-ObjEvent([string]$Name, [double]$Time, [string]$Killer = '', [string]$DragonType = '') {
+    $d = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+    $d['EventName'] = $Name
+    $d['EventTime'] = $Time
+    if ($Killer) { $d['KillerName'] = $Killer }
+    if ($DragonType) { $d['DragonType'] = $DragonType }
+    $d.PSObject.BaseObject
+}
+$teams = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
+$teams['Ally1'] = 'ORDER'
+$teams['Enemy1'] = 'CHAOS'
+
+# ARAM returns N/A
+$aramObj = $computeObj.Invoke($null, [object[]]@([double]400, 'ARAM', [object[]]@(), $teams.PSObject.BaseObject))
+if ($aramObj['liveDragonIn'] -ne -1 -or $aramObj['livePitIn'] -ne -1 -or $aramObj['livePitName'] -ne '') {
+    throw 'Non-CLASSIC game mode should return N/A objectives.'
+}
+
+# Pre-spawn at 120s: Dragon in 180s, Grubs in 240s
+$preObj = $computeObj.Invoke($null, [object[]]@([double]120, 'CLASSIC', [object[]]@(), $teams.PSObject.BaseObject))
+if ($preObj['liveDragonLabel'] -ne 'Dragon' -or $preObj['liveDragonIn'] -ne 180 -or $preObj['livePitName'] -ne 'Grubs' -or $preObj['livePitIn'] -ne 240) {
+    throw 'Pre-spawn objective timers mismatch.'
+}
+
+# Dragon respawn (+300s) + Grubs cluster respawn (+240s when < 885s)
+$ev1 = [object[]]@(
+    (New-ObjEvent 'DragonKill' 320 'Ally1' 'Fire'),
+    (New-ObjEvent 'HordeKill' 380 'Ally1'),
+    (New-ObjEvent 'HordeKill' 385 'Ally1'),
+    (New-ObjEvent 'HordeKill' 390 'Ally1')
+)
+$midObj = $computeObj.Invoke($null, [object[]]@([double]410, 'CLASSIC', $ev1, $teams.PSObject.BaseObject))
+if ($midObj['liveDragonLabel'] -ne 'Dragon' -or $midObj['liveDragonIn'] -ne 210 -or $midObj['liveDragonCount'] -ne 1) {
+    throw 'Dragon respawn timer mismatch.'
+}
+if ($midObj['livePitName'] -ne 'Grubs' -or $midObj['livePitIn'] -ne 220) {
+    throw 'Grubs cluster respawn timer mismatch.'
+}
+
+# Grubs -> Herald transition when respawn >= 885s
+$ev2 = [object[]]@((New-ObjEvent 'HordeKill' 650 'Ally1'))
+$heraldPrep = $computeObj.Invoke($null, [object[]]@([double]700, 'CLASSIC', $ev2, $teams.PSObject.BaseObject))
+if ($heraldPrep['livePitName'] -ne 'Herald' -or $heraldPrep['livePitIn'] -ne 200) {
+    throw 'Grubs did not transition to Herald when respawn >= 885s.'
+}
+
+# Herald up at 900s, then transitions directly to Baron after HeraldKill
+$heraldUp = $computeObj.Invoke($null, [object[]]@([double]900, 'CLASSIC', [object[]]@(), $teams.PSObject.BaseObject))
+if ($heraldUp['livePitName'] -ne 'Herald' -or $heraldUp['livePitIn'] -ne 0) {
+    throw 'Herald should be up at 900s.'
+}
+$evHerald = [object[]]@((New-ObjEvent 'HeraldKill' 940 'Ally1'))
+$postHerald = $computeObj.Invoke($null, [object[]]@([double]950, 'CLASSIC', $evHerald, $teams.PSObject.BaseObject))
+if ($postHerald['livePitName'] -ne 'Baron' -or $postHerald['livePitIn'] -ne 250) {
+    throw 'HeraldKill did not transition Pit directly to Baron.'
+}
+
+# 3 vs 2 dragons stays Dragon (+300s); 4th dragon by one team transitions to Elder (+360s); Baron respawn (+360s)
+$evSplit = [object[]]@(
+    (New-ObjEvent 'DragonKill' 320 'Ally1' 'Fire'),
+    (New-ObjEvent 'DragonKill' 640 'Enemy1' 'Ocean'),
+    (New-ObjEvent 'DragonKill' 960 'Ally1' 'Air'),
+    (New-ObjEvent 'DragonKill' 1280 'Enemy1' 'Earth'),
+    (New-ObjEvent 'DragonKill' 1600 'Ally1' 'Earth')
+)
+$splitObj = $computeObj.Invoke($null, [object[]]@([double]1650, 'CLASSIC', $evSplit, $teams.PSObject.BaseObject))
+if ($splitObj['liveDragonLabel'] -ne 'Dragon' -or $splitObj['liveDragonIn'] -ne 250 -or $splitObj['liveDragonCount'] -ne 5) {
+    throw '3v2 dragon split should stay regular Dragon (+300s).'
+}
+
+$evElderBaron = [object[]]@(
+    (New-ObjEvent 'DragonKill' 320 'Ally1' 'Fire'),
+    (New-ObjEvent 'DragonKill' 640 'Ally1' 'Ocean'),
+    (New-ObjEvent 'DragonKill' 960 'Ally1' 'Air'),
+    (New-ObjEvent 'DragonKill' 1500 'Ally1' 'Air'),
+    (New-ObjEvent 'BaronKill' 1250 'Ally1')
+)
+$elderObj = $computeObj.Invoke($null, [object[]]@([double]1520, 'CLASSIC', $evElderBaron, $teams.PSObject.BaseObject))
+if ($elderObj['liveDragonLabel'] -ne 'Elder' -or $elderObj['liveDragonIn'] -ne 340 -or $elderObj['liveDragonCount'] -ne 4) {
+    throw '4th dragon for one team did not transition to Elder (+360s).'
+}
+if ($elderObj['livePitName'] -ne 'Baron' -or $elderObj['livePitIn'] -ne 90) {
+    throw 'Baron respawn (+360s) timer mismatch.'
+}
+
+# Dynamic Runeterra region theme resolver across all 8 themes + aliases + unknown.
+$resolveTheme = $leagueType.GetMethod('ResolveChampionRegionTheme', $flags)
+$resolveLabel = $leagueType.GetMethod('ResolveChampionRegionLabel', $flags)
+$regionCases = [ordered]@{
+    'Ahri' = 'dracula'
+    'Lee Sin' = 'dracula'
+    'MonkeyKing' = 'dracula'
+    'Thresh' = 'emerald'
+    "Kai'Sa" = 'oled'
+    'Jinx' = 'hextech'
+    'Ashe' = 'nord'
+    'Darius' = 'crimson'
+    'Azir' = 'amber'
+    'Leona' = 'amber'
+    'Garen' = 'mocha'
+    'Miss Fortune' = 'mocha'
+    'UnknownChampXYZ' = ''
+    '' = ''
+}
+foreach ($rc in $regionCases.GetEnumerator()) {
+    $got = $resolveTheme.Invoke($null, [object[]]@([string]$rc.Key))
+    if ($got -ne $rc.Value) { throw "ResolveChampionRegionTheme('$($rc.Key)') returned '$got', expected '$($rc.Value)'." }
+}
+if ($resolveLabel.Invoke($null, [object[]]@('Jinx')) -ne 'Piltover & Zaun') { throw 'ResolveChampionRegionLabel failed for Jinx.' }
+if ($resolveLabel.Invoke($null, [object[]]@('UnknownChampXYZ')) -ne '') { throw 'ResolveChampionRegionLabel should return empty for unknown.' }
+
+# Season card PNG validation: accepts valid PNG header, rejects non-PNG bytes, bad schemes, and >4MB payloads.
+$savePng = $cdpType.GetMethod('SaveSeasonCardPngBytes', $flags)
+$pngRoot = Join-Path ([IO.Path]::GetTempPath()) ('bb-png-test-' + [Guid]::NewGuid().ToString('N'))
+try {
+    $validPngB64 = 'data:image/png;base64,' + [Convert]::ToBase64String([byte[]]@(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0x00,0x00,0x00,0x0D))
+    $pngArgs = [object[]]@([string]$validPngB64, [string]$pngRoot, [string]'')
+    if (-not $savePng.Invoke($null, $pngArgs) -or -not (Test-Path -LiteralPath $pngArgs[2])) {
+        throw 'SaveSeasonCardPngBytes rejected a valid PNG payload.'
+    }
+    $badMagic = 'data:image/png;base64,' + [Convert]::ToBase64String([byte[]]@(0xFF,0xD8,0xFF,0xE0,0x00,0x10,0x4A,0x46))
+    $badArgs1 = [object[]]@([string]$badMagic, [string]$pngRoot, [string]'')
+    if ($savePng.Invoke($null, $badArgs1)) { throw 'SaveSeasonCardPngBytes accepted non-PNG bytes.' }
+    $badScheme = 'data:image/jpeg;base64,' + [Convert]::ToBase64String([byte[]]@(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A))
+    $badArgs2 = [object[]]@([string]$badScheme, [string]$pngRoot, [string]'')
+    if ($savePng.Invoke($null, $badArgs2)) { throw 'SaveSeasonCardPngBytes accepted non-PNG data scheme.' }
+    $overBytes = New-Object byte[] (4 * 1024 * 1024 + 1)
+    ([byte[]]@(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A)).CopyTo($overBytes, 0)
+    $overB64 = 'data:image/png;base64,' + [Convert]::ToBase64String($overBytes)
+    $badArgs3 = [object[]]@([string]$overB64, [string]$pngRoot, [string]'')
+    if ($savePng.Invoke($null, $badArgs3)) { throw 'SaveSeasonCardPngBytes accepted >4MB decoded PNG payload.' }
+} finally {
+    if (Test-Path -LiteralPath $pngRoot) { Remove-Item -LiteralPath $pngRoot -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+# BuildStateJson precedence: autoRegionTheme + regionThemeWinsAccent (true vs false) + customAccentHue + adOnly.
+$stateMethod2 = $uiType.GetMethods($flags) | Where-Object { $_.Name -eq 'BuildStateJson' -and $_.GetParameters().Count -eq 8 }
+$leagueRegion = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+$leagueRegion['activeRegionTheme'] = 'hextech'
+
+$cfgPrec = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":true,"adOnly":false}'))
+$stWin = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgPrec, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
+if ($stWin.effectiveTheme -ne 'hextech' -or -not $stWin.themeCss -or $stWin.accentCss -ne '') {
+    throw 'BuildStateJson should let region theme win accent when autoRegionTheme=true and regionThemeWinsAccent=true.'
+}
+
+$cfgPin = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":false,"adOnly":false}'))
+$stPin = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgPin, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
+if ($stPin.effectiveTheme -ne 'hextech' -or -not $stPin.themeCss -or $stPin.accentCss -notlike '*210deg 80%*') {
+    throw 'BuildStateJson should keep custom accent pinned when regionThemeWinsAccent=false.'
+}
+
+$cfgOff = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":false,"regionThemeWinsAccent":true,"adOnly":false}'))
+$stOff = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgOff, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
+if ($stOff.effectiveTheme -ne 'blitzblock' -or $stOff.accentCss -notlike '*210deg 80%*') {
+    throw 'BuildStateJson should use base theme + custom accent when autoRegionTheme=false.'
+}
+
+$cfgAd = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","customAccentHue":210,"customAccentSat":80,"autoRegionTheme":true,"regionThemeWinsAccent":false,"adOnly":true}'))
+$stAd = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgAd, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
+if ($stAd.effectiveTheme -ne 'blitzblock' -or $stAd.themeCss -ne '' -or $stAd.accentCss -ne '') {
+    throw 'BuildStateJson should suppress region theme and custom accent when adOnly=true.'
+}
+
 'Launch cleanup checks passed.'

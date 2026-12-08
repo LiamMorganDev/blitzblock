@@ -23,6 +23,15 @@ internal sealed class BlitzBlockSettings
         "opgg", "ugg", "lolalytics", "deeplol"
     };
 
+    private static readonly Dictionary<string, string> RoleAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "TOP", "TOP" },
+        { "JGL", "JGL" }, { "JG", "JGL" }, { "JUNGLE", "JGL" },
+        { "MID", "MID" }, { "MIDDLE", "MID" },
+        { "ADC", "ADC" }, { "BOT", "ADC" }, { "BOTTOM", "ADC" },
+        { "SUP", "SUP" }, { "SUPP", "SUP" }, { "SUPPORT", "SUP" }, { "UTILITY", "SUP" }
+    };
+
     internal string Theme { get; set; }
     internal bool Paused { get; set; }
     internal bool Muted { get; set; }
@@ -33,6 +42,14 @@ internal sealed class BlitzBlockSettings
     internal bool LcuAutoAccept { get; set; }
     internal bool LiveHudEnabled { get; set; }
     internal bool LiveAutoPostGame { get; set; }
+    internal bool LcuAutoMuteInGame { get; set; }
+    internal bool LcuAutoHover { get; set; }
+    internal Dictionary<string, string> LcuHoverChamps { get; set; }
+    internal bool LcuAutoRequeue { get; set; }
+    internal int CustomAccentHue { get; set; }
+    internal int CustomAccentSat { get; set; }
+    internal bool AutoRegionTheme { get; set; }
+    internal bool RegionThemeWinsAccent { get; set; }
 
     internal BlitzBlockSettings()
     {
@@ -46,6 +63,14 @@ internal sealed class BlitzBlockSettings
         LcuAutoAccept = false;
         LiveHudEnabled = true;
         LiveAutoPostGame = true;
+        LcuAutoMuteInGame = false;
+        LcuAutoHover = false;
+        LcuHoverChamps = new Dictionary<string, string>(StringComparer.Ordinal);
+        LcuAutoRequeue = false;
+        CustomAccentHue = -1;
+        CustomAccentSat = 100;
+        AutoRegionTheme = false;
+        RegionThemeWinsAccent = true;
     }
 
     internal static string NormalizeTheme(string theme)
@@ -60,6 +85,81 @@ internal sealed class BlitzBlockSettings
         if (String.IsNullOrWhiteSpace(site)) return DefaultExternalSite;
         string trimmed = site.Trim().ToLowerInvariant();
         return ValidSites.Contains(trimmed) ? trimmed : DefaultExternalSite;
+    }
+
+    internal static int NormalizeHue(int hue)
+    {
+        if (hue < 0) return -1;
+        if (hue > 359) return 359;
+        return hue;
+    }
+
+    internal static int NormalizeSat(int sat)
+    {
+        if (sat < 25) return 25;
+        if (sat > 100) return 100;
+        return sat;
+    }
+
+    internal static string NormalizeHoverChampName(string raw)
+    {
+        if (String.IsNullOrWhiteSpace(raw)) return "";
+        var sb = new StringBuilder(Math.Min(raw.Length, 40));
+        for (int i = 0; i < raw.Length; i++)
+        {
+            char c = raw[i];
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                || c == ' ' || c == '\'' || c == '.' || c == '-' || c == '&' || c == '_')
+            {
+                sb.Append(c);
+            }
+        }
+        string clean = sb.ToString().Trim();
+        if (clean.Length > 40) clean = clean.Substring(0, 40).TrimEnd();
+        return clean;
+    }
+
+    internal static Dictionary<string, string> NormalizeHoverChamps(IDictionary<string, string> raw)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (raw == null) return result;
+        foreach (var kv in raw)
+        {
+            if (String.IsNullOrWhiteSpace(kv.Key)) continue;
+            string role;
+            if (!RoleAliases.TryGetValue(kv.Key.Trim(), out role)) continue;
+            string champ = NormalizeHoverChampName(kv.Value);
+            if (!String.IsNullOrEmpty(champ))
+                result[role] = champ;
+            else
+                result.Remove(role);
+        }
+        return result;
+    }
+
+    internal BlitzBlockSettings Clone()
+    {
+        return new BlitzBlockSettings
+        {
+            Theme = NormalizeTheme(Theme),
+            Paused = Paused,
+            Muted = Muted,
+            AdOnly = AdOnly,
+            DefaultSite = NormalizeSite(DefaultSite),
+            LcuAutoFocus = LcuAutoFocus,
+            LcuMinimizeInGame = LcuMinimizeInGame,
+            LcuAutoAccept = LcuAutoAccept,
+            LiveHudEnabled = LiveHudEnabled,
+            LiveAutoPostGame = LiveAutoPostGame,
+            LcuAutoMuteInGame = LcuAutoMuteInGame,
+            LcuAutoHover = LcuAutoHover,
+            LcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
+            LcuAutoRequeue = LcuAutoRequeue,
+            CustomAccentHue = NormalizeHue(CustomAccentHue),
+            CustomAccentSat = NormalizeSat(CustomAccentSat),
+            AutoRegionTheme = AutoRegionTheme,
+            RegionThemeWinsAccent = RegionThemeWinsAccent
+        };
     }
 
     internal static BlitzBlockSettings Load(string root)
@@ -95,7 +195,15 @@ internal sealed class BlitzBlockSettings
             LcuMinimizeInGame = raw.lcuMinimizeInGame.HasValue ? raw.lcuMinimizeInGame.Value : false,
             LcuAutoAccept = raw.lcuAutoAccept.HasValue ? raw.lcuAutoAccept.Value : false,
             LiveHudEnabled = raw.liveHudEnabled.HasValue ? raw.liveHudEnabled.Value : true,
-            LiveAutoPostGame = raw.liveAutoPostGame.HasValue ? raw.liveAutoPostGame.Value : true
+            LiveAutoPostGame = raw.liveAutoPostGame.HasValue ? raw.liveAutoPostGame.Value : true,
+            LcuAutoMuteInGame = raw.lcuAutoMuteInGame.HasValue ? raw.lcuAutoMuteInGame.Value : false,
+            LcuAutoHover = raw.lcuAutoHover.HasValue ? raw.lcuAutoHover.Value : false,
+            LcuHoverChamps = NormalizeHoverChamps(raw.lcuHoverChamps),
+            LcuAutoRequeue = raw.lcuAutoRequeue.HasValue ? raw.lcuAutoRequeue.Value : false,
+            CustomAccentHue = raw.customAccentHue.HasValue ? NormalizeHue(raw.customAccentHue.Value) : -1,
+            CustomAccentSat = raw.customAccentSat.HasValue ? NormalizeSat(raw.customAccentSat.Value) : 100,
+            AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false,
+            RegionThemeWinsAccent = raw.regionThemeWinsAccent.HasValue ? raw.regionThemeWinsAccent.Value : true
         };
     }
 
@@ -112,7 +220,15 @@ internal sealed class BlitzBlockSettings
             lcuMinimizeInGame = LcuMinimizeInGame,
             lcuAutoAccept = LcuAutoAccept,
             liveHudEnabled = LiveHudEnabled,
-            liveAutoPostGame = LiveAutoPostGame
+            liveAutoPostGame = LiveAutoPostGame,
+            lcuAutoMuteInGame = LcuAutoMuteInGame,
+            lcuAutoHover = LcuAutoHover,
+            lcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
+            lcuAutoRequeue = LcuAutoRequeue,
+            customAccentHue = NormalizeHue(CustomAccentHue),
+            customAccentSat = NormalizeSat(CustomAccentSat),
+            autoRegionTheme = AutoRegionTheme,
+            regionThemeWinsAccent = RegionThemeWinsAccent
         };
         return new JavaScriptSerializer().Serialize(payload);
     }
@@ -173,5 +289,13 @@ internal sealed class BlitzBlockSettings
         public bool? lcuAutoAccept { get; set; }
         public bool? liveHudEnabled { get; set; }
         public bool? liveAutoPostGame { get; set; }
+        public bool? lcuAutoMuteInGame { get; set; }
+        public bool? lcuAutoHover { get; set; }
+        public Dictionary<string, string> lcuHoverChamps { get; set; }
+        public bool? lcuAutoRequeue { get; set; }
+        public int? customAccentHue { get; set; }
+        public int? customAccentSat { get; set; }
+        public bool? autoRegionTheme { get; set; }
+        public bool? regionThemeWinsAccent { get; set; }
     }
 }

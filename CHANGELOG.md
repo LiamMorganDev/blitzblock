@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.10.0] - 2026-12-08
+
+### Added
+
+- **Live Mini-HUD objective timers & lane CS diff:** Upgraded the bottom-left live HUD with a compact 1×2 timer band (**Dragon/Elder** + unified Pit slot tracking **Voidgrubs → Rift Herald → Baron**) with `<60s` amber and `Up` green states, plus inline lane opponent CS diff (or personal average CS/min fallback on ARAM/unassigned roles).
+- **LCU QoL options & Auto-Hover sheet:** Added opt-in **Auto-mute Blitz in-game**, one-shot **Auto-hover preferred champ per role** (configured inside a new in-popover sheet dialog ordered top-played first, then searchable A–Z roster), and one-shot **Auto-requeue after game** (with a quick **Cancel requeue** action) to the scrollable BB settings popover.
+- **Post-Game Auto-Debrief card:** Replaced the single-line post-game toast with a compact 3-row debrief comparing the finished match against your top two `insights.json` Win/Loss Levers and showing deduplicated recurring Encounter updates, with 18s auto-fade, pause-on-hover, pin, and optional Cancel Requeue strip.
+- **Champ Select Matchup Scout Matrix:** Added a collapsible bottom-left 2-column scout overlay during Champ Select surfacing your personal record against enemy picks (`Nemesis` / `Free LP` / `Even` / `New` tags) and counter suggestions with a **Direct** vs **Role Pool** scope toggle.
+- **Dynamic Region Auto-Theme & Accent Studio:** Added an **Auto-match champion region** toggle (with live `Auto · <Region>` badge and a **Region wins** vs **Keep accent** priority switch) plus an **Accent Studio** (Hue + Saturation sliders, live pill preview, and Reset) inside the Theme Picker.
+- **Insights Patch Drift & Shareable Season Card:** Added automatic Riot patch (`pv`) capture and backfill, an interactive **Patch Drift** trend curve + top-champion Shift Ribbon in **Habits & Form**, and a 1-click **Season Card** modal exporting a 1200×675 (16:9) Esports Broadcast Banner PNG via pure Canvas 2D (Copy PNG or Download PNG to `Pictures\BlitzBlock`).
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.9.1] - 2026-12-08
 
 ### Added

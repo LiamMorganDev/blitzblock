@@ -6,6 +6,7 @@ $type = $asm.GetType('BlitzBlockHistory')
 $flags = [Reflection.BindingFlags]'NonPublic,Static'
 $merge = $type.GetMethod('MergeMatches', $flags)
 $load = $type.GetMethod('LoadProfileJson', $flags)
+$loadAll = $type.GetMethod('LoadAllJson', $flags)
 $encFile = $type.GetField('FileName', $flags).GetValue($null)
 $insFile = $type.GetField('InsightsFileName', $flags).GetValue($null)
 
@@ -123,6 +124,27 @@ try {
     $emptyLoaded2 = ($load.Invoke($null, [object[]]@([string]$tempRoot, 'EUW1/TestUser#EUW', [string]$insFile)) | ConvertFrom-Json).matches.EUW1_4
     if ($null -eq $emptyLoaded2.opp -or $emptyLoaded2.opp -ne '') {
         throw "Empty-string opp was overwritten: expected '', got '$($emptyLoaded2.opp)'."
+    }
+
+    # LoadAllJson loads all profiles from insights.json without mixing encounters.json
+    $secondInsMatches = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+    $secondInsMatch = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+    $secondInsMatch['t'] = [long]1700000020000
+    $secondInsMatch['side'] = 'R'
+    $secondInsMatches['NA1_9'] = $secondInsMatch.PSObject.BaseObject
+    $secondCount = $merge.Invoke($null, [object[]]@([string]$tempRoot, 'NA1/OtherUser#NA1', $secondInsMatches.PSObject.BaseObject, [string]$insFile))
+    if ($secondCount -ne 1) { throw "Expected 1 match for second insights profile, got $secondCount" }
+
+    $allIns = $loadAll.Invoke($null, [object[]]@([string]$tempRoot, [string]$insFile)) | ConvertFrom-Json
+    if ($null -eq $allIns.profiles.'euw1/testuser#euw'.EUW1_2 -or $null -eq $allIns.profiles.'na1/otheruser#na1'.NA1_9) {
+        throw 'LoadAllJson(root, InsightsFileName) did not return saved insights across profiles.'
+    }
+    if ($null -ne $allIns.profiles.'euw1/testuser#euw'.EUW1_1) {
+        throw 'LoadAllJson(root, InsightsFileName) leaked encounters.json data.'
+    }
+    $allEnc = $loadAll.Invoke($null, [object[]]@([string]$tempRoot, [string]$encFile)) | ConvertFrom-Json
+    if ($null -eq $allEnc.profiles.'euw1/testuser#euw'.EUW1_1 -or $null -ne $allEnc.profiles.'na1/otheruser#na1') {
+        throw 'LoadAllJson(root, FileName) did not return isolated encounters.json data.'
     }
 
     # Corrupt history file is preserved, never overwritten with an empty store

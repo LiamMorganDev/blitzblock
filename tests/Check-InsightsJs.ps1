@@ -60,6 +60,9 @@ const parseProfilePath = (p) => {
   const name = parts.join('-');
   return { rawReg, reg, raw, name, tag, subPath: (m[3] || '').replace(/\/+$/, ''), encKey: (rawReg + '/' + name + '#' + tag).toLowerCase() };
 };
+const calls = { liveHud: 0, hoverList: 0, postGame: 0 };
+const docEl = { _vars: { '--primary-hsl': '266deg 100% 79%' } };
+const bodyEl = { _vars: { '--primary-hsl': '354deg 100% 60%' }, appendChild(c) { if (c && c.id) els[c.id] = c; return c; } };
 const ctx = {
   console, Math, Date, Number, String, Boolean, Array, Object, Set, Map, JSON, RegExp, Error,
   isFinite, isNaN, encodeURIComponent, decodeURIComponent, parseProfilePath,
@@ -67,21 +70,28 @@ const ctx = {
   esc: (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   location: { pathname: '/lol/profile/euw1/TestUser-EUW' },
   window: { innerWidth: 1280, innerHeight: 800, addEventListener() {} },
+  hoverSheetOpen: false,
+  renderLiveHud: () => { calls.liveHud++; },
+  renderHoverList: () => { calls.hoverList++; },
+  renderPostGameDebrief: () => { calls.postGame++; },
+  getComputedStyle: (el) => ({ getPropertyValue: (k) => (el && el._vars && el._vars[k]) || '' }),
   document: {
-    body: { appendChild(c) { if (c && c.id) els[c.id] = c; return c; } },
+    documentElement: docEl,
+    body: bodyEl,
     getElementById: (id) => els[id] || null,
     querySelector: (sel) => (sel === 'nav.page-tabs' ? nav : null),
     querySelectorAll: () => [], createElement: mkEl, addEventListener() {}
   }
 };
 ctx.globalThis = ctx;
-vm.runInNewContext(src + '\n;globalThis.__api = { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml };', ctx);
-const { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml } = ctx.__api;
+vm.runInNewContext(src + '\n;globalThis.__api = { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml, insCssHsl };', ctx);
+const { insExtractRecord, insNeedsBackfill, insAggregate, renderInsightsPanel, insUi, insGetBucket, encGetBucket, ensureEncountersTab, ensureInsightsTab, bbTabHtml, insCssHsl } = ctx.__api;
 
-// (a) insExtractRecord: SR & ARAM
-const mkRaw = (qId, mode, pos, oppChamp, firstDrag) => ({
+// (a) insExtractRecord: SR & ARAM + Patch Version (pv)
+const mkRaw = (qId, mode, pos, oppChamp, firstDrag, ver) => ({
   info: {
     queueId: qId, gameMode: mode, gameCreation: 1700000000000, gameDuration: 1800,
+    gameVersion: ver !== undefined ? ver : '15.10.678.1234',
     teams: [{ teamId: 100, objectives: { dragon: { first: firstDrag, kills: firstDrag ? 2 : 0 } } }],
     participants: [
       { riotIdGameName: 'TestUser', riotIdTagline: 'EUW', teamId: 100, teamPosition: pos, championName: 'Ahri', win: true,
@@ -91,18 +101,19 @@ const mkRaw = (qId, mode, pos, oppChamp, firstDrag) => ({
     ]
   }
 });
-const sr = insExtractRecord('EUW1_SR', mkRaw(420, 'CLASSIC', 'MIDDLE', 'Orianna', true), 'TestUser', 'EUW');
-assert.strictEqual(sr.cs, 8); assert.strictEqual(sr.gpm, 450); assert.strictEqual(sr.opp, 'Orianna'); assert.strictEqual(sr.fd, true);
-const aram = insExtractRecord('EUW1_AR', mkRaw(450, 'ARAM', '', 'Lux', false), 'TestUser', 'EUW');
-assert.strictEqual(aram.opp, ''); assert.strictEqual(aram.fd, false);
+const sr = insExtractRecord('EUW1_SR', mkRaw(420, 'CLASSIC', 'MIDDLE', 'Orianna', true, '15.10.678.1234'), 'TestUser', 'EUW');
+assert.strictEqual(sr.cs, 8); assert.strictEqual(sr.gpm, 450); assert.strictEqual(sr.opp, 'Orianna'); assert.strictEqual(sr.fd, true); assert.strictEqual(sr.pv, '15.10');
+const aram = insExtractRecord('EUW1_AR', mkRaw(450, 'ARAM', '', 'Lux', false, ''), 'TestUser', 'EUW');
+assert.strictEqual(aram.opp, ''); assert.strictEqual(aram.fd, false); assert.strictEqual(aram.pv, '');
 assert.strictEqual(typeof aram.cs, 'number'); assert.strictEqual(typeof aram.gpm, 'number');
 
 // (b) insNeedsBackfill
 assert.strictEqual(insNeedsBackfill({ rm: true }), false);
-assert.strictEqual(insNeedsBackfill({ rm: false, cs: 4.5, gpm: 480, opp: '', fd: false }), false);
-for (const k of ['cs', 'gpm', 'opp', 'fd']) {
-  const mNull = { rm: false, cs: 7, gpm: 400, opp: 'Zed', fd: true, [k]: null };
-  const mMiss = { rm: false, cs: 7, gpm: 400, opp: 'Zed', fd: true }; delete mMiss[k];
+assert.strictEqual(insNeedsBackfill({ rm: false, cs: 4.5, gpm: 480, opp: '', fd: false, pv: '' }), false);
+assert.strictEqual(insNeedsBackfill({ rm: false, cs: 4.5, gpm: 480, opp: '', fd: false, pv: '15.10' }), false);
+for (const k of ['cs', 'gpm', 'opp', 'fd', 'pv']) {
+  const mNull = { rm: false, cs: 7, gpm: 400, opp: 'Zed', fd: true, pv: '15.10', [k]: null };
+  const mMiss = { rm: false, cs: 7, gpm: 400, opp: 'Zed', fd: true, pv: '15.10' }; delete mMiss[k];
   assert.strictEqual(insNeedsBackfill(mNull), true, 'null ' + k);
   assert.strictEqual(insNeedsBackfill(mMiss), true, 'missing ' + k);
 }
@@ -224,17 +235,187 @@ ctx.window.__blitzBlockAllEncounters({
 });
 assert.strictEqual(els['bb-enc-tab-count'].style.display, 'inline-flex');
 assert.strictEqual(els['bb-enc-tab-count'].textContent, '2p');
+
+// (g) Patch Drift semantic sorting (15.2 < 15.9 < 15.10), deltaWr, topChamp & D9-D HTML
+const patchMatches = {
+  PM1: mkMatch(1, { pv: '15.10', c: 'Ahri', w: true }),
+  PM2: mkMatch(2, { pv: '15.10', c: 'Ahri', w: true }),
+  PM3: mkMatch(3, { pv: '15.10', c: 'Ahri', w: false }),
+  PM4: mkMatch(4, { pv: '15.2', c: 'Orianna', w: false }),
+  PM5: mkMatch(5, { pv: '15.2', c: 'Orianna', w: false }),
+  PM6: mkMatch(6, { pv: '15.9', c: 'Syndra', w: true }),
+  PM7: mkMatch(7, { pv: '15.9', c: 'Syndra', w: false })
+};
+const aggPatch = insAggregate(patchMatches);
+assert.deepStrictEqual(aggPatch.patches.map(p => p.patch), ['15.2', '15.9', '15.10'], 'patches must sort semantically ascending');
+assert.strictEqual(aggPatch.patches[0].deltaWr, null);
+assert.strictEqual(aggPatch.patches[1].deltaWr, 50);
+assert.strictEqual(aggPatch.patches[2].deltaWr, 16.7);
+assert.strictEqual(aggPatch.patches[0].topChamp, 'Orianna');
+assert.strictEqual(aggPatch.patches[2].topChamp, 'Ahri');
+b.matches = patchMatches;
+insUi.sub = 'habits';
+renderInsightsPanel(prof);
+const habHtml = (els['bb-ins-panel'] && els['bb-ins-panel'].innerHTML) || '';
+assert.ok(habHtml.includes('Patch Drift') && habHtml.includes('bb-pd-svg') && habHtml.includes('bb-pd-ribbon'), 'D9-D curve and Shift Ribbon must render');
+assert.ok(habHtml.includes('bb-ins-season-card-btn') && habHtml.includes('Season Card'), 'Season Card button must render in header');
+
+// (h) Multi-profile __blitzBlockAllInsights & __bbInsightsHelpers (ensureLoaded, CS avg, topChamps, debriefLevers, champSelectScout)
+const insH = ctx.window.__bbInsightsHelpers;
+assert.ok(insH && typeof insH.ensureLoaded === 'function');
+actions.length = 0;
+insH.ensureLoaded();
+insH.ensureLoaded(); // must not double-request
+assert.deepStrictEqual(actions, [['loadAllInsights', '']]);
+
+ctx.window.__blitzBlockAllInsights({
+  profiles: {
+    'euw1/kestrel#euw': {
+      K1: mkMatch(1, { c: 'Ahri', r: 'MID', opp: 'Syndra', w: false, cs: 7.2, gpm: 390, de: 6, kp: 50, vs: 18, tdp: 20, pv: '15.9' }),
+      K2: mkMatch(2, { c: 'Ahri', r: 'MID', opp: 'Syndra', w: false, cs: 7.4, gpm: 400, de: 5, kp: 55, vs: 20, tdp: 22, pv: '15.9' }),
+      K3: mkMatch(3, { c: 'Orianna', r: 'MID', opp: 'Syndra', w: true, cs: 8.6, gpm: 470, de: 2, kp: 72, vs: 28, tdp: 30, pv: '15.10' }),
+      K4: mkMatch(4, { c: 'Orianna', r: 'MID', opp: 'Syndra', w: true, cs: 8.8, gpm: 480, de: 1, kp: 75, vs: 30, tdp: 31, pv: '15.10' }),
+      K5: mkMatch(5, { c: 'Ahri', r: 'MID', opp: 'Lux', w: true, cs: 8.2, gpm: 460, de: 2, kp: 70, vs: 26, tdp: 29, pv: '15.10' }),
+      K6: mkMatch(6, { c: 'Ahri', r: 'MID', opp: 'Lux', w: true, cs: 8.0, gpm: 455, de: 2, kp: 68, vs: 25, tdp: 28, pv: '15.10' }),
+      K7: mkMatch(7, { c: 'Viktor', r: 'MID', opp: 'Zed', w: false, cs: 7.0, gpm: 380, de: 5, kp: 48, vs: 19, tdp: 21, pv: '15.10' })
+    }
+  }
+});
+const csAvgAhri = insH.getPersonalCsAvg('Kestrel #EUW', 'Ahri');
+assert.strictEqual(csAvgAhri.count, 4);
+assert.strictEqual(csAvgAhri.avg, 7.7);
+const topMid = insH.getTopChampsByRole('Kestrel#EUW', 'MIDDLE');
+assert.strictEqual(topMid[0].champ, 'Ahri');
+assert.strictEqual(topMid[0].games, 4);
+assert.strictEqual(topMid[1].champ, 'Orianna');
+assert.strictEqual(topMid[1].wr, 100);
+
+const dl = insH.getDebriefLevers('Kestrel#EUW', { queueId: 420, deaths: 7, csm: 6.1, gpm: 340, kp: 45, vis: 15, dmg: 19 });
+assert.ok(dl && dl.levers.length === 2 && dl.sampleSize === 7, 'getDebriefLevers must return top 2 levers');
+assert.ok(typeof dl.levers[0].deltaText === 'string' && typeof dl.levers[0].good === 'boolean');
+
+const scoutDirect = insH.getChampSelectScout('Kestrel#EUW', 'MID', [
+  { champ: 'Syndra', name: 'Foe1', role: 'MID', locked: true },
+  { champ: 'Lux', name: 'Foe2', role: 'SUP', locked: false },
+  { champ: 'Aurora', name: 'Foe3', role: 'TOP', locked: false }
+], 'direct');
+assert.strictEqual(scoutDirect.myRole, 'MID');
+assert.strictEqual(scoutDirect.rows[0].tag, 'Even'); // 2W-2L = 50%
+assert.strictEqual(scoutDirect.rows[0].counters[0].champ, 'Orianna');
+assert.strictEqual(scoutDirect.rows[0].counters[0].direct, true);
+assert.strictEqual(scoutDirect.rows[1].tag, 'Free LP'); // 2W-0L = 100%
+assert.strictEqual(scoutDirect.rows[2].tag, 'New'); // 0g
+assert.strictEqual(scoutDirect.rows[2].counters[0].direct, false); // role fallback
+
+const scoutRole = insH.getChampSelectScout('Kestrel#EUW', 'MID', [{ champ: 'Syndra', name: 'Foe1', role: 'MID', locked: true }], 'role');
+assert.strictEqual(scoutRole.rows[0].counters[0].direct, false);
+
+// Add 3rd Syndra loss to verify Nemesis tag (<45% WR, >=2g)
+ctx.window.__blitzBlockAllInsights({
+  profiles: { 'euw1/kestrel#euw': { K8: mkMatch(8, { c: 'Ahri', r: 'MID', opp: 'Syndra', w: false }) } }
+});
+const scoutNem = insH.getChampSelectScout('Kestrel#EUW', 'MID', [{ champ: 'Syndra', name: 'Foe1', role: 'MID', locked: true }], 'direct');
+assert.strictEqual(scoutNem.rows[0].tag, 'Nemesis'); // 2W-3L = 40%
+
+// (i) __bbEncountersHelpers: getTopDuo + getMatchUpdates deduplication
+const encH = ctx.window.__bbEncountersHelpers;
+assert.ok(encH && typeof encH.getTopDuo === 'function' && typeof encH.getMatchUpdates === 'function');
+const duo = encH.getTopDuo('euw1/freshuser#euw');
+assert.ok(duo && duo.games === 2 && duo.wr === 100);
+
+ctx.window.__blitzBlockAllEncounters({
+  profiles: {
+    'euw1/dedupuser#euw': {
+      EUW1_1001: mkEncMatch('EUW1_1001', 1700000001000, ['BuddyOne'], false)
+    }
+  }
+});
+// Same gameId already stored -> must NOT double-count (stays 1g -> not recurring)
+const updDup = encH.getMatchUpdates('DedupUser#EUW', {
+  gameId: 1001, win: true,
+  participants: [{ name: 'BuddyOne', tag: 'EUW', champ: 'LeeSin', team: 100, sameTeam: true }]
+});
+assert.strictEqual(updDup.length, 0, 'existing gameId must not double-count');
+
+// New gameId not yet stored -> increments +1 -> totalG = 2 (2W-0L with)
+const updNew = encH.getMatchUpdates('DedupUser#EUW', {
+  gameId: 1002, win: true,
+  participants: [
+    { name: 'DedupUser', tag: 'EUW', champ: 'Ahri', team: 100, sameTeam: true },
+    { name: 'BuddyOne', tag: 'EUW', champ: 'LeeSin', team: 100, sameTeam: true }
+  ]
+});
+assert.strictEqual(updNew.length, 1);
+assert.strictEqual(updNew[0].name, 'BuddyOne');
+assert.strictEqual(updNew[0].withW, 2);
+assert.strictEqual(updNew[0].withL, 0);
+assert.strictEqual(updNew[0].totalG, 2);
+
+// (j) Fallback debrief: skips missing/null/0 fallback levers & never increments W/L
+const fbLevers = insH.getDebriefLevers('Kestrel#EUW', {
+  fallback: true, deaths: 2, csm: 7.5, gpm: null, visionScore: undefined, dmgShare: null, kp: 0
+});
+assert.ok(fbLevers && fbLevers.levers.length === 2, 'fallback debrief should only evaluate valid metrics');
+assert.deepStrictEqual(Array.from(fbLevers.levers, x => x.label).sort(), ['CS / min', 'Deaths'], 'fallback debrief must skip missing/0 levers');
+const fbEmpty = insH.getDebriefLevers('Kestrel#EUW', {
+  fallback: true, deaths: null, csm: null, gpm: null, visionScore: null, dmgShare: null, kp: null
+});
+assert.strictEqual(fbEmpty, null, 'fallback debrief with no valid stats returns null');
+
+// Fallback debrief in getMatchUpdates: must NOT add fake loss or increment 1g -> 2g
+ctx.window.__blitzBlockAllEncounters({
+  profiles: {
+    'euw1/fbuser#euw': {
+      EUW1_2001: mkEncMatch('EUW1_2001', 1700000001000, ['PriorDuo', 'OncePlayer'], false),
+      EUW1_2002: mkEncMatch('EUW1_2002', 1700000002000, ['PriorDuo'], false)
+    }
+  }
+});
+const fbEnc = encH.getMatchUpdates('FbUser#EUW', {
+  fallback: true, gameId: 2003,
+  participants: [
+    { name: 'PriorDuo', tag: 'EUW', champ: 'LeeSin', team: 100, sameTeam: true },
+    { name: 'OncePlayer', tag: 'EUW', champ: 'Lux', team: 100, sameTeam: true }
+  ]
+});
+assert.strictEqual(fbEnc.length, 1, 'fallback debrief must not promote 1g player to recurring');
+assert.strictEqual(fbEnc[0].name, 'PriorDuo');
+assert.strictEqual(fbEnc[0].withW, 2);
+assert.strictEqual(fbEnc[0].withL, 0, 'fallback debrief must not add a fake loss');
+
+// (k) Async bulk load callbacks + insCssHsl prefers body tokens (Default Blitz theme)
+const liveBefore = calls.liveHud, hoverBefore = calls.hoverList, postBefore = calls.postGame;
+ctx.hoverSheetOpen = true;
+ctx.window.__blitzBlockAllInsights({ profiles: {} });
+assert.strictEqual(calls.liveHud, liveBefore + 1, '__blitzBlockAllInsights must trigger renderLiveHud');
+assert.strictEqual(calls.hoverList, hoverBefore + 1, '__blitzBlockAllInsights must trigger renderHoverList when open');
+ctx.window.__blitzBlockAllEncounters({ profiles: {} });
+assert.strictEqual(calls.postGame, postBefore + 1, '__blitzBlockAllEncounters must trigger renderPostGameDebrief');
+assert.strictEqual(insCssHsl('--primary-hsl', '266deg 100% 79%', 1), 'hsla(354, 100%, 60%, 1)', 'insCssHsl must prefer document.body tokens for Default Blitz theme');
+bodyEl._vars['--primary-hsl'] = '';
+assert.strictEqual(insCssHsl('--primary-hsl', '266deg 100% 79%', 1), 'hsla(266, 100%, 79%, 1)', 'insCssHsl falls back to documentElement');
 '@
 
+$bootFile = Join-Path ([IO.Path]::GetTempPath()) "bb-bootstrap-src-$tag.js"
 try {
     $utf8NoBom = [Text.UTF8Encoding]::new($false)
     [IO.File]::WriteAllText($scriptFile, "$encJs`n$insJs", $utf8NoBom)
     [IO.File]::WriteAllText($harnessFile, $harness, $utf8NoBom)
     & node --check $scriptFile
     if ($LASTEXITCODE) { throw 'Insights/Encounters JS syntax check failed.' }
+    $uiType = $asm.GetType('BlitzBlockUi')
+    if ($uiType) {
+        $bootMethod = $uiType.GetMethod('BuildBootstrapScript', $flags)
+        if ($bootMethod) {
+            $bootJs = $bootMethod.Invoke($null, @('{}'))
+            [IO.File]::WriteAllText($bootFile, $bootJs, $utf8NoBom)
+            & node --check $bootFile
+            if ($LASTEXITCODE) { throw 'BlitzBlockUi bootstrap JS syntax check failed.' }
+        }
+    }
     & node $harnessFile $scriptFile
     if ($LASTEXITCODE) { throw 'Insights JS unit checks failed.' }
 } finally {
-    Remove-Item -LiteralPath $scriptFile, $harnessFile -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $scriptFile, $harnessFile, $bootFile -Force -ErrorAction SilentlyContinue
 }
 'Insights JS syntax and aggregation checks passed.'

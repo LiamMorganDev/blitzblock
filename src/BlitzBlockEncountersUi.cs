@@ -706,6 +706,7 @@ internal static class BlitzBlockEncountersUi
             "    const curProf = parseProfilePath(location.pathname || '');\n" +
             "    if (curProf) updateEncountersTabBadge(curProf);\n" +
             "    enhanceInGameEncounters();\n" +
+            "    if (typeof renderPostGameDebrief === 'function') renderPostGameDebrief();\n" +
             "  };\n" +
             "  const encGetIndex = (key) => {\n" +
             "    const b = encStore[key];\n" +
@@ -806,6 +807,106 @@ internal static class BlitzBlockEncountersUi
             "      btn.innerHTML = '<span class=\"bb-ig-enc-l\">' + withTxt + vsTxt + '</span><span class=\"bb-ig-enc-r\">' + lastTxt + ' <span>\u25BE</span></span>';\n" +
             "      btn.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); openInGameEncounterPop(btn, r, e.info.rawReg); };\n" +
             "      if (!existing) e.card.append(btn);\n" +
+            "    }\n" +
+            "  };\n" +
+            "  window.__bbEncountersHelpers = {\n" +
+            "    getTopDuo: (profileKey) => {\n" +
+            "      const k = String(profileKey || '').toLowerCase();\n" +
+            "      if (!k) return null;\n" +
+            "      const b = encGetBucket(k);\n" +
+            "      if (Object.keys(b.matches).length === 0) {\n" +
+            "        if (!b.loadedLocal) { b.loadedLocal = true; sendAction('loadEncounters', k); }\n" +
+            "        return null;\n" +
+            "      }\n" +
+            "      const agg = encAggregate(b.matches, 'ALL');\n" +
+            "      const top = agg.list.filter(r => r.wG >= 2).sort((a, x) => x.wG - a.wG || (x.wW / x.wG) - (a.wW / a.wG))[0] || null;\n" +
+            "      if (!top) return null;\n" +
+            "      return {\n" +
+            "        name: top.n, tag: top.tag || '', games: top.wG, wins: top.wW, losses: top.wG - top.wW,\n" +
+            "        wr: Math.round((top.wW / top.wG) * 100), champs: top.champArr.slice(0, 3).map(c => c.c)\n" +
+            "      };\n" +
+            "    },\n" +
+            "    getMatchUpdates: (summonerHint, debrief) => {\n" +
+            "      if (!debrief || !Array.isArray(debrief.participants) || !debrief.participants.length) return [];\n" +
+            "      const norm = (s) => String(s || '').toLowerCase().replace(/\\s+/g, '');\n" +
+            "      const hint = norm(summonerHint);\n" +
+            "      const keys = Object.keys(encStore);\n" +
+            "      let myKey = '', bestCnt = 0;\n" +
+            "      if (hint) {\n" +
+            "        for (const k of keys) {\n" +
+            "          const c = Object.keys(encStore[k].matches).length;\n" +
+            "          if (!c) continue;\n" +
+            "          const tail = norm(k.includes('/') ? k.slice(k.indexOf('/') + 1) : k);\n" +
+            "          if (tail === hint && c > bestCnt) { bestCnt = c; myKey = k; }\n" +
+            "        }\n" +
+            "        if (!myKey) {\n" +
+            "          const hn = hint.split('#')[0];\n" +
+            "          for (const k of keys) {\n" +
+            "            const c = Object.keys(encStore[k].matches).length;\n" +
+            "            if (!c) continue;\n" +
+            "            const tail = norm(k.includes('/') ? k.slice(k.indexOf('/') + 1) : k);\n" +
+            "            if (tail.split('#')[0] === hn && c > bestCnt) { bestCnt = c; myKey = k; }\n" +
+            "          }\n" +
+            "        }\n" +
+            "      }\n" +
+            "      if (!myKey) {\n" +
+            "        for (const k of keys) {\n" +
+            "          const c = Object.keys(encStore[k].matches).length;\n" +
+            "          if (c > bestCnt) { bestCnt = c; myKey = k; }\n" +
+            "        }\n" +
+            "      }\n" +
+            "      if (!myKey) {\n" +
+            "        if (!encAllLoaded) { encAllLoaded = true; sendAction('loadAllEncounters', ''); }\n" +
+            "        return [];\n" +
+            "      }\n" +
+            "      const b = encStore[myKey];\n" +
+            "      const idx = encGetIndex(myKey);\n" +
+            "      if (!idx) return [];\n" +
+            "      const myTail = norm(myKey.includes('/') ? myKey.slice(myKey.indexOf('/') + 1) : myKey);\n" +
+            "      const myName = myTail.split('#')[0];\n" +
+            "      const gid = debrief.gameId != null ? String(debrief.gameId).trim() : '';\n" +
+            "      let alreadyStored = false;\n" +
+            "      if (gid) {\n" +
+            "        const suf = '_' + gid;\n" +
+            "        for (const mk of Object.keys(b.matches)) {\n" +
+            "          if (mk === gid || mk.endsWith(suf)) { alreadyStored = true; break; }\n" +
+            "        }\n" +
+            "      }\n" +
+            "      const canIncrement = !alreadyStored && !debrief.fallback && typeof debrief.win === 'boolean';\n" +
+            "      const win = debrief.win === true;\n" +
+            "      const out = [];\n" +
+            "      const seen = Object.create(null);\n" +
+            "      for (const p of debrief.participants) {\n" +
+            "        if (!p) continue;\n" +
+            "        const pName = String(p.name || '').trim();\n" +
+            "        const pTag = String(p.tag || '').trim();\n" +
+            "        if (!pName) continue;\n" +
+            "        const pNorm = norm(pTag ? (pName + '#' + pTag) : pName);\n" +
+            "        if (pNorm === myTail || (hint && pNorm === hint) || (!pTag && pNorm === myName)) continue;\n" +
+            "        const fk = (pName + '#' + pTag).toLowerCase();\n" +
+            "        const nk = pName.toLowerCase();\n" +
+            "        const rec = (pTag && idx.byFull[fk]) || idx.byName[nk] || null;\n" +
+            "        const dk = rec ? (rec.n + '#' + rec.tag).toLowerCase() : fk;\n" +
+            "        if (seen[dk]) continue;\n" +
+            "        seen[dk] = true;\n" +
+            "        let withW = rec ? rec.wW : 0;\n" +
+            "        let withL = rec ? (rec.wG - rec.wW) : 0;\n" +
+            "        let againstW = rec ? rec.vW : 0;\n" +
+            "        let againstL = rec ? (rec.vG - rec.vW) : 0;\n" +
+            "        const same = Boolean(p.sameTeam);\n" +
+            "        if (canIncrement) {\n" +
+            "          if (same) { if (win) withW++; else withL++; }\n" +
+            "          else { if (win) againstW++; else againstL++; }\n" +
+            "        }\n" +
+            "        const totalG = withW + withL + againstW + againstL;\n" +
+            "        if (totalG >= 2) {\n" +
+            "          out.push({\n" +
+            "            name: (rec && rec.n) || pName, tag: (rec && rec.tag) || pTag,\n" +
+            "            sameTeam: same, withW, withL, againstW, againstL, totalG\n" +
+            "          });\n" +
+            "        }\n" +
+            "      }\n" +
+            "      return out.sort((a, x) => x.totalG - a.totalG || (x.withW + x.withL) - (a.withW + a.withL)).slice(0, 3);\n" +
             "    }\n" +
             "  };\n";
     }

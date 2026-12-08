@@ -72,9 +72,9 @@ internal static class BlitzBlockHistory
         return NewSerializer().Serialize(result);
     }
 
-    internal static string LoadAllJson(string root)
+    internal static string LoadAllJson(string root, string fileName = FileName)
     {
-        string path = GetFilePath(root) ?? "";
+        string path = GetFilePath(root, fileName) ?? "";
         var profilesOut = new Dictionary<string, object>();
         if (!String.IsNullOrEmpty(path))
         {

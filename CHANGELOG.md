@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.2] - 2026-12-08
+
+### Added
+
+- **Interactive Playstyle Radar popovers:** Hovering, focusing, or clicking any point or label on the Playstyle Radar now opens a compact breakdown popover with your tier badge, score bar, key match stats (such as Win vs Loss splits, personal bests, and KDA), and a short takeaway for that category.
+
+### Fixed
+
+- **Playstyle Radar label clipping:** Widened the radar layout so **Dmg Share**, **Mechanics**, and **Objectives** labels and scores never cut off on the edges.
+
+### Changed
+
+- **Clearer radar labels & scores:** Separated each axis title from its score with uppercase labels, larger bold numbers, `/100` indicators, and visible vertex markers.
+
+Verified on Blitz 3.0.35.452 for Windows x64.
+
 ## [1.8.1] - 2026-12-08
 
 ### Fixed

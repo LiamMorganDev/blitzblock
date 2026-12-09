@@ -401,28 +401,22 @@ $bootHarnessFile = Join-Path ([IO.Path]::GetTempPath()) "bb-bootstrap-test-$tag.
 $bootHarness = @'
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const src = fs.readFileSync(process.argv[2], 'utf8');
-const runFadeScenario = (reducedMotion) => {
-  const classes = new Set();
+const runFadeScenario = (reducedMotion, hasViewTransition = true) => {
   const styles = Object.create(null);
-  let offsetReads = 0, nextTimerId = 1;
-  const timers = new Map();
-  const rootEl = {
-    classList: {
-      add: (c) => classes.add(c),
-      remove: (c) => classes.delete(c),
-      contains: (c) => classes.has(c)
-    },
-    get offsetHeight() { offsetReads++; return 900; }
-  };
+  const vts = [];
+  const rootClasses = new Set();
+  const rootEl = { classList: { add: (c) => rootClasses.add(c), remove: (c) => rootClasses.delete(c), contains: (c) => rootClasses.has(c) } };
   const bodyEl = { classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append() {}, appendChild() {} };
   const headEl = { append(el) { el.isConnected = true; if (el.id) styles[el.id] = el; } };
   const doc = {
-    documentElement: rootEl, body: bodyEl, head: headEl, title: 'Blitz',
+    documentElement: rootEl, body: bodyEl, head: headEl, title: 'Blitz', hidden: false,
     getElementById: (id) => styles[id] || null,
     createElement: (tag) => ({ tagName: tag, id: '', textContent: '', isConnected: false, style: {}, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} }),
     querySelector: () => null, querySelectorAll: () => [],
     addEventListener() {}
   };
+  // Mock defers the update callback, like the real API (it runs after the old snapshot is captured).
+  if (hasViewTransition) doc.startViewTransition = (cb) => { vts.push(cb); return { ready: Promise.resolve(), finished: Promise.resolve() }; };
   const win = {
     innerWidth: 1280, innerHeight: 800,
     addEventListener() {},
@@ -432,45 +426,37 @@ const runFadeScenario = (reducedMotion) => {
     window: win, document: doc, location: { origin: 'https://blitzapp.gg', pathname: '/' },
     MutationObserver: class { observe() {} },
     requestAnimationFrame: () => 0,
-    setTimeout: (fn, ms) => { const id = nextTimerId++; timers.set(id, { fn, ms }); return id; },
-    clearTimeout: (id) => { timers.delete(id); },
-    console, Math, Date, Number, String, Boolean, Array, Object, Set, Map, JSON, RegExp, Error, isFinite, isNaN, encodeURIComponent, decodeURIComponent
+    setTimeout: () => 0, clearTimeout() {},
+    console, Math, Date, Number, String, Boolean, Array, Object, Set, Map, JSON, RegExp, Error, Promise, isFinite, isNaN, encodeURIComponent, decodeURIComponent
   };
-  const fadeTimers = () => [...timers.entries()].filter(([, t]) => t.ms === 1050);
   vm.runInNewContext(src, ctx);
-  return { classes, styles, fadeTimers, win, getOffsetReads: () => offsetReads };
+  const theme = () => (styles['blitzblock-theme-style'] || {}).textContent;
+  return { vts, theme, win, rootClasses };
 };
+const A = ':root { --shade9: #12090c; }', B = ':root { --shade9: #07101f; }';
 
-// Normal motion: boot does not fade, theme change triggers 1s fade, rapid hover resets timer, same theme does not re-fade.
+// Boot applies instantly; a theme change crossfades via one view transition; rapid switches coalesce; same theme is a no-op.
 const s = runFadeScenario(false);
-assert.strictEqual(s.classes.has('bb-theme-fading'), false, 'Initial boot must not fade');
-assert.strictEqual(s.fadeTimers().length, 0, 'Initial boot must not schedule fade timer');
+assert.strictEqual(s.vts.length, 0, 'Initial boot must not start a view transition');
+assert.strictEqual(s.theme(), ':root { --shade9: #120e1e; }', 'Initial boot applies theme immediately');
+s.win.__blitzBlockSync({ themeCss: A, adOnly: false });
+assert.strictEqual(s.vts.length, 1, 'Theme switch must start one view transition');
+assert.strictEqual(s.rootClasses.has('bb-theme-vt'), true, 'Theme switch must suppress site view-transition names');
+assert.strictEqual(s.theme(), ':root { --shade9: #120e1e; }', 'Old theme must stay until the transition snapshot is taken');
+s.win.__blitzBlockSync({ themeCss: B, adOnly: false });
+assert.strictEqual(s.vts.length, 1, 'Rapid switch while pending must not stack transitions');
+assert.strictEqual(s.theme(), ':root { --shade9: #120e1e; }', 'Rapid switch must not apply early');
+s.vts[0]();
+assert.strictEqual(s.theme(), B, 'Transition callback applies the latest theme');
+s.win.__blitzBlockSync({ themeCss: B, adOnly: false });
+assert.strictEqual(s.vts.length, 1, 'Unchanged themeCss must not start a transition');
 
-s.win.__blitzBlockSync({ themeCss: ':root { --shade9: #12090c; }', adOnly: false });
-assert.strictEqual(s.classes.has('bb-theme-fading'), true, 'Theme switch must add bb-theme-fading');
-assert.strictEqual(s.getOffsetReads(), 1, 'Theme switch must flush layout once before mutating theme style');
-assert.strictEqual(s.fadeTimers().length, 1, 'Theme switch must schedule one cleanup timer');
-const firstTimer = s.fadeTimers()[0];
-assert.strictEqual(firstTimer[1].ms, 1050, 'Cleanup timer should outlive 1s transition (1050ms)');
-
-// Rapid second champion hover mid-fade resets the cleanup timer without dropping the fading class.
-s.win.__blitzBlockSync({ themeCss: ':root { --shade9: #07101f; }', adOnly: false });
-assert.strictEqual(s.classes.has('bb-theme-fading'), true, 'Rapid switch must keep bb-theme-fading active');
-assert.strictEqual(s.fadeTimers().length, 1, 'Rapid switch must replace prior cleanup timer');
-const secondTimer = s.fadeTimers()[0];
-assert.notStrictEqual(secondTimer[0], firstTimer[0], 'Rapid switch must schedule a fresh timer');
-
-// Running the timer clears bb-theme-fading; syncing identical themeCss must not re-add it.
-secondTimer[1].fn();
-assert.strictEqual(s.classes.has('bb-theme-fading'), false, 'Timer expiry must remove bb-theme-fading');
-s.win.__blitzBlockSync({ themeCss: ':root { --shade9: #07101f; }', adOnly: false });
-assert.strictEqual(s.classes.has('bb-theme-fading'), false, 'Unchanged themeCss must not re-trigger fade');
-
-// Reduced motion skips bb-theme-fading completely.
-const r = runFadeScenario(true);
-r.win.__blitzBlockSync({ themeCss: ':root { --shade9: #12090c; }', adOnly: false });
-assert.strictEqual(r.classes.has('bb-theme-fading'), false, 'Reduced motion must not add bb-theme-fading');
-assert.strictEqual(r.fadeTimers().length, 0, 'Reduced motion must not schedule fade timer');
+// Reduced motion or no View Transitions API: swap instantly.
+for (const r of [runFadeScenario(true), runFadeScenario(false, false)]) {
+  r.win.__blitzBlockSync({ themeCss: A, adOnly: false });
+  assert.strictEqual(r.vts.length, 0, 'Fallback must not start a view transition');
+  assert.strictEqual(r.theme(), A, 'Fallback applies theme immediately');
+}
 '@
 try {
     $utf8NoBom = [Text.UTF8Encoding]::new($false)
@@ -488,7 +474,7 @@ try {
             if ($LASTEXITCODE) { throw 'BlitzBlockUi bootstrap JS syntax check failed.' }
             [IO.File]::WriteAllText($bootHarnessFile, $bootHarness, $utf8NoBom)
             & node $bootHarnessFile $bootFile
-            if ($LASTEXITCODE) { throw 'BlitzBlockUi theme fade JS checks failed.' }
+            if ($LASTEXITCODE) { throw 'BlitzBlockUi theme crossfade JS checks failed.' }
         }
     }
     & node $harnessFile $scriptFile

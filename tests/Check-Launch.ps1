@@ -444,8 +444,8 @@ if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 103)) -ne 103) { throw 'D
 if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 0)) -ne 0) { throw 'Empty champ select state should resolve to 0.' }
 
 $uiCss = [string]$uiType.GetMethod('BrandingAndUiCss', $flags).Invoke($null, @())
-if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*html.bb-theme-fading*' -or $uiCss -notlike '*transition-duration: 1s*') {
-    throw 'BrandingAndUiCss missing reduced-motion-guarded 1s theme fade transition rule.'
+if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*::view-transition-old(root)*' -or $uiCss -notlike '*animation-duration: 220ms*') {
+    throw 'BrandingAndUiCss missing reduced-motion-guarded theme crossfade rule.'
 }
 
 'Launch cleanup checks passed.'

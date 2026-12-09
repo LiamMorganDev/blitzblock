@@ -835,15 +835,16 @@ internal static class BlitzBlockUi
             "  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);\n" +
             "}\n" +
             ".bb-cs-pill:hover { border-color: hsla(var(--primary-hsl, 266deg 100% 79%) / 0.9); }\n" +
+            "::view-transition, ::view-transition-group(root) { pointer-events: none; }\n" +
+            // Blitz names some of its own elements; those layers would paint above our popovers during the theme crossfade.
+            "html.bb-theme-vt *, html.bb-theme-vt *::before, html.bb-theme-vt *::after { view-transition-name: none !important; }\n" +
             "@media (prefers-reduced-motion: no-preference) {\n" +
-            "  html.bb-theme-fading, html.bb-theme-fading *, html.bb-theme-fading *::before, html.bb-theme-fading *::after {\n" +
-            "    transition-property: background-color, color, border-color, outline-color, text-decoration-color, fill, stroke, stop-color, box-shadow !important;\n" +
-            "    transition-duration: 1s !important;\n" +
-            "    transition-timing-function: ease-in-out !important;\n" +
-            "    transition-delay: 0s !important;\n" +
+            "  ::view-transition-old(root), ::view-transition-new(root) {\n" +
+            "    animation-duration: 220ms;\n" +
+            "    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n" +
             "  }\n" +
             "}\n" +
-            "@media (prefers-reduced-motion: reduce) { .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
+            "@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
             BlitzBlockEncountersUi.Css() +
             BlitzBlockInsightsUi.Css();
     }
@@ -953,30 +954,27 @@ internal static class BlitzBlockUi
             "    const l = state.league || {};\n" +
             "    return !state.adOnly && !!state.autoRegionTheme && !!l.activeRegionTheme;\n" +
             "  };\n" +
-            "  let themeAppliedOnce = false, lastThemeCss = '', themeFadeTimer = null;\n" +
+            "  let themeAppliedOnce = false, lastThemeCss = '', themeSwapPending = false, themeVtCount = 0;\n" +
             "  const prefersReducedMotion = () => !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);\n" +
-            "  const startThemeFade = () => {\n" +
-            "    const rootEl = document.documentElement;\n" +
-            "    if (!rootEl || !rootEl.classList || prefersReducedMotion()) return;\n" +
-            "    if (!rootEl.classList.contains('bb-theme-fading')) {\n" +
-            "      rootEl.classList.add('bb-theme-fading');\n" +
-            "      void rootEl.offsetHeight;\n" +
-            "    }\n" +
-            "    if (themeFadeTimer) clearTimeout(themeFadeTimer);\n" +
-            "    themeFadeTimer = setTimeout(() => {\n" +
-            "      rootEl.classList.remove('bb-theme-fading');\n" +
-            "      themeFadeTimer = null;\n" +
-            "    }, 1050);\n" +
+            "  const swapTheme = () => { themeSwapPending = false; setStyle('blitzblock-theme-style', lastThemeCss); };\n" +
+            // Snapshot crossfade runs on the compositor; the old 1s per-element colour transition restyled the whole page every frame.
+            "  const setThemeStyle = (css) => {\n" +
+            "    const changed = themeAppliedOnce && css !== lastThemeCss;\n" +
+            "    lastThemeCss = css;\n" +
+            "    themeAppliedOnce = true;\n" +
+            "    if (themeSwapPending) return;\n" +
+            "    if (!changed || typeof document.startViewTransition !== 'function' || document.hidden || prefersReducedMotion()) { swapTheme(); return; }\n" +
+            "    themeSwapPending = true;\n" +
+            "    const root = document.documentElement;\n" +
+            "    root.classList.add('bb-theme-vt'); themeVtCount++;\n" +
+            "    const done = () => { if (--themeVtCount === 0) root.classList.remove('bb-theme-vt'); };\n" +
+            "    try { const vt = document.startViewTransition(swapTheme); vt.ready.catch(() => {}); vt.finished.then(done, done); } catch { done(); swapTheme(); }\n" +
             "  };\n" +
             "  const applyStyles = () => {\n" +
             "    if (!document.head) return;\n" +
             "    setStyle('blitz-local-promo-filter', state.paused ? '' : (state.filterCss || ''));\n" +
             "    setStyle('blitzblock-ui-style', " + uiCssJson + ");\n" +
-            "    const nextThemeCss = state.adOnly ? '' : (state.themeCss || '');\n" +
-            "    if (themeAppliedOnce && nextThemeCss !== lastThemeCss) startThemeFade();\n" +
-            "    setStyle('blitzblock-theme-style', nextThemeCss);\n" +
-            "    lastThemeCss = nextThemeCss;\n" +
-            "    themeAppliedOnce = true;\n" +
+            "    setThemeStyle(state.adOnly ? '' : (state.themeCss || ''));\n" +
             "    setStyle('blitzblock-custom-style', state.adOnly ? '' : (state.customCss || ''));\n" +
             "    if (document.body) document.body.classList.toggle('bb-ad-only', !!state.adOnly);\n" +
             "    if (document.title !== 'BlitzBlock') document.title = 'BlitzBlock';\n" +
@@ -1439,6 +1437,8 @@ internal static class BlitzBlockUi
             "        '<div class=\"bb-theme-sub\">' + t.sub + '</div>' +\n" +
             "      '</button>';\n" +
             "    }).join('');\n" +
+            "    const oldGrid = pop.querySelector('.bb-theme-grid');\n" +
+            "    const popScroll = pop.scrollTop, gridScroll = oldGrid ? oldGrid.scrollTop : 0;\n" +
             "    pop.innerHTML =\n" +
             "      '<div class=\"bb-pop-head\">' +\n" +
             "        '<span class=\"bb-pop-title\">Themes <span class=\"bb-pop-badge\">' + THEMES.length + ' built-in</span></span>' +\n" +
@@ -1458,6 +1458,8 @@ internal static class BlitzBlockUi
             "        '<span class=\"bb-pop-muted\">custom.css \u00B7 watched</span>' +\n" +
             "        '<button type=\"button\" class=\"bb-link-btn\" id=\"bb-edit-css\">Edit custom.css</button>' +\n" +
             "      '</div>';\n" +
+            "    pop.scrollTop = popScroll;\n" +
+            "    const newGrid = pop.querySelector('.bb-theme-grid'); if (newGrid) newGrid.scrollTop = gridScroll;\n" +
             "    pop.querySelector('#bb-sw-auto-region').onclick = () => {\n" +
             "      state.autoRegionTheme = !state.autoRegionTheme;\n" +
             "      applyStyles(); updateSwatchDot(); renderThemePop();\n" +

@@ -78,6 +78,8 @@ internal sealed class BlitzBlockLeague : IDisposable
     private string csMyChamp = "";
     private List<Dictionary<string, object>> csEnemies = new List<Dictionary<string, object>>();
     private string lastHoveredActionKey = "";
+    private string hoverTryKey = "";
+    private int hoverTries;
 
     // Post-game debrief & Auto-requeue state
     private Dictionary<string, object> lastLiveSnapshot;
@@ -90,6 +92,8 @@ internal sealed class BlitzBlockLeague : IDisposable
     private bool autoRequeuePending;
     private bool autoRequeuePlayAgainSent;
     private DateTime autoRequeueAtUtc;
+    private DateTime autoRequeueGiveUpUtc;
+    private bool autoRequeueArmedThisGame;
 
     internal BlitzBlockLeague(Func<BlitzBlockSettings> getSettings, Action onChanged)
     {
@@ -638,13 +642,20 @@ internal sealed class BlitzBlockLeague : IDisposable
             BlitzBlockTaskbar.MinimizeExistingWindow();
         }
 
-        if (phase == "EndOfGame" && cfg.LcuAutoRequeue && !cfg.AdOnly)
+        if (phase == "InProgress" || phase == "ChampSelect")
         {
+            autoRequeueArmedThisGame = false;
+        }
+        // Arm once per game, from either post-game phase (some clients skip EndOfGame or the poll misses it).
+        else if ((phase == "PreEndOfGame" || phase == "EndOfGame") && cfg.LcuAutoRequeue && !cfg.AdOnly && !autoRequeueArmedThisGame)
+        {
+            autoRequeueArmedThisGame = true;
             lock (snapLock)
             {
                 autoRequeuePending = true;
                 autoRequeuePlayAgainSent = false;
                 autoRequeueAtUtc = DateTime.UtcNow.AddSeconds(2.5);
+                autoRequeueGiveUpUtc = DateTime.MinValue;
             }
             stateChanged = true;
         }
@@ -674,69 +685,68 @@ internal sealed class BlitzBlockLeague : IDisposable
             return true;
         }
 
-        if (phase == "EndOfGame")
+        // Post-game screens: wait (honor/stats can take any time).
+        if (phase == "PreEndOfGame" || phase == "WaitingForStats") return false;
+
+        DateTime now = DateTime.UtcNow;
+        if (phase == "EndOfGame" || phase == "Lobby")
         {
-            if (!playAgainSent && DateTime.UtcNow >= atUtc)
+            if (now < atUtc) return false;
+            DateTime giveUp;
+            lock (snapLock)
             {
-                lock (snapLock) autoRequeuePlayAgainSent = true;
-                string playAgainResp = LcuRequest("POST", protocol, port, password, "/lol-lobby/v2/play-again");
-                if (playAgainResp == null)
+                if (autoRequeueGiveUpUtc == DateTime.MinValue) autoRequeueGiveUpUtc = now.AddSeconds(20);
+                giveUp = autoRequeueGiveUpUtc;
+            }
+            if (now > giveUp)
+            {
+                ClearAutoRequeue();
+                return true;
+            }
+
+            if (phase == "EndOfGame")
+            {
+                // Retry each poll until the client accepts it; the lobby is often not restorable right away.
+                if (!playAgainSent && LcuRequest("POST", protocol, port, password, "/lol-lobby/v2/play-again") != null)
+                    lock (snapLock) autoRequeuePlayAgainSent = true;
+                return false;
+            }
+
+            // Lobby: retry the search each poll until it starts (phase -> Matchmaking ends this) or we give up.
+            string lobbyRaw = LcuRequest("GET", protocol, port, password, "/lol-lobby/v2/lobby");
+            if (String.IsNullOrEmpty(lobbyRaw)) return false;
+            try
+            {
+                var lobby = json.DeserializeObject(lobbyRaw) as Dictionary<string, object>;
+                var localMember = GetMap(lobby, "localMember");
+                if (localMember == null) return false;
+                if (!GetBool(localMember, "isLeader"))
                 {
-                    lock (snapLock)
-                    {
-                        autoRequeuePending = false;
-                        autoRequeuePlayAgainSent = false;
-                    }
+                    ClearAutoRequeue();
+                    return true;
+                }
+                if (LcuRequest("POST", protocol, port, password, "/lol-lobby/v2/lobby/matchmaking/search") != null)
+                {
+                    ClearAutoRequeue();
                     return true;
                 }
             }
-            else if (playAgainSent && DateTime.UtcNow >= atUtc.AddSeconds(10))
-            {
-                lock (snapLock)
-                {
-                    autoRequeuePending = false;
-                    autoRequeuePlayAgainSent = false;
-                }
-                return true;
-            }
+            catch (ArgumentException) {}
             return false;
         }
 
-        if (phase == "Lobby")
-        {
-            lock (snapLock)
-            {
-                autoRequeuePending = false;
-                autoRequeuePlayAgainSent = false;
-            }
-            string lobbyRaw = LcuRequest("GET", protocol, port, password, "/lol-lobby/v2/lobby");
-            if (!String.IsNullOrEmpty(lobbyRaw))
-            {
-                try
-                {
-                    var lobby = json.DeserializeObject(lobbyRaw) as Dictionary<string, object>;
-                    var localMember = GetMap(lobby, "localMember");
-                    if (localMember != null && GetBool(localMember, "isLeader"))
-                    {
-                        LcuRequest("POST", protocol, port, password, "/lol-lobby/v2/lobby/matchmaking/search");
-                    }
-                }
-                catch (ArgumentException) {}
-            }
-            return true;
-        }
+        // Matchmaking / ChampSelect / anything else: requeue done or overtaken.
+        ClearAutoRequeue();
+        return true;
+    }
 
-        if (phase != "PreEndOfGame" && phase != "WaitingForStats")
+    private void ClearAutoRequeue()
+    {
+        lock (snapLock)
         {
-            lock (snapLock)
-            {
-                autoRequeuePending = false;
-                autoRequeuePlayAgainSent = false;
-            }
-            return true;
+            autoRequeuePending = false;
+            autoRequeuePlayAgainSent = false;
         }
-
-        return false;
     }
 
     private bool EnsureSummonerLoaded(JavaScriptSerializer json, string protocol, int port, string password)
@@ -958,11 +968,19 @@ internal sealed class BlitzBlockLeague : IDisposable
                 string sessionKey = gameId + ":" + localPickActionId;
                 if (wantedId > 0 && lastHoveredActionKey != sessionKey)
                 {
-                    lastHoveredActionKey = sessionKey;
-                    string body = "{\"championId\":" + wantedId + ",\"completed\":false}";
-                    LcuRequest("PATCH", protocol, port, password,
-                        "/lol-champ-select/v1/session/actions/" + localPickActionId, body);
-                    localPickActionChampId = wantedId;
+                    // Only mark done once the LCU accepts it; retry a few polls (session can reject early PATCHes).
+                    if (hoverTryKey != sessionKey) { hoverTryKey = sessionKey; hoverTries = 0; }
+                    if (hoverTries < 6)
+                    {
+                        hoverTries++;
+                        string body = "{\"championId\":" + wantedId + ",\"completed\":false}";
+                        if (LcuRequest("PATCH", protocol, port, password,
+                            "/lol-champ-select/v1/session/actions/" + localPickActionId, body) != null)
+                        {
+                            lastHoveredActionKey = sessionKey;
+                            localPickActionChampId = wantedId;
+                        }
+                    }
                 }
             }
         }
@@ -1421,6 +1439,7 @@ internal sealed class BlitzBlockLeague : IDisposable
             req.Timeout = timeoutMs;
             req.ReadWriteTimeout = timeoutMs;
             req.Proxy = null;
+            req.ServicePoint.Expect100Continue = false; // LCU doesn't answer 100-continue; send body with headers
             req.ServerCertificateValidationCallback = LoopbackCertOk;
             if (!String.IsNullOrEmpty(password))
                 req.Headers[HttpRequestHeader.Authorization] = "Basic " + Convert.ToBase64String(Encoding.ASCII.GetBytes("riot:" + password));
@@ -1441,8 +1460,35 @@ internal sealed class BlitzBlockLeague : IDisposable
             using (var reader = new StreamReader(stream, Encoding.UTF8))
                 return reader.ReadToEnd();
         }
-        catch (WebException) { return null; }
+        catch (WebException error)
+        {
+            if (method != "GET") LogLcuFailure(method, url, error);
+            return null;
+        }
         catch (IOException) { return null; }
+    }
+
+    // Failed LCU writes (hover/requeue/accept) go to lcu.log next to the exe so misses are diagnosable.
+    private static void LogLcuFailure(string method, string url, WebException error)
+    {
+        try
+        {
+            string body = "";
+            var resp = error.Response as HttpWebResponse;
+            if (resp != null)
+            {
+                using (var reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    body = (int)resp.StatusCode + " " + reader.ReadToEnd();
+            }
+            else body = error.Status.ToString();
+            if (body.Length > 400) body = body.Substring(0, 400);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lcu.log");
+            if (File.Exists(path) && new FileInfo(path).Length > 256 * 1024) File.Delete(path);
+            int q = url.IndexOf("://127.0.0.1:", StringComparison.Ordinal);
+            string shortUrl = q >= 0 ? url.Substring(url.IndexOf('/', q + 3)) : url;
+            File.AppendAllText(path, DateTime.Now.ToString("s") + " " + method + " " + shortUrl + " -> " + body + Environment.NewLine);
+        }
+        catch (Exception) {}
     }
 
     private static bool LoopbackCertOk(object sender, X509Certificate cert, X509Chain chain, SslPolicyErrors errors)

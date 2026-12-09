@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.12.0] - 2026-12-09
+
+### Changed
+
+- **Recommended defaults:** New installs start with the ad filter, Blitz audio mute, Champ Select auto-focus, auto-accept, auto-requeue, auto-mute in game, Live mini-HUD and post-game debrief on. Existing installs get these defaults applied once; theme, external site and hover champions are kept.
+- **Smoother theme switching:** Theme changes now use a 500ms View Transition crossfade instead of the 1s colour transition. Changes that land mid-fade are queued, and the theme popover keeps its scroll position.
+- **Region theme holds through the game:** Dynamic Region Auto-Theme keeps your hovered or locked champion's theme through the loading screen and in game, then fades back to your own theme after the game, in lobby or on a dodge.
+
+### Fixed
+
+- **Auto-hover and auto-requeue:** LCU writes are retried, requeue arms on PreEndOfGame, and failures are logged to `lcu.log`.
+
+Verified on Blitz 3.0.36.468 for Windows x64.
+
 ## [1.11.0] - 2026-12-08
 
 ### Added

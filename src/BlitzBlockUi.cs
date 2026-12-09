@@ -840,8 +840,8 @@ internal static class BlitzBlockUi
             "html.bb-theme-vt *, html.bb-theme-vt *::before, html.bb-theme-vt *::after { view-transition-name: none !important; }\n" +
             "@media (prefers-reduced-motion: no-preference) {\n" +
             "  ::view-transition-old(root), ::view-transition-new(root) {\n" +
-            "    animation-duration: 220ms;\n" +
-            "    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n" +
+            "    animation-duration: 500ms;\n" +
+            "    animation-timing-function: ease-in-out;\n" +
             "  }\n" +
             "}\n" +
             "@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } .bb-pop-scrim { animation: none; } .bb-seg button, .bb-tabs button, .bb-mode-seg button, .bb-mini-tile, .bb-role-chip, .bb-theme-card { transition: none; } }\n" +
@@ -954,21 +954,20 @@ internal static class BlitzBlockUi
             "    const l = state.league || {};\n" +
             "    return !state.adOnly && !!state.autoRegionTheme && !!l.activeRegionTheme;\n" +
             "  };\n" +
-            "  let themeAppliedOnce = false, lastThemeCss = '', themeSwapPending = false, themeVtCount = 0;\n" +
+            "  let lastThemeCss = '', appliedThemeCss = null, themeVtActive = false;\n" +
             "  const prefersReducedMotion = () => !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);\n" +
-            "  const swapTheme = () => { themeSwapPending = false; setStyle('blitzblock-theme-style', lastThemeCss); };\n" +
+            "  const swapTheme = () => { appliedThemeCss = lastThemeCss; setStyle('blitzblock-theme-style', lastThemeCss); };\n" +
             // Snapshot crossfade runs on the compositor; the old 1s per-element colour transition restyled the whole page every frame.
             "  const setThemeStyle = (css) => {\n" +
-            "    const changed = themeAppliedOnce && css !== lastThemeCss;\n" +
             "    lastThemeCss = css;\n" +
-            "    themeAppliedOnce = true;\n" +
-            "    if (themeSwapPending) return;\n" +
-            "    if (!changed || typeof document.startViewTransition !== 'function' || document.hidden || prefersReducedMotion()) { swapTheme(); return; }\n" +
-            "    themeSwapPending = true;\n" +
+            // A new transition would skip the running one and jump; the running one re-checks lastThemeCss when it ends.
+            "    if (themeVtActive || css === appliedThemeCss) return;\n" +
+            "    if (appliedThemeCss === null || typeof document.startViewTransition !== 'function' || document.hidden || prefersReducedMotion()) { swapTheme(); return; }\n" +
+            "    themeVtActive = true;\n" +
             "    const root = document.documentElement;\n" +
-            "    root.classList.add('bb-theme-vt'); themeVtCount++;\n" +
-            "    const done = () => { if (--themeVtCount === 0) root.classList.remove('bb-theme-vt'); };\n" +
-            "    try { const vt = document.startViewTransition(swapTheme); vt.ready.catch(() => {}); vt.finished.then(done, done); } catch { done(); swapTheme(); }\n" +
+            "    root.classList.add('bb-theme-vt');\n" +
+            "    const done = () => { themeVtActive = false; root.classList.remove('bb-theme-vt'); setThemeStyle(lastThemeCss); };\n" +
+            "    try { const vt = document.startViewTransition(swapTheme); vt.ready.catch(() => {}); vt.finished.then(done, done); } catch { swapTheme(); done(); }\n" +
             "  };\n" +
             "  const applyStyles = () => {\n" +
             "    if (!document.head) return;\n" +

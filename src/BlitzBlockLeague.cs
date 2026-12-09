@@ -78,6 +78,8 @@ internal sealed class BlitzBlockLeague : IDisposable
     private string csMyChamp = "";
     private List<Dictionary<string, object>> csEnemies = new List<Dictionary<string, object>>();
     private string lastHoveredActionKey = "";
+    // Last champ hovered/locked in Champ Select, kept through loading screen and game until post-game.
+    private string gameChamp = "";
 
     // Post-game debrief & Auto-requeue state
     private Dictionary<string, object> lastLiveSnapshot;
@@ -103,9 +105,7 @@ internal sealed class BlitzBlockLeague : IDisposable
     {
         lock (snapLock)
         {
-            string activeChamp = liveActive && !String.IsNullOrEmpty(liveChampion)
-                ? liveChampion
-                : (lcuPhase == "ChampSelect" ? csMyChamp : "");
+            string activeChamp = ResolveActiveChamp(lcuPhase, liveActive, liveChampion, csMyChamp, gameChamp);
 
             var map = new Dictionary<string, object>();
             map["lcuConnected"] = lcuConnected;
@@ -322,6 +322,22 @@ internal sealed class BlitzBlockLeague : IDisposable
         return result;
     }
 
+    internal static bool IsGamePhase(string phase)
+    {
+        return phase == "GameStart" || phase == "InProgress" || phase == "Reconnect";
+    }
+
+    // Champ Select: live hover/lock. Loading screen, game and Live API blips: the latched Champ Select champ.
+    // Post-game, lobby, idle: none, so the user's own theme returns.
+    internal static string ResolveActiveChamp(string phase, bool liveActive, string liveChampion, string csMyChamp, string gameChamp)
+    {
+        if (phase == "ChampSelect") return csMyChamp ?? "";
+        if (liveActive && !String.IsNullOrEmpty(ResolveChampionRegionTheme(liveChampion))) return liveChampion;
+        if (liveActive || IsGamePhase(phase))
+            return !String.IsNullOrEmpty(gameChamp) ? gameChamp : (liveActive ? liveChampion ?? "" : "");
+        return "";
+    }
+
     internal static string ResolveChampionRegionTheme(string championAlias)
     {
         string key = NormalizeChampionKey(championAlias);
@@ -409,6 +425,7 @@ internal sealed class BlitzBlockLeague : IDisposable
                         postGameShown = false;
                         csMyRole = "";
                         csMyChamp = "";
+                        gameChamp = "";
                         csEnemies = new List<Dictionary<string, object>>();
                         postGameDebrief = null;
                         autoRequeuePending = false;
@@ -590,6 +607,8 @@ internal sealed class BlitzBlockLeague : IDisposable
 
                 lock (snapLock)
                 {
+                    // Game over (post-game, lobby, dodge): drop the held champ so the user's theme returns.
+                    if (connected && !nowLive && phase != "ChampSelect" && !IsGamePhase(phase)) gameChamp = "";
                     bool postNow = postGameUntilUtc > DateTime.UtcNow;
                     if (lcuConnected != connected || lcuPhase != displayPhase || (!nowLive && liveActive) || postGameShown != postNow)
                     {
@@ -999,6 +1018,7 @@ internal sealed class BlitzBlockLeague : IDisposable
         lock (snapLock)
         {
             bool changed = csMyRole != myRole || csMyChamp != myChampAlias || !EnemiesEqual(csEnemies, enemies);
+            if (!String.IsNullOrEmpty(myChampAlias)) gameChamp = myChampAlias;
             if (changed)
             {
                 csMyRole = myRole;

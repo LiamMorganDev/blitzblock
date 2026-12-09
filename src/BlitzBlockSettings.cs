@@ -11,8 +11,8 @@ internal sealed class BlitzBlockSettings
     internal const string CustomCssFileName = "custom.css";
     internal const string DefaultTheme = "blitzblock";
     internal const string DefaultExternalSite = "opgg";
-    // Bump only to force the recommended defaults onto existing installs once more.
-    internal const int CurrentDefaultsVersion = 1;
+    // 1 = recommended defaults applied once; 2 = auto-requeue forced off once. Each step runs once per file.
+    internal const int CurrentDefaultsVersion = 2;
 
     private static readonly HashSet<string> ValidThemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -67,7 +67,7 @@ internal sealed class BlitzBlockSettings
         LcuAutoMuteInGame = true;
         LcuAutoHover = false;
         LcuHoverChamps = new Dictionary<string, string>(StringComparer.Ordinal);
-        LcuAutoRequeue = true;
+        LcuAutoRequeue = false;
         AutoRegionTheme = false;
         DefaultsVersion = CurrentDefaultsVersion;
     }
@@ -206,9 +206,15 @@ internal sealed class BlitzBlockSettings
             AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false,
             DefaultsVersion = raw.defaultsVersion.HasValue ? raw.defaultsVersion.Value : 0
         };
-        if (parsed.DefaultsVersion < CurrentDefaultsVersion)
+        if (parsed.DefaultsVersion < 1)
         {
             parsed.ApplyRecommendedDefaults();
+            parsed.migrated = true;
+        }
+        if (parsed.DefaultsVersion < 2)
+        {
+            parsed.LcuAutoRequeue = false;
+            parsed.DefaultsVersion = 2;
             parsed.migrated = true;
         }
         return parsed;

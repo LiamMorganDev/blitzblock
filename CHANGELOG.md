@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.1] - 2026-12-09
+
+### Changed
+
+- **Auto-requeue off by default:** New installs start with auto-requeue off, and existing installs have it turned off once. Turning it back on sticks across updates.
+
+Verified on Blitz 3.0.36.468 for Windows x64.
+
 ## [1.12.0] - 2026-12-09
 
 ### Changed

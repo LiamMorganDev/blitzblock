@@ -232,26 +232,31 @@ $cloneSettings = $settingsType.GetMethod('Clone', $inst)
 
 # Pre-defaultsVersion files get the recommended defaults once; theme and hover champs are kept.
 $defaultsNew = $parseSettings.Invoke($null, [object[]]@('{"theme":"zaun","muted":false,"paused":true,"adOnly":true,"lcuAutoAccept":false,"lcuMinimizeInGame":true,"lcuAutoFocus":false,"liveHudEnabled":false}'))
-foreach ($name in 'Muted','LcuAutoAccept','LcuAutoRequeue','LcuAutoMuteInGame','LcuAutoFocus','LiveHudEnabled','LiveAutoPostGame') {
+foreach ($name in 'Muted','LcuAutoAccept','LcuAutoMuteInGame','LcuAutoFocus','LiveHudEnabled','LiveAutoPostGame') {
     if (-not $settingsType.GetProperty($name, $inst).GetValue($defaultsNew)) { throw "$name should migrate to true." }
 }
-foreach ($name in 'Paused','AdOnly','LcuMinimizeInGame') {
+foreach ($name in 'Paused','AdOnly','LcuMinimizeInGame','LcuAutoRequeue') {
     if ($settingsType.GetProperty($name, $inst).GetValue($defaultsNew)) { throw "$name should migrate to false." }
 }
 if ($settingsType.GetProperty('Theme', $inst).GetValue($defaultsNew) -ne 'zaun') { throw 'Defaults migration must keep the theme.' }
-if ([string]$toJsonSettings.Invoke($defaultsNew, @()) -notmatch '"defaultsVersion":1') { throw 'Migrated settings must save defaultsVersion.' }
-# Files already on the current defaultsVersion keep the user's own choices.
-$keptOff = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"muted":false,"lcuAutoAccept":false,"lcuAutoRequeue":false,"lcuAutoMuteInGame":false}'))
+if ([string]$toJsonSettings.Invoke($defaultsNew, @()) -notmatch '"defaultsVersion":2') { throw 'Migrated settings must save defaultsVersion.' }
+# defaultsVersion 1 files: auto-requeue forced off once, every other choice kept.
+$v1 = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"muted":false,"lcuAutoAccept":false,"lcuAutoRequeue":true,"lcuAutoMuteInGame":false}'))
 foreach ($name in 'Muted','LcuAutoAccept','LcuAutoRequeue','LcuAutoMuteInGame') {
-    if ($settingsType.GetProperty($name, $inst).GetValue($keptOff)) { throw "$name was reset after defaults migration already ran." }
+    if ($settingsType.GetProperty($name, $inst).GetValue($v1)) { throw "$name wrong after v2 migration (requeue must be off, others kept)." }
 }
+if ([string]$toJsonSettings.Invoke($v1, @()) -notmatch '"defaultsVersion":2') { throw 'v2 migration must save defaultsVersion 2.' }
+# Files already on the current defaultsVersion keep the user's own choices, including requeue turned back on.
+$keptOn = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":2,"muted":false,"lcuAutoRequeue":true}'))
+if (-not $settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($keptOn)) { throw 'LcuAutoRequeue was reset after v2 migration already ran.' }
+if ($settingsType.GetProperty('Muted', $inst).GetValue($keptOn)) { throw 'Muted was reset after defaults migration already ran.' }
 if ($settingsType.GetProperty('LcuAutoHover', $inst).GetValue($defaultsNew)) { throw 'LcuAutoHover should default to false.' }
 if ($settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($defaultsNew)) { throw 'AutoRegionTheme should default to false.' }
 if ($settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($defaultsNew).Count -ne 0) { throw 'LcuHoverChamps should default to empty.' }
 
 $longName = 'A' * 60
 # Also verify legacy customAccentHue/Sat and regionThemeWinsAccent keys are ignored cleanly.
-$rawNewJson = '{"lcuAutoMuteInGame":true,"lcuAutoHover":true,"lcuAutoRequeue":true,"customAccentHue":420,"customAccentSat":10,"autoRegionTheme":true,"regionThemeWinsAccent":false,"lcuHoverChamps":{"top":"Garen","jungle":"Lee Sin","middle":"Ahri<script>","bottom":"Kai''Sa","utility":"' + $longName + '","invalid":"Teemo"}}'
+$rawNewJson = '{"defaultsVersion":2,"lcuAutoMuteInGame":true,"lcuAutoHover":true,"lcuAutoRequeue":true,"customAccentHue":420,"customAccentSat":10,"autoRegionTheme":true,"regionThemeWinsAccent":false,"lcuHoverChamps":{"top":"Garen","jungle":"Lee Sin","middle":"Ahri<script>","bottom":"Kai''Sa","utility":"' + $longName + '","invalid":"Teemo"}}'
 $parsedNew = $parseSettings.Invoke($null, [object[]]@([string]$rawNewJson))
 $roundTripJson = [string]$toJsonSettings.Invoke($parsedNew, @())
 $reParsed = $parseSettings.Invoke($null, [object[]]@([string]$roundTripJson))

@@ -11,6 +11,8 @@ internal sealed class BlitzBlockSettings
     internal const string CustomCssFileName = "custom.css";
     internal const string DefaultTheme = "blitzblock";
     internal const string DefaultExternalSite = "opgg";
+    // Bump only to force the recommended defaults onto existing installs once more.
+    internal const int CurrentDefaultsVersion = 1;
 
     private static readonly HashSet<string> ValidThemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -48,24 +50,43 @@ internal sealed class BlitzBlockSettings
     internal Dictionary<string, string> LcuHoverChamps { get; set; }
     internal bool LcuAutoRequeue { get; set; }
     internal bool AutoRegionTheme { get; set; }
+    internal int DefaultsVersion { get; set; }
 
     internal BlitzBlockSettings()
     {
         Theme = DefaultTheme;
         Paused = false;
-        Muted = false;
+        Muted = true;
         AdOnly = false;
         DefaultSite = DefaultExternalSite;
         LcuAutoFocus = true;
         LcuMinimizeInGame = false;
-        LcuAutoAccept = false;
+        LcuAutoAccept = true;
         LiveHudEnabled = true;
         LiveAutoPostGame = true;
-        LcuAutoMuteInGame = false;
+        LcuAutoMuteInGame = true;
         LcuAutoHover = false;
         LcuHoverChamps = new Dictionary<string, string>(StringComparer.Ordinal);
-        LcuAutoRequeue = false;
+        LcuAutoRequeue = true;
         AutoRegionTheme = false;
+        DefaultsVersion = CurrentDefaultsVersion;
+    }
+
+    // One-time reset of the core/league toggles to the recommended defaults (theme, hover and sites kept).
+    private void ApplyRecommendedDefaults()
+    {
+        var d = new BlitzBlockSettings();
+        Paused = d.Paused;
+        Muted = d.Muted;
+        AdOnly = d.AdOnly;
+        LcuAutoFocus = d.LcuAutoFocus;
+        LcuMinimizeInGame = d.LcuMinimizeInGame;
+        LcuAutoAccept = d.LcuAutoAccept;
+        LcuAutoRequeue = d.LcuAutoRequeue;
+        LcuAutoMuteInGame = d.LcuAutoMuteInGame;
+        LiveHudEnabled = d.LiveHudEnabled;
+        LiveAutoPostGame = d.LiveAutoPostGame;
+        DefaultsVersion = CurrentDefaultsVersion;
     }
 
     internal static string NormalizeTheme(string theme)
@@ -136,7 +157,8 @@ internal sealed class BlitzBlockSettings
             LcuAutoHover = LcuAutoHover,
             LcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
             LcuAutoRequeue = LcuAutoRequeue,
-            AutoRegionTheme = AutoRegionTheme
+            AutoRegionTheme = AutoRegionTheme,
+            DefaultsVersion = DefaultsVersion
         };
     }
 
@@ -148,7 +170,10 @@ internal sealed class BlitzBlockSettings
         if (!File.Exists(path)) return defaults;
         try
         {
-            return Parse(File.ReadAllText(path, Encoding.UTF8)) ?? defaults;
+            var loaded = Parse(File.ReadAllText(path, Encoding.UTF8));
+            if (loaded == null) return defaults;
+            if (loaded.migrated) loaded.Save(root);
+            return loaded;
         }
         catch (Exception error)
         {
@@ -162,7 +187,7 @@ internal sealed class BlitzBlockSettings
         if (String.IsNullOrWhiteSpace(json)) return null;
         var raw = new JavaScriptSerializer().Deserialize<SettingsPayload>(json);
         if (raw == null) return null;
-        return new BlitzBlockSettings
+        var parsed = new BlitzBlockSettings
         {
             Theme = NormalizeTheme(raw.theme),
             Paused = raw.paused,
@@ -178,9 +203,18 @@ internal sealed class BlitzBlockSettings
             LcuAutoHover = raw.lcuAutoHover.HasValue ? raw.lcuAutoHover.Value : false,
             LcuHoverChamps = NormalizeHoverChamps(raw.lcuHoverChamps),
             LcuAutoRequeue = raw.lcuAutoRequeue.HasValue ? raw.lcuAutoRequeue.Value : false,
-            AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false
+            AutoRegionTheme = raw.autoRegionTheme.HasValue ? raw.autoRegionTheme.Value : false,
+            DefaultsVersion = raw.defaultsVersion.HasValue ? raw.defaultsVersion.Value : 0
         };
+        if (parsed.DefaultsVersion < CurrentDefaultsVersion)
+        {
+            parsed.ApplyRecommendedDefaults();
+            parsed.migrated = true;
+        }
+        return parsed;
     }
+
+    private bool migrated;
 
     internal string ToJson()
     {
@@ -200,7 +234,8 @@ internal sealed class BlitzBlockSettings
             lcuAutoHover = LcuAutoHover,
             lcuHoverChamps = NormalizeHoverChamps(LcuHoverChamps),
             lcuAutoRequeue = LcuAutoRequeue,
-            autoRegionTheme = AutoRegionTheme
+            autoRegionTheme = AutoRegionTheme,
+            defaultsVersion = DefaultsVersion
         };
         return new JavaScriptSerializer().Serialize(payload);
     }
@@ -266,5 +301,6 @@ internal sealed class BlitzBlockSettings
         public Dictionary<string, string> lcuHoverChamps { get; set; }
         public bool? lcuAutoRequeue { get; set; }
         public bool? autoRegionTheme { get; set; }
+        public int? defaultsVersion { get; set; }
     }
 }

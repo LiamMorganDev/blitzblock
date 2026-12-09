@@ -145,7 +145,7 @@ $settingsRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString
 New-Item -ItemType Directory -Path $settingsRoot | Out-Null
 try {
     $def = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$settingsRoot))
-    if ($themeProp.GetValue($def) -ne 'blitzblock' -or $pausedProp.GetValue($def) -or $mutedProp.GetValue($def)) {
+    if ($themeProp.GetValue($def) -ne 'blitzblock' -or $pausedProp.GetValue($def) -or -not $mutedProp.GetValue($def)) {
         throw 'Default settings did not use blitzblock theme.'
     }
     $themeProp.SetValue($def, 'dracula')
@@ -201,14 +201,14 @@ $lolRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $lolRoot | Out-Null
 try {
     $s = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
-    if ($siteProp.GetValue($s) -ne 'opgg' -or -not $focusProp.GetValue($s) -or $minProp.GetValue($s) -or $acceptProp.GetValue($s)) {
+    if ($siteProp.GetValue($s) -ne 'opgg' -or -not $focusProp.GetValue($s) -or $minProp.GetValue($s) -or -not $acceptProp.GetValue($s)) {
         throw 'Unexpected League setting defaults.'
     }
     $siteProp.SetValue($s, 'ugg')
-    $acceptProp.SetValue($s, $true)
+    $acceptProp.SetValue($s, $false)
     $settingsType.GetMethod('Save', $inst).Invoke($s, [object[]]@([string]$lolRoot)) | Out-Null
     $s2 = $settingsType.GetMethod('Load', $flags).Invoke($null, [object[]]@([string]$lolRoot))
-    if ($siteProp.GetValue($s2) -ne 'ugg' -or -not $acceptProp.GetValue($s2)) {
+    if ($siteProp.GetValue($s2) -ne 'ugg' -or $acceptProp.GetValue($s2)) {
         throw 'League settings did not persist.'
     }
 } finally {
@@ -230,10 +230,22 @@ $parseSettings = $settingsType.GetMethod('Parse', $flags)
 $toJsonSettings = $settingsType.GetMethod('ToJson', $inst)
 $cloneSettings = $settingsType.GetMethod('Clone', $inst)
 
-$defaultsNew = $parseSettings.Invoke($null, [object[]]@('{}'))
-if ($settingsType.GetProperty('LcuAutoMuteInGame', $inst).GetValue($defaultsNew)) { throw 'LcuAutoMuteInGame should default to false.' }
+# Pre-defaultsVersion files get the recommended defaults once; theme and hover champs are kept.
+$defaultsNew = $parseSettings.Invoke($null, [object[]]@('{"theme":"zaun","muted":false,"paused":true,"adOnly":true,"lcuAutoAccept":false,"lcuMinimizeInGame":true,"lcuAutoFocus":false,"liveHudEnabled":false}'))
+foreach ($name in 'Muted','LcuAutoAccept','LcuAutoRequeue','LcuAutoMuteInGame','LcuAutoFocus','LiveHudEnabled','LiveAutoPostGame') {
+    if (-not $settingsType.GetProperty($name, $inst).GetValue($defaultsNew)) { throw "$name should migrate to true." }
+}
+foreach ($name in 'Paused','AdOnly','LcuMinimizeInGame') {
+    if ($settingsType.GetProperty($name, $inst).GetValue($defaultsNew)) { throw "$name should migrate to false." }
+}
+if ($settingsType.GetProperty('Theme', $inst).GetValue($defaultsNew) -ne 'zaun') { throw 'Defaults migration must keep the theme.' }
+if ([string]$toJsonSettings.Invoke($defaultsNew, @()) -notmatch '"defaultsVersion":1') { throw 'Migrated settings must save defaultsVersion.' }
+# Files already on the current defaultsVersion keep the user's own choices.
+$keptOff = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"muted":false,"lcuAutoAccept":false,"lcuAutoRequeue":false,"lcuAutoMuteInGame":false}'))
+foreach ($name in 'Muted','LcuAutoAccept','LcuAutoRequeue','LcuAutoMuteInGame') {
+    if ($settingsType.GetProperty($name, $inst).GetValue($keptOff)) { throw "$name was reset after defaults migration already ran." }
+}
 if ($settingsType.GetProperty('LcuAutoHover', $inst).GetValue($defaultsNew)) { throw 'LcuAutoHover should default to false.' }
-if ($settingsType.GetProperty('LcuAutoRequeue', $inst).GetValue($defaultsNew)) { throw 'LcuAutoRequeue should default to false.' }
 if ($settingsType.GetProperty('AutoRegionTheme', $inst).GetValue($defaultsNew)) { throw 'AutoRegionTheme should default to false.' }
 if ($settingsType.GetProperty('LcuHoverChamps', $inst).GetValue($defaultsNew).Count -ne 0) { throw 'LcuHoverChamps should default to empty.' }
 
@@ -416,19 +428,19 @@ $stateMethod2 = $uiType.GetMethods($flags) | Where-Object { $_.Name -eq 'BuildSt
 $leagueRegion = New-Object 'System.Collections.Generic.Dictionary[string,object]'
 $leagueRegion['activeRegionTheme'] = 'hextech'
 
-$cfgOn = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":true,"adOnly":false}'))
+$cfgOn = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"theme":"blitzblock","autoRegionTheme":true,"adOnly":false}'))
 $stOn = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgOn, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
 if ($stOn.effectiveTheme -ne 'hextech' -or -not $stOn.themeCss) {
     throw 'BuildStateJson should use region theme when autoRegionTheme=true.'
 }
 
-$cfgOff = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":false,"adOnly":false}'))
+$cfgOff = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"theme":"blitzblock","autoRegionTheme":false,"adOnly":false}'))
 $stOff = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgOff, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
 if ($stOff.effectiveTheme -ne 'blitzblock' -or -not $stOff.themeCss) {
     throw 'BuildStateJson should use base theme when autoRegionTheme=false.'
 }
 
-$cfgAd = $parseSettings.Invoke($null, [object[]]@('{"theme":"blitzblock","autoRegionTheme":true,"adOnly":true}'))
+$cfgAd = $parseSettings.Invoke($null, [object[]]@('{"defaultsVersion":1,"theme":"blitzblock","autoRegionTheme":true,"adOnly":true}'))
 $stAd = $stateMethod2.Invoke($null, [object[]]@('1.0.0', 1, 0, $cfgAd, '', '', $leagueRegion.PSObject.BaseObject, $null)) | ConvertFrom-Json
 if ($stAd.effectiveTheme -ne 'blitzblock' -or $stAd.themeCss -ne '') {
     throw 'BuildStateJson should suppress region theme when adOnly=true.'

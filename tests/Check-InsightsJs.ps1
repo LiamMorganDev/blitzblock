@@ -416,7 +416,8 @@ const runFadeScenario = (reducedMotion, hasViewTransition = true) => {
     addEventListener() {}
   };
   // Mock defers the update callback, like the real API (it runs after the old snapshot is captured).
-  if (hasViewTransition) doc.startViewTransition = (cb) => { vts.push(cb); return { ready: Promise.resolve(), finished: Promise.resolve() }; };
+  // finish() ends the fade animation, like the real `finished` promise resolving.
+  if (hasViewTransition) doc.startViewTransition = (cb) => { let finish; const finished = new Promise(r => { finish = r; }); vts.push(cb); vts[vts.length - 1].finish = finish; return { ready: Promise.resolve(), finished }; };
   const win = {
     innerWidth: 1280, innerHeight: 800,
     addEventListener() {},
@@ -457,6 +458,28 @@ for (const r of [runFadeScenario(true), runFadeScenario(false, false)]) {
   assert.strictEqual(r.vts.length, 0, 'Fallback must not start a view transition');
   assert.strictEqual(r.theme(), A, 'Fallback applies theme immediately');
 }
+
+(async () => {
+  const tick = () => new Promise(r => setImmediate(r));
+  // A change that lands mid-fade waits for that fade, then gets its own crossfade (no skip/jump).
+  s.win.__blitzBlockSync({ themeCss: A, adOnly: false });
+  assert.strictEqual(s.vts.length, 1, 'Change during a running fade must not skip it with a new transition');
+  assert.strictEqual(s.theme(), B, 'Change during a running fade must not apply mid-animation');
+  s.vts[0].finish(); await tick();
+  assert.strictEqual(s.vts.length, 2, 'Queued change must crossfade once the running fade ends');
+  assert.strictEqual(s.rootClasses.has('bb-theme-vt'), true, 'Queued crossfade keeps site view-transition names suppressed');
+  s.vts[1](); s.vts[1].finish(); await tick();
+  assert.strictEqual(s.theme(), A, 'Queued crossfade applies the latest theme');
+  assert.strictEqual(s.rootClasses.has('bb-theme-vt'), false, 'Finished crossfade clears bb-theme-vt');
+  assert.strictEqual(s.vts.length, 2, 'No extra transition once settled');
+
+  // Game ends (A -> B) then back to A before the fade ends: settles on A without another fade.
+  s.win.__blitzBlockSync({ themeCss: B, adOnly: false });
+  s.win.__blitzBlockSync({ themeCss: A, adOnly: false });
+  s.vts[2](); s.vts[2].finish(); await tick();
+  assert.strictEqual(s.theme(), A, 'Callback applies the latest theme');
+  assert.strictEqual(s.vts.length, 3, 'Settled theme needs no follow-up transition');
+})().catch(e => { console.error(e); process.exit(1); });
 '@
 try {
     $utf8NoBom = [Text.UTF8Encoding]::new($false)

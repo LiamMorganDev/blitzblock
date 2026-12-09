@@ -455,8 +455,28 @@ if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 122, 103)) -ne 122) { throw 
 if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 103)) -ne 103) { throw 'Declared pick intent should resolve during planning/waiting.' }
 if ($resolveCsChamp.Invoke($null, [object[]]@(0, 0, 0, 0)) -ne 0) { throw 'Empty champ select state should resolve to 0.' }
 
+# ResolveActiveChamp(phase, liveActive, liveChampion, csMyChamp, gameChamp): hover/lock theme holds through the game, clears after.
+$resolveActive = $leagueType.GetMethod('ResolveActiveChamp', $flags)
+$activeCases = @(
+    @(@('ChampSelect', $false, '', 'Ahri', 'Ahri'), 'Ahri', 'Champ Select uses the hovered/locked champ'),
+    @(@('ChampSelect', $false, '', '', 'Ahri'), '', 'Champ Select before any hover has no champ'),
+    @(@('GameStart', $false, '', '', 'Ahri'), 'Ahri', 'Locked champ holds after Champ Select ends'),
+    @(@('InProgress', $false, '', '', 'Ahri'), 'Ahri', 'Locked champ holds on the loading screen before Live API is up'),
+    @(@('InProgress', $true, 'Ahri', '', 'Ahri'), 'Ahri', 'Live champ resolves in-game'),
+    @(@('InProgress', $true, 'Nunu & Willump', '', ''), 'Nunu & Willump', 'Live champ display names resolve'),
+    @(@('InProgress', $true, 'NotAChamp', '', 'Ahri'), 'Ahri', 'Unknown live champ name keeps the locked champ'),
+    @(@('Reconnect', $false, '', '', 'Ahri'), 'Ahri', 'Reconnect keeps the champ theme'),
+    @(@('WaitingForStats', $false, '', '', 'Ahri'), '', 'Game over reverts the theme'),
+    @(@('EndOfGame', $false, '', '', ''), '', 'End of game has no champ'),
+    @(@('Lobby', $false, '', '', 'Ahri'), '', 'Lobby (dodge) has no champ')
+)
+foreach ($ac in $activeCases) {
+    $got = $resolveActive.Invoke($null, [object[]]$ac[0])
+    if ($got -ne $ac[1]) { throw "ResolveActiveChamp: $($ac[2]) (got '$got')." }
+}
+
 $uiCss = [string]$uiType.GetMethod('BrandingAndUiCss', $flags).Invoke($null, @())
-if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*::view-transition-old(root)*' -or $uiCss -notlike '*animation-duration: 220ms*') {
+if ($uiCss -notlike '*prefers-reduced-motion: no-preference*' -or $uiCss -notlike '*::view-transition-old(root)*' -or $uiCss -notlike '*animation-duration: 500ms*') {
     throw 'BrandingAndUiCss missing reduced-motion-guarded theme crossfade rule.'
 }
 
